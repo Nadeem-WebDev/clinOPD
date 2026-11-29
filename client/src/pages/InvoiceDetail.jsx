@@ -71,27 +71,27 @@ function PaymentModal({ open, onClose, onRecorded, invoiceId, balance }) {
           </p>
         )}
         <div>
-          <label htmlFor="amount" className="mb-1 block text-sm font-medium text-gray-700 dark:text-gray-300">
+          <label htmlFor="amount" className="form-label">
             Amount (balance: {money(balance)})
           </label>
           <input
             id="amount"
             type="number"
             step="0.01"
-            className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100"
+            className="form-input"
             {...register('amount')}
           />
           {errors.amount && (
-            <p className="mt-1 text-xs text-red-600 dark:text-red-400">{errors.amount.message}</p>
+            <p className="form-error">{errors.amount.message}</p>
           )}
         </div>
         <div>
-          <label htmlFor="method" className="mb-1 block text-sm font-medium text-gray-700 dark:text-gray-300">
+          <label htmlFor="method" className="form-label">
             Method
           </label>
           <select
             id="method"
-            className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100"
+            className="form-input"
             {...register('method')}
           >
             {PAYMENT_METHODS.map((m) => (

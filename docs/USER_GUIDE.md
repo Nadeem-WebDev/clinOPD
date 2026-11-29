@@ -4,7 +4,7 @@
 Patients, appointments, the waiting-room queue, consultations, prescriptions,
 billing and reports – in one place, on a computer, tablet or phone.
 
-*Last updated: 19 October 2026*
+*Last updated: 28 November 2026*
 
 ---
 
@@ -49,22 +49,30 @@ dark themes.
 ## 2. Getting started
 
 1. **Create your clinic.** On the sign-in page choose *Create your clinic*,
-   then enter the clinic's details and your own. You become the clinic's
-   **Owner**, and the clinic starts a **14-day free trial** of everything.
-2. **Set up the clinic** (*Settings*, Owner only): address, phone and
+   then enter the clinic's details and your own. Your password needs at
+   least 8 characters; the bar under it shows how strong it is, and the
+   eye button shows what you typed.
+2. **Confirm your email address.** Clinix emails you a **6-digit code** –
+   type it on the screen that appears. Your clinic is created only once the
+   code is entered: you become the clinic's **Owner**, and the clinic
+   starts a **14-day free trial** of everything. The code works for 15
+   minutes; if it has expired or hasn't arrived (check your spam folder),
+   choose *send a new code*. Typed the wrong email? Choose *Change your
+   details*. Staff you add later don't need a code.
+3. **Set up the clinic** (*Settings*, Owner only): address, phone and
    contact email, default consultation fee, working hours, time zone, and
    your clinic logo.
    The logo and details appear on every prescription and receipt.
-3. **Add your team** (*Staff*): create an account for each doctor,
+4. **Add your team** (*Staff*): create an account for each doctor,
    receptionist and nurse. Each person signs in with their own email and
    password. Type a doctor's name **without "Dr."** (for example *Kavita
    Nair*) – Clinix adds "Dr." itself on screens and printouts.
-4. **Doctors complete their profile** (account menu → *My doctor profile*):
+5. **Doctors complete their profile** (account menu → *My doctor profile*):
    qualifications, specialisation, registration number and council, and a
    photo or scan of their signature. These print on prescriptions. Each
    doctor can also set their **working hours**, and the owner or admin can
    set a doctor's own **consultation fee** (*Staff* → *Profile*).
-5. **Put the waiting-room screen up** (optional): *Settings* shows your
+6. **Put the waiting-room screen up** (optional): *Settings* shows your
    clinic's waiting-room link – open it on the TV in your waiting area.
 
 ---
@@ -410,6 +418,9 @@ support, who will give you a temporary password.
 - Passwords are stored encrypted and are never visible to anyone, including
   Clinix support.
 - Sign-in attempts are limited, to stop anyone guessing passwords.
+- A new clinic is only created once its owner confirms their email address
+  with a one-time code, so nobody can open a clinic with a made-up or
+  someone else's email.
 - A disabled staff account stops working immediately.
 - Everything important is recorded in the audit log.
 - Clinix support never sees your patients' names or medical records – only

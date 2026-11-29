@@ -12,6 +12,83 @@ body {
   @apply bg-gray-50 text-gray-900 dark:bg-gray-950 dark:text-gray-100;
 }
 
+/* Native checkboxes, radios and range sliders in the brand blue. */
+input[type='checkbox'],
+input[type='radio'],
+input[type='range'] {
+  accent-color: #2563eb;
+}
+
+/* Edge adds its own show-password eye (and a clear X) to inputs; the app's
+   PasswordInput has its own toggle, so the built-in ones would double up. */
+input::-ms-reveal,
+input::-ms-clear {
+  display: none;
+}
+
+/* Form design system - every form control in the app uses these, so the
+   look lives in one place. They sit in the components layer, so a utility
+   on the element (w-36, pl-11, min-w-[6rem]) still wins over them.
+   - form-input: text inputs, selects and textareas. A field with
+     aria-invalid="true" (FormField sets it when there is an error) turns
+     red.
+   - form-input-sm: the compact size for rows of fields (medicines,
+     invoice lines) and filter bars.
+   - form-label / form-hint / form-error: the text around a field.
+   - form-card: the white panel a group of fields sits in. */
+@layer components {
+  .form-input {
+    @apply block w-full rounded-xl border border-gray-300 bg-white px-3.5 py-2.5 text-sm text-gray-900 shadow-sm shadow-gray-900/[0.03] transition duration-150 placeholder:text-gray-400 hover:border-gray-400 focus:border-blue-500 focus:outline-none focus:ring-4 focus:ring-blue-500/15 disabled:cursor-not-allowed disabled:border-gray-200 disabled:bg-gray-50 disabled:text-gray-500 disabled:shadow-none dark:border-gray-700 dark:bg-gray-900 dark:text-gray-100 dark:placeholder:text-gray-500 dark:hover:border-gray-600 dark:focus:border-blue-400 dark:focus:ring-blue-400/20 dark:disabled:border-gray-800 dark:disabled:bg-gray-900/50 dark:disabled:text-gray-500;
+  }
+
+  .form-input[aria-invalid='true'] {
+    @apply border-red-400 focus:border-red-500 focus:ring-red-500/15 dark:border-red-500/70 dark:focus:border-red-400 dark:focus:ring-red-400/20;
+  }
+
+  /* Date and time pickers draw their icons in the page's colour scheme. */
+  .dark .form-input {
+    color-scheme: dark;
+  }
+
+  textarea.form-input {
+    @apply min-h-[2.75rem] resize-y leading-relaxed;
+  }
+
+  /* Selects get one consistent chevron instead of each browser's own. */
+  select.form-input {
+    @apply cursor-pointer appearance-none bg-[length:1rem_1rem] bg-[right_0.75rem_center] bg-no-repeat pr-10;
+    background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%236b7280' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3e%3cpath d='m6 8 4 4 4-4'/%3e%3c/svg%3e");
+  }
+
+  .dark select.form-input {
+    background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%239ca3af' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3e%3cpath d='m6 8 4 4 4-4'/%3e%3c/svg%3e");
+  }
+
+  .form-input-sm {
+    @apply rounded-lg px-2.5 py-1.5;
+  }
+
+  select.form-input-sm {
+    @apply bg-[right_0.5rem_center] pr-8;
+  }
+
+  .form-label {
+    @apply mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-300;
+  }
+
+  .form-hint {
+    @apply mt-1.5 text-xs text-gray-500 dark:text-gray-400;
+  }
+
+  .form-error {
+    @apply mt-1.5 flex items-start gap-1 text-xs font-medium text-red-600 dark:text-red-400;
+  }
+
+  .form-card {
+    @apply rounded-2xl border border-gray-200/80 bg-white p-5 shadow-sm shadow-gray-900/[0.03] dark:border-gray-800 dark:bg-gray-900 sm:p-6;
+  }
+}
+
 /* On iPhone Safari 100vh is the height with the browser toolbar hidden,
    so an h-screen layout runs underneath the toolbar and its bottom is cut
    off. 100dvh is the height actually visible right now. Every h-screen /

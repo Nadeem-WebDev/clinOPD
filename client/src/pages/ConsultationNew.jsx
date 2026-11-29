@@ -11,8 +11,7 @@ import { listStaff } from '../api/staff.js'
 import { useAuth } from '../context/AuthContext.jsx'
 import { toConsultationPayload } from '../schemas/consultation.js'
 
-const inputClass =
-  'w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100'
+const inputClass = 'form-input'
 
 export default function ConsultationNew() {
   const { user } = useAuth()
@@ -67,9 +66,9 @@ export default function ConsultationNew() {
         <h1 className="mb-6 text-xl font-semibold text-gray-900 dark:text-gray-100">New Consultation</h1>
 
         {!appointmentId && (
-          <div className="mb-6 grid grid-cols-1 gap-4 rounded-xl border border-gray-200 p-4 dark:border-gray-800 sm:grid-cols-2">
+          <div className="mb-6 grid grid-cols-1 gap-4 rounded-2xl border border-gray-200/80 bg-white p-4 shadow-sm shadow-gray-900/[0.03] dark:border-gray-800 dark:bg-gray-900 sm:grid-cols-2">
             <div>
-              <label className="mb-1 block text-sm font-medium text-gray-700 dark:text-gray-300">
+              <label className="form-label">
                 Patient
               </label>
               <PatientPicker
@@ -79,7 +78,7 @@ export default function ConsultationNew() {
               />
             </div>
             <div>
-              <label htmlFor="doctorId" className="mb-1 block text-sm font-medium text-gray-700 dark:text-gray-300">
+              <label htmlFor="doctorId" className="form-label">
                 Doctor
               </label>
               <select

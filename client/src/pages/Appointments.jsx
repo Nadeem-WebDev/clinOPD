@@ -150,7 +150,7 @@ export default function Appointments() {
             setDoctorId(e.target.value)
             setPage(1)
           }}
-          className="rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-sm dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100"
+          className="form-input form-input-sm w-auto"
         >
           <option value="">All doctors</option>
           {doctors.map((d) => (
@@ -166,7 +166,7 @@ export default function Appointments() {
             setStatus(e.target.value)
             setPage(1)
           }}
-          className="rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-sm dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100"
+          className="form-input form-input-sm w-auto"
         >
           <option value="">Any status</option>
           {['BOOKED', 'ARRIVED', 'WAITING', 'IN_CONSULTATION', 'COMPLETED', 'CANCELLED', 'NO_SHOW'].map((s) => (
@@ -346,23 +346,23 @@ function RescheduleModal({ appointment, doctor, error, onClose, onSubmit, loadin
       <div className="space-y-4">
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <div>
-            <label htmlFor="rescheduleDate" className="mb-1 block text-sm font-medium text-gray-700 dark:text-gray-300">Date</label>
+            <label htmlFor="rescheduleDate" className="form-label">Date</label>
             <input
               id="rescheduleDate"
               type="date"
               value={date}
               onChange={(e) => setDate(e.target.value)}
-              className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100"
+              className="form-input"
             />
           </div>
           <div>
-            <label htmlFor="rescheduleTime" className="mb-1 block text-sm font-medium text-gray-700 dark:text-gray-300">Time</label>
+            <label htmlFor="rescheduleTime" className="form-label">Time</label>
             <input
               id="rescheduleTime"
               type="time"
               value={time}
               onChange={(e) => setTime(e.target.value)}
-              className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100"
+              className="form-input"
             />
           </div>
         </div>

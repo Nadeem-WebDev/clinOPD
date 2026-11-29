@@ -8,8 +8,7 @@ import FormField from './FormField.jsx'
 import { changePassword } from '../api/auth.js'
 import { changePasswordSchema } from '../schemas/auth.js'
 
-const inputClass =
-  'w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100'
+const inputClass = 'form-input'
 
 const EMPTY = { currentPassword: '', newPassword: '', confirmPassword: '' }
 

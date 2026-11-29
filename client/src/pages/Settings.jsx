@@ -27,15 +27,12 @@ import { getBilling } from '../api/billing.js'
 import { billingSummaryLine } from '../utils/billing.js'
 import { clinicSettingsFormSchema, fromClinic, toClinicPayload, DAYS_OF_WEEK, timeZoneOptions } from '../schemas/clinic.js'
 
-const inputClass =
-  'w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100'
+const inputClass = 'form-input'
 
-// The shared inputClass carries w-full, which beats a narrower width class,
-// so time inputs get their own sizing: two fill one row on a phone, fixed
-// width from sm up. color-scheme:dark makes the browser's native clock icon
-// light in dark mode instead of black-on-dark.
-const timeInputClass =
-  'min-w-0 flex-1 rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100 dark:[color-scheme:dark] sm:w-36 sm:flex-none'
+// Time inputs: two fill one row on a phone, fixed width from sm up. (The
+// form-input class in index.css also makes the native clock icon light in
+// dark mode.)
+const timeInputClass = 'form-input min-w-0 flex-1 sm:w-36 sm:flex-none'
 
 // Visual track + knob for the sr-only checkbox before it (peer). The real
 // input stays a native checkbox so react-hook-form's register() works as-is.
@@ -79,8 +76,8 @@ function ClinicLogoSection({ clinic }) {
   }
 
   return (
-    <section className="rounded-xl border border-gray-200 bg-white p-5 dark:border-gray-800 dark:bg-gray-900">
-      <h2 className="mb-1 flex items-center gap-2 text-sm font-semibold text-gray-900 dark:text-gray-100">
+    <section className="form-card">
+      <h2 className="mb-1 flex items-center gap-2 text-base font-semibold text-gray-900 dark:text-gray-100">
         <ImageUp size={16} aria-hidden="true" />
         Clinic logo
       </h2>
@@ -269,7 +266,7 @@ export default function Settings() {
         {serverError && (
           <div
             role="alert"
-            className="flex items-start gap-2 rounded-lg bg-red-50 p-3 text-sm text-red-700 dark:bg-red-950/40 dark:text-red-300"
+            className="flex items-start gap-2 rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-700 dark:border-red-900/60 dark:bg-red-950/40 dark:text-red-300"
           >
             <AlertTriangle size={16} className="mt-0.5 shrink-0" aria-hidden="true" />
             {serverError}
@@ -287,8 +284,8 @@ export default function Settings() {
 
         <ClinicLogoSection clinic={clinic} />
 
-        <section className="rounded-xl border border-gray-200 bg-white p-5 dark:border-gray-800 dark:bg-gray-900">
-          <h2 className="mb-4 text-sm font-semibold text-gray-900 dark:text-gray-100">Clinic details</h2>
+        <section className="form-card">
+          <h2 className="mb-4 text-base font-semibold text-gray-900 dark:text-gray-100">Clinic details</h2>
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <FormField name="name" label="Clinic name" error={errors.name}>
               <input className={inputClass} {...register('name')} />
@@ -333,8 +330,8 @@ export default function Settings() {
           </div>
         </section>
 
-        <section className="rounded-xl border border-gray-200 bg-white p-5 dark:border-gray-800 dark:bg-gray-900">
-          <h2 className="mb-4 flex items-center gap-2 text-sm font-semibold text-gray-900 dark:text-gray-100">
+        <section className="form-card">
+          <h2 className="mb-4 flex items-center gap-2 text-base font-semibold text-gray-900 dark:text-gray-100">
             <Clock size={16} aria-hidden="true" />
             Working hours
           </h2>
@@ -389,8 +386,8 @@ export default function Settings() {
           </div>
         </section>
 
-        <section className="rounded-xl border border-gray-200 bg-white p-5 dark:border-gray-800 dark:bg-gray-900">
-          <h2 className="mb-4 flex items-center gap-2 text-sm font-semibold text-gray-900 dark:text-gray-100">
+        <section className="form-card">
+          <h2 className="mb-4 flex items-center gap-2 text-base font-semibold text-gray-900 dark:text-gray-100">
             <MessageCircle size={16} aria-hidden="true" />
             WhatsApp notifications
           </h2>
@@ -426,8 +423,8 @@ export default function Settings() {
           </p>
         </section>
 
-        <section className="rounded-xl border border-gray-200 bg-white p-5 dark:border-gray-800 dark:bg-gray-900">
-          <h2 className="mb-4 flex items-center gap-2 text-sm font-semibold text-gray-900 dark:text-gray-100">
+        <section className="form-card">
+          <h2 className="mb-4 flex items-center gap-2 text-base font-semibold text-gray-900 dark:text-gray-100">
             <Mail size={16} aria-hidden="true" />
             Email notifications
           </h2>
@@ -460,8 +457,8 @@ export default function Settings() {
           </p>
         </section>
 
-        <section className="rounded-xl border border-gray-200 bg-white p-5 dark:border-gray-800 dark:bg-gray-900">
-          <h2 className="mb-1 text-sm font-semibold text-gray-900 dark:text-gray-100">Patient queue link</h2>
+        <section className="form-card">
+          <h2 className="mb-1 text-base font-semibold text-gray-900 dark:text-gray-100">Patient queue link</h2>
           <p className="mb-3 text-sm text-gray-500 dark:text-gray-400">
             Share this link with patients so they can check your live queue without signing in.
           </p>

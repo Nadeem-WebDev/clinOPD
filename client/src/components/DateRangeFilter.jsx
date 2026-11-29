@@ -41,7 +41,7 @@ export default function DateRangeFilter({ from, to, onChange }) {
           aria-label="From date"
           value={from}
           onChange={(e) => onChange({ from: e.target.value, to })}
-          className="min-w-0 flex-1 rounded-lg border border-gray-300 bg-white px-2 py-1.5 text-sm dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100 dark:[color-scheme:dark] sm:flex-none"
+          className="form-input form-input-sm min-w-0 flex-1 sm:w-auto sm:flex-none"
         />
         <span className="text-gray-400">to</span>
         <input
@@ -49,7 +49,7 @@ export default function DateRangeFilter({ from, to, onChange }) {
           aria-label="To date"
           value={to}
           onChange={(e) => onChange({ from, to: e.target.value })}
-          className="min-w-0 flex-1 rounded-lg border border-gray-300 bg-white px-2 py-1.5 text-sm dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100 dark:[color-scheme:dark] sm:flex-none"
+          className="form-input form-input-sm min-w-0 flex-1 sm:w-auto sm:flex-none"
         />
       </div>
     </div>

@@ -1,14 +1,48 @@
-import { describe, it, expect, vi } from 'vitest'
-import { screen } from '@testing-library/react'
+import { describe, it, expect, vi, beforeEach } from 'vitest'
+import { screen, waitFor } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import RegisterClinic from './RegisterClinic.jsx'
 import { useAuth } from '../context/AuthContext.jsx'
+import apiClient from '../api/client.js'
+import * as authApi from '../api/auth.js'
 import { renderWithProviders } from '../test/test-utils.jsx'
 
 vi.mock('../context/AuthContext.jsx', () => ({ useAuth: vi.fn() }))
+vi.mock('../api/client.js', () => ({ default: { post: vi.fn() } }))
+vi.mock('../api/auth.js')
+
+const navigateMock = vi.fn()
+vi.mock('react-router-dom', async (importOriginal) => {
+  const actual = await importOriginal()
+  return { ...actual, useNavigate: () => navigateMock }
+})
+
+const PENDING = {
+  data: {
+    data: {
+      verificationRequired: true,
+      email: 'asha@clinic.test',
+      resendCooldownSeconds: 60,
+      codeExpiresInMinutes: 15,
+    },
+  },
+}
+
+async function fillAndSubmit(user) {
+  await user.type(screen.getByLabelText('Clinic name'), 'Sunrise Clinic')
+  await user.type(screen.getByLabelText('Your name'), 'Asha Owner')
+  await user.type(screen.getByLabelText('Email'), 'asha@clinic.test')
+  await user.type(screen.getByLabelText('Password'), 'supersecret123')
+  await user.click(screen.getByRole('button', { name: /create clinic/i }))
+}
 
 describe('Register clinic page', () => {
-  it('links the logo back to the landing page', () => {
+  beforeEach(() => {
+    vi.clearAllMocks()
     useAuth.mockReturnValue({ isAuthenticated: false })
+  })
+
+  it('links the logo back to the landing page', () => {
     renderWithProviders(<RegisterClinic />, { route: '/register-clinic' })
 
     expect(
@@ -17,6 +51,89 @@ describe('Register clinic page', () => {
     expect(screen.getByRole('link', { name: 'Clinix home' })).toHaveAttribute(
       'href',
       '/',
+    )
+  })
+
+  it('asks for the emailed code before the clinic is created', async () => {
+    apiClient.post.mockResolvedValue(PENDING)
+    authApi.completeSignup.mockResolvedValue({ _id: 'u1', role: 'owner' })
+    const user = userEvent.setup()
+    renderWithProviders(<RegisterClinic />, { route: '/register-clinic' })
+
+    await fillAndSubmit(user)
+
+    expect(
+      await screen.findByRole('heading', { name: 'Check your email' }),
+    ).toBeInTheDocument()
+    expect(screen.getByText('asha@clinic.test')).toBeInTheDocument()
+    expect(navigateMock).not.toHaveBeenCalled()
+
+    await user.type(screen.getByLabelText(/verification code/i), '123456')
+    await user.click(
+      screen.getByRole('button', { name: /verify and create clinic/i }),
+    )
+
+    await waitFor(() =>
+      expect(authApi.completeSignup).toHaveBeenCalledWith({
+        email: 'asha@clinic.test',
+        code: '123456',
+      }),
+    )
+    await waitFor(() =>
+      expect(navigateMock).toHaveBeenCalledWith('/dashboard', {
+        replace: true,
+      }),
+    )
+  })
+
+  it('goes back to the filled-in form to fix a mistyped address', async () => {
+    apiClient.post.mockResolvedValue(PENDING)
+    const user = userEvent.setup()
+    renderWithProviders(<RegisterClinic />, { route: '/register-clinic' })
+
+    await fillAndSubmit(user)
+    await user.click(
+      await screen.findByRole('button', { name: /change your details/i }),
+    )
+
+    expect(screen.getByLabelText('Email')).toHaveValue('asha@clinic.test')
+    expect(screen.getByLabelText('Clinic name')).toHaveValue('Sunrise Clinic')
+  })
+
+  it('goes straight to the dashboard when the server needs no code', async () => {
+    apiClient.post.mockResolvedValue({
+      data: {
+        data: { user: { _id: 'u1', role: 'owner' }, clinic: { _id: 'c1' } },
+      },
+    })
+    const user = userEvent.setup()
+    renderWithProviders(<RegisterClinic />, { route: '/register-clinic' })
+
+    await fillAndSubmit(user)
+
+    await waitFor(() =>
+      expect(navigateMock).toHaveBeenCalledWith('/dashboard', {
+        replace: true,
+      }),
+    )
+  })
+
+  it("shows the server's message when the email can't be sent", async () => {
+    apiClient.post.mockRejectedValue({
+      response: {
+        data: {
+          message: "We couldn't send the verification email just now.",
+          code: 'EMAIL_SEND_FAILED',
+        },
+      },
+    })
+    const user = userEvent.setup()
+    renderWithProviders(<RegisterClinic />, { route: '/register-clinic' })
+
+    await fillAndSubmit(user)
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      "couldn't send the verification email",
     )
   })
 })

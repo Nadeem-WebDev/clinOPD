@@ -357,7 +357,7 @@ function RevenueReport({ range, palette }) {
               aria-label="Group revenue by"
               value={groupBy}
               onChange={(e) => setGroupBy(e.target.value)}
-              className="rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-sm dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100"
+              className="form-input form-input-sm w-auto"
             >
               <option value="day">Daily</option>
               <option value="week">Weekly</option>

@@ -1,21 +1,111 @@
+import { useState } from 'react'
 import { Link, Navigate, useNavigate } from 'react-router-dom'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { AlertTriangle } from 'lucide-react'
-import ThemeToggle from '../components/ThemeToggle.jsx'
-import ClinixLogo from '../components/ClinixLogo.jsx'
+import { useQueryClient } from '@tanstack/react-query'
+import clsx from 'clsx'
+import { AlertTriangle, ArrowRight, Building2, Check, Mail, UserRound } from 'lucide-react'
+import AuthLayout, { AuthAlert, AuthHeading, IconInput } from '../components/AuthLayout.jsx'
 import Button from '../components/Button.jsx'
+import FormField from '../components/FormField.jsx'
+import PasswordInput from '../components/PasswordInput.jsx'
+import SignupCodeStep from '../components/SignupCodeStep.jsx'
 import { useAuth } from '../context/AuthContext.jsx'
 import { registerClinicSchema } from '../schemas/auth.js'
 import apiClient from '../api/client.js'
-import { useQueryClient } from '@tanstack/react-query'
 
 const FIELDS = [
-  { name: 'clinicName', label: 'Clinic name', type: 'text', autoComplete: 'organization' },
-  { name: 'adminName', label: 'Your name', type: 'text', autoComplete: 'name' },
-  { name: 'email', label: 'Email', type: 'email', autoComplete: 'email' },
-  { name: 'password', label: 'Password', type: 'password', autoComplete: 'new-password' },
+  { name: 'clinicName', label: 'Clinic name', icon: Building2, autoComplete: 'organization', placeholder: 'Sunrise Family Clinic' },
+  { name: 'adminName', label: 'Your name', icon: UserRound, autoComplete: 'name', placeholder: 'Dr. Asha Mehta' },
+  { name: 'email', label: 'Email', icon: Mail, type: 'email', autoComplete: 'email', placeholder: 'you@clinic.com' },
 ]
+
+const STRENGTH = [
+  { label: 'Too short', bar: 'bg-red-500', text: 'text-red-600 dark:text-red-400' },
+  { label: 'Weak', bar: 'bg-orange-500', text: 'text-orange-600 dark:text-orange-400' },
+  { label: 'Fair', bar: 'bg-amber-500', text: 'text-amber-600 dark:text-amber-400' },
+  { label: 'Good', bar: 'bg-emerald-500', text: 'text-emerald-600 dark:text-emerald-400' },
+  { label: 'Strong', bar: 'bg-emerald-600', text: 'text-emerald-700 dark:text-emerald-400' },
+]
+
+// A rough guide for the owner, not a rule: the only rule is the schema's
+// 8-character minimum. 0 = under 8 characters, then one point each for
+// 12+ characters, mixed case, a digit and a symbol (capped at 4).
+function passwordScore(password) {
+  if (password.length < 8) return 0
+  let score = 1
+  if (password.length >= 12) score += 1
+  if (/[a-z]/.test(password) && /[A-Z]/.test(password)) score += 1
+  if (/\d/.test(password)) score += 1
+  if (/[^A-Za-z0-9]/.test(password)) score += 1
+  return Math.min(score, 4)
+}
+
+function PasswordStrength({ password }) {
+  if (!password) {
+    return <p className="form-hint">At least 8 characters.</p>
+  }
+  const score = passwordScore(password)
+  const { label, bar, text } = STRENGTH[score]
+  return (
+    <div className="mt-2" aria-live="polite">
+      <div className="flex gap-1.5" aria-hidden="true">
+        {[1, 2, 3, 4].map((step) => (
+          <span
+            key={step}
+            className={clsx(
+              'h-1.5 flex-1 rounded-full transition-colors',
+              step <= Math.max(score, 1) ? bar : 'bg-gray-200 dark:bg-gray-700',
+            )}
+          />
+        ))}
+      </div>
+      <p className={clsx('mt-1.5 text-xs font-medium', text)}>
+        Password strength: {label}
+      </p>
+    </div>
+  )
+}
+
+// Two steps: details, then the emailed code (README "Signup email
+// verification"). Nothing is created until step 2 succeeds.
+function Steps({ current }) {
+  const steps = ['Your details', 'Verify email']
+  return (
+    <ol className="mb-6 flex items-center gap-3 text-xs font-medium">
+      {steps.map((label, index) => {
+        const done = index < current
+        const active = index === current
+        return (
+          <li key={label} className="flex flex-1 items-center gap-2">
+            <span
+              className={clsx(
+                'flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[0.6875rem] font-semibold',
+                done && 'bg-emerald-500 text-white',
+                active && 'bg-blue-600 text-white ring-4 ring-blue-500/15',
+                !done && !active && 'bg-gray-100 text-gray-500 dark:bg-gray-800 dark:text-gray-400',
+              )}
+            >
+              {done ? <Check size={14} aria-hidden="true" /> : index + 1}
+            </span>
+            <span
+              className={clsx(
+                'truncate',
+                active ? 'text-gray-900 dark:text-gray-100' : 'text-gray-500 dark:text-gray-400',
+              )}
+              aria-current={active ? 'step' : undefined}
+            >
+              {label}
+            </span>
+            {index < steps.length - 1 && (
+              <span aria-hidden="true" className="h-px flex-1 bg-gray-200 dark:bg-gray-700" />
+            )}
+          </li>
+        )
+      })}
+    </ol>
+  )
+}
 
 export default function RegisterClinic() {
   const { isAuthenticated } = useAuth()
@@ -24,19 +114,32 @@ export default function RegisterClinic() {
   const {
     register,
     handleSubmit,
+    watch,
     formState: { errors, isSubmitting },
     setError,
   } = useForm({ resolver: zodResolver(registerClinicSchema) })
+
+  // Set when the server emailed a code instead of creating the clinic
+  // (202): { email, resendCooldownSeconds, codeExpiresInMinutes }.
+  const [pending, setPending] = useState(null)
 
   if (isAuthenticated) {
     return <Navigate to="/dashboard" replace />
   }
 
+  const signedIn = (user) => {
+    queryClient.setQueryData(['auth', 'me'], user)
+    navigate('/dashboard', { replace: true })
+  }
+
   const onSubmit = async (values) => {
     try {
       const { data } = await apiClient.post('/auth/register-clinic', values)
-      queryClient.setQueryData(['auth', 'me'], data.data.user)
-      navigate('/dashboard', { replace: true })
+      if (data.data.verificationRequired) {
+        setPending(data.data)
+      } else {
+        signedIn(data.data.user)
+      }
     } catch (err) {
       setError('root', {
         message:
@@ -46,74 +149,72 @@ export default function RegisterClinic() {
   }
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-gray-50 px-4 dark:bg-gray-950">
-      <div className="absolute right-4 top-4">
-        <ThemeToggle />
-      </div>
-      <div className="w-full max-w-sm rounded-2xl border border-gray-200 bg-white p-8 shadow-sm dark:border-gray-800 dark:bg-gray-900">
-        <div className="mb-6 flex flex-col items-center gap-2">
-          {/* Back to the landing page - these pages have no other way there. */}
-          <Link
-            to="/"
-            aria-label="Clinix home"
-            className="rounded-xl focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-gray-900"
-          >
-            <ClinixLogo size={40} />
-          </Link>
-          <h1 className="text-lg font-semibold text-gray-900 dark:text-gray-100">
-            Set up your clinic
-          </h1>
-          <p className="text-sm text-gray-500 dark:text-gray-400">
-            Creates your clinic and your owner account
-          </p>
-        </div>
+    <AuthLayout
+      footer={
+        pending ? null : (
+          <>
+            Already have an account?{' '}
+            <Link
+              to="/login"
+              className="font-semibold text-blue-600 hover:text-blue-700 hover:underline dark:text-blue-400 dark:hover:text-blue-300"
+            >
+              Sign in
+            </Link>
+          </>
+        )
+      }
+    >
+      <Steps current={pending ? 1 : 0} />
 
-        {errors.root && (
-          <div
-            role="alert"
-            className="mb-4 flex items-start gap-2 rounded-lg bg-red-50 p-3 text-sm text-red-700 dark:bg-red-950/40 dark:text-red-300"
-          >
-            <AlertTriangle size={16} className="mt-0.5 shrink-0" aria-hidden="true" />
-            {errors.root.message}
-          </div>
-        )}
+      {/* Step 2: the form's values stay in react-hook-form while it's
+          hidden, so "Change your details" brings them back. */}
+      {pending ? (
+        <SignupCodeStep
+          email={pending.email}
+          resendCooldownSeconds={pending.resendCooldownSeconds}
+          codeExpiresInMinutes={pending.codeExpiresInMinutes}
+          onVerified={signedIn}
+          onChangeDetails={() => setPending(null)}
+        />
+      ) : (
+        <>
+          <AuthHeading
+            title="Set up your clinic"
+            subtitle="Creates your clinic and your owner account. 14-day free trial, no card needed."
+          />
 
-        <form className="space-y-4" onSubmit={handleSubmit(onSubmit)} noValidate>
-          {FIELDS.map(({ name, label, type, autoComplete }) => (
-            <div key={name}>
-              <label
-                htmlFor={name}
-                className="mb-1 block text-sm font-medium text-gray-700 dark:text-gray-300"
-              >
-                {label}
-              </label>
-              <input
-                id={name}
-                type={type}
-                autoComplete={autoComplete}
-                aria-invalid={Boolean(errors[name])}
-                className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100"
-                {...register(name)}
-              />
-              {errors[name] && (
-                <p className="mt-1 text-xs text-red-600 dark:text-red-400">
-                  {errors[name].message}
-                </p>
-              )}
+          {errors.root && <AuthAlert icon={AlertTriangle}>{errors.root.message}</AuthAlert>}
+
+          <form className="space-y-5" onSubmit={handleSubmit(onSubmit)} noValidate>
+            {FIELDS.map(({ name, label, icon, type = 'text', autoComplete, placeholder }) => (
+              <FormField key={name} name={name} label={label} error={errors[name]}>
+                <IconInput
+                  icon={icon}
+                  type={type}
+                  autoComplete={autoComplete}
+                  placeholder={placeholder}
+                  {...register(name)}
+                />
+              </FormField>
+            ))}
+            <div>
+              <FormField name="password" label="Password" error={errors.password}>
+                <PasswordInput
+                  withIcon
+                  autoComplete="new-password"
+                  placeholder="Choose a password"
+                  {...register('password')}
+                />
+              </FormField>
+              {!errors.password && <PasswordStrength password={watch('password') ?? ''} />}
             </div>
-          ))}
-          <Button type="submit" className="w-full" loading={isSubmitting}>
-            Create clinic
-          </Button>
-        </form>
-
-        <p className="mt-6 text-center text-sm text-gray-500 dark:text-gray-400">
-          Already have an account?{' '}
-          <Link to="/login" className="font-medium text-blue-600 hover:underline dark:text-blue-400">
-            Sign in
-          </Link>
-        </p>
-      </div>
-    </div>
+            <Button type="submit" className="w-full py-2.5" loading={isSubmitting}>
+              Create clinic
+              {!isSubmitting && <ArrowRight size={16} aria-hidden="true" />}
+            </Button>
+          </form>
+        </>
+      )}
+    </AuthLayout>
   )
 }

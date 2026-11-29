@@ -15,8 +15,7 @@ import LoadingState from '../components/LoadingState.jsx'
 import ErrorState from '../components/ErrorState.jsx'
 import EmptyState from '../components/EmptyState.jsx'
 
-const inputClass =
-  'w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100'
+const inputClass = 'form-input'
 
 const ROLE_LABELS = { owner: 'Owner', admin: 'Admin', doctor: 'Doctor', receptionist: 'Receptionist', nurse: 'Nurse' }
 
@@ -192,7 +191,7 @@ export default function Staff() {
           {serverError && (
             <div
               role="alert"
-              className="flex items-start gap-2 rounded-lg bg-red-50 p-3 text-sm text-red-700 dark:bg-red-950/40 dark:text-red-300"
+              className="flex items-start gap-2 rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-700 dark:border-red-900/60 dark:bg-red-950/40 dark:text-red-300"
             >
               <AlertTriangle size={16} className="mt-0.5 shrink-0" aria-hidden="true" />
               {serverError}

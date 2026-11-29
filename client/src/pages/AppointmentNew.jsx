@@ -3,8 +3,9 @@ import { useNavigate } from 'react-router-dom'
 import { useForm, Controller } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useQuery } from '@tanstack/react-query'
-import { AlertTriangle, Clock } from 'lucide-react'
+import { AlertTriangle, CalendarPlus, Clock } from 'lucide-react'
 import Button from '../components/Button.jsx'
+import FormSection, { FormActions } from '../components/FormSection.jsx'
 import ConfirmDialog from '../components/ConfirmDialog.jsx'
 import BackButton from '../components/BackButton.jsx'
 import PatientPicker from '../components/PatientPicker.jsx'
@@ -13,8 +14,7 @@ import { createAppointment } from '../api/appointments.js'
 import { appointmentFormSchema, toAppointmentPayload, todayDateStr } from '../schemas/appointment.js'
 import { DAY_LABELS, fitsHours, formatSessions, sessionsOn, weekdayOf } from '../utils/doctorHours.js'
 
-const inputClass =
-  'w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100'
+const inputClass = 'form-input'
 
 export default function AppointmentNew() {
   const navigate = useNavigate()
@@ -89,116 +89,123 @@ export default function AppointmentNew() {
       {serverError && (
         <div
           role="alert"
-          className="mb-4 flex items-start gap-2 rounded-lg bg-red-50 p-3 text-sm text-red-700 dark:bg-red-950/40 dark:text-red-300"
+          className="mb-4 flex items-start gap-2 rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-700 dark:border-red-900/60 dark:bg-red-950/40 dark:text-red-300"
         >
           <AlertTriangle size={16} className="mt-0.5 shrink-0" aria-hidden="true" />
           {serverError}
         </div>
       )}
 
-      <form onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-4">
-        <div>
-          <label className="mb-1 block text-sm font-medium text-gray-700 dark:text-gray-300">
-            Patient
-          </label>
-          <Controller
-            control={control}
-            name="patientId"
-            render={({ field }) => (
-              <PatientPicker
-                value={field.value}
-                selectedLabel={selectedPatientLabel}
-                onChange={(id, patient) => {
-                  field.onChange(id)
-                  setSelectedPatientLabel(patient ? `${patient.fullName} (${patient.patientId})` : null)
-                }}
+      <form onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-6">
+        <FormSection icon={CalendarPlus} title="Appointment details" description="Choose the patient, the doctor and a time.">
+          <div className="space-y-4">
+            <div>
+              <label className="form-label">
+                Patient
+              </label>
+              <Controller
+                control={control}
+                name="patientId"
+                render={({ field }) => (
+                  <PatientPicker
+                    value={field.value}
+                    selectedLabel={selectedPatientLabel}
+                    onChange={(id, patient) => {
+                      field.onChange(id)
+                      setSelectedPatientLabel(patient ? `${patient.fullName} (${patient.patientId})` : null)
+                    }}
+                  />
+                )}
               />
-            )}
-          />
-          {errors.patientId && (
-            <p className="mt-1 text-xs text-red-600 dark:text-red-400">{errors.patientId.message}</p>
-          )}
-        </div>
+              {errors.patientId && (
+                <p className="form-error">{errors.patientId.message}</p>
+              )}
+            </div>
 
-        <div>
-          <label htmlFor="doctorId" className="mb-1 block text-sm font-medium text-gray-700 dark:text-gray-300">
-            Doctor
-          </label>
-          <select id="doctorId" className={inputClass} {...register('doctorId')}>
-            <option value="">Select a doctor…</option>
-            {doctors.map((doctor) => (
-              <option key={doctor._id} value={doctor._id}>
-                Dr. {doctor.name}
-              </option>
-            ))}
-          </select>
-          {errors.doctorId && (
-            <p className="mt-1 text-xs text-red-600 dark:text-red-400">{errors.doctorId.message}</p>
-          )}
-          {sessions && (
-            <p
-              className={`mt-1 flex items-start gap-1.5 text-xs ${
-                sessions.length ? 'text-gray-500 dark:text-gray-400' : 'text-amber-700 dark:text-amber-400'
-              }`}
-            >
-              <Clock size={14} className="mt-px shrink-0" aria-hidden="true" />
-              {sessions.length
-                ? `Dr. ${doctor.name} sees patients ${formatSessions(sessions)} on ${DAY_LABELS[weekdayOf(date)]}s.`
-                : `Dr. ${doctor.name} doesn't see patients on ${DAY_LABELS[weekdayOf(date)]}s.`}
-            </p>
-          )}
-        </div>
+            <div>
+              <label htmlFor="doctorId" className="form-label">
+                Doctor
+              </label>
+              <select id="doctorId" className={inputClass} {...register('doctorId')}>
+                <option value="">Select a doctor…</option>
+                {doctors.map((doctor) => (
+                  <option key={doctor._id} value={doctor._id}>
+                    Dr. {doctor.name}
+                  </option>
+                ))}
+              </select>
+              {errors.doctorId && (
+                <p className="form-error">{errors.doctorId.message}</p>
+              )}
+              {sessions && (
+                <p
+                  className={`mt-1 flex items-start gap-1.5 text-xs ${
+                    sessions.length ? 'text-gray-500 dark:text-gray-400' : 'text-amber-700 dark:text-amber-400'
+                  }`}
+                >
+                  <Clock size={14} className="mt-px shrink-0" aria-hidden="true" />
+                  {sessions.length
+                    ? `Dr. ${doctor.name} sees patients ${formatSessions(sessions)} on ${DAY_LABELS[weekdayOf(date)]}s.`
+                    : `Dr. ${doctor.name} doesn't see patients on ${DAY_LABELS[weekdayOf(date)]}s.`}
+                </p>
+              )}
+            </div>
 
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          <div>
-            <label htmlFor="date" className="mb-1 block text-sm font-medium text-gray-700 dark:text-gray-300">
-              Date
-            </label>
-            <input id="date" type="date" className={inputClass} {...register('date')} />
-            {errors.date && (
-              <p className="mt-1 text-xs text-red-600 dark:text-red-400">{errors.date.message}</p>
-            )}
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <div>
+                <label htmlFor="date" className="form-label">
+                  Date
+                </label>
+                <input id="date" type="date" className={inputClass} {...register('date')} />
+                {errors.date && (
+                  <p className="form-error">{errors.date.message}</p>
+                )}
+              </div>
+              <div>
+                <label htmlFor="time" className="form-label">
+                  Time
+                </label>
+                <input id="time" type="time" className={inputClass} {...register('time')} />
+                {errors.time && (
+                  <p className="form-error">{errors.time.message}</p>
+                )}
+                {!errors.time && time && timeOutside && (
+                  <p className="mt-1 text-xs text-amber-700 dark:text-amber-400">
+                    Outside Dr. {doctor.name}&apos;s hours.
+                  </p>
+                )}
+              </div>
+            </div>
+
+            <div>
+              <label htmlFor="durationMinutes" className="form-label">
+                Duration (minutes, optional)
+              </label>
+              <input
+                id="durationMinutes"
+                type="number"
+                min="5"
+                placeholder="Clinic default"
+                className={inputClass}
+                {...register('durationMinutes')}
+              />
+            </div>
+
+            <div>
+              <label htmlFor="notes" className="form-label">
+                Notes
+              </label>
+              <textarea id="notes" rows={2} className={inputClass} {...register('notes')} />
+            </div>
+
           </div>
-          <div>
-            <label htmlFor="time" className="mb-1 block text-sm font-medium text-gray-700 dark:text-gray-300">
-              Time
-            </label>
-            <input id="time" type="time" className={inputClass} {...register('time')} />
-            {errors.time && (
-              <p className="mt-1 text-xs text-red-600 dark:text-red-400">{errors.time.message}</p>
-            )}
-            {!errors.time && time && timeOutside && (
-              <p className="mt-1 text-xs text-amber-700 dark:text-amber-400">
-                Outside Dr. {doctor.name}&apos;s hours.
-              </p>
-            )}
-          </div>
-        </div>
+        </FormSection>
 
-        <div>
-          <label htmlFor="durationMinutes" className="mb-1 block text-sm font-medium text-gray-700 dark:text-gray-300">
-            Duration (minutes, optional)
-          </label>
-          <input
-            id="durationMinutes"
-            type="number"
-            min="5"
-            placeholder="Clinic default"
-            className={inputClass}
-            {...register('durationMinutes')}
-          />
-        </div>
-
-        <div>
-          <label htmlFor="notes" className="mb-1 block text-sm font-medium text-gray-700 dark:text-gray-300">
-            Notes
-          </label>
-          <textarea id="notes" rows={2} className={inputClass} {...register('notes')} />
-        </div>
-
-        <Button type="submit" loading={isSubmitting}>
-          Book Appointment
-        </Button>
+        <FormActions>
+          <Button type="submit" loading={isSubmitting}>
+            Book Appointment
+          </Button>
+        </FormActions>
       </form>
 
       <ConfirmDialog

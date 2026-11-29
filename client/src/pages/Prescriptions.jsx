@@ -34,7 +34,7 @@ export default function Prescriptions() {
             setDoctorId(e.target.value)
             setPage(1)
           }}
-          className="rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-sm dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100"
+          className="form-input form-input-sm w-auto"
         >
           <option value="">All doctors</option>
           {doctors.map((d) => (

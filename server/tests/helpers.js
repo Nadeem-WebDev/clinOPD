@@ -1,4 +1,5 @@
 import request from 'supertest'
+import { env } from '../src/config/env.js'
 
 let counter = 0
 function unique(prefix) {
@@ -8,16 +9,29 @@ function unique(prefix) {
 
 // Registers a fresh clinic + owner and returns a logged-in supertest agent
 // (cookie jar persists across requests) plus the owner's email.
+//
+// The clinic is created at once, as before signup email verification
+// existed: email sending is paused for the signup request itself, so a
+// test that has turned email on still gets a clinic (not a pending signup
+// awaiting a code) and no verification email in its counts.
+// tests/signupVerification.test.js covers the verified flow.
 export async function registerClinicAgent(app, overrides = {}) {
   const agent = request.agent(app)
   const email = overrides.email ?? unique('admin')
-  const res = await agent.post('/api/v1/auth/register-clinic').send({
-    clinicName: 'Test Clinic',
-    adminName: 'Test Admin',
-    email,
-    password: 'supersecret123',
-    ...overrides,
-  })
+  const emailWasEnabled = env.email.enabled
+  env.email.enabled = false
+  let res
+  try {
+    res = await agent.post('/api/v1/auth/register-clinic').send({
+      clinicName: 'Test Clinic',
+      adminName: 'Test Admin',
+      email,
+      password: 'supersecret123',
+      ...overrides,
+    })
+  } finally {
+    env.email.enabled = emailWasEnabled
+  }
   return { agent, email, clinic: res.body.data.clinic, user: res.body.data.user }
 }
 

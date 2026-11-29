@@ -9,12 +9,24 @@ import { env } from '../config/env.js'
 // That first user is the clinic's Owner - the one role above admin, held by
 // whoever registered the clinic. Every subsequent user for this clinic is
 // created by an owner/admin via the staff endpoints, not through this route.
+//
+// When this server can send email, signup goes through
+// signupVerification.service.js first, which calls createClinicWithOwner
+// only after the emailed code is entered. This direct path is for when it
+// can't (EMAIL_ENABLED off or Brevo not configured).
 export async function registerClinic({ clinicName, adminName, email, password }) {
-  const existing = await User.findOne({ email })
-  if (existing) {
+  await assertEmailAvailable(email)
+  const passwordHash = await User.hashPassword(password)
+  return createClinicWithOwner({ clinicName, adminName, email, passwordHash })
+}
+
+export async function assertEmailAvailable(email) {
+  if (await User.exists({ email })) {
     throw ApiError.conflict('An account with this email already exists', 'EMAIL_TAKEN')
   }
+}
 
+export async function createClinicWithOwner({ clinicName, adminName, email, passwordHash }) {
   // Generated server-side, never accepted from the signup form - the slug
   // is a public identifier and letting a registrant choose it would let
   // them impersonate another clinic's queue URL.
@@ -26,7 +38,6 @@ export async function registerClinic({ clinicName, adminName, email, password })
     billing: { trialEndsAt: new Date(Date.now() + env.billing.trialDays * 24 * 60 * 60 * 1000) },
   })
 
-  const passwordHash = await User.hashPassword(password)
   const owner = await User.create({
     clinicId: clinic._id,
     name: adminName,

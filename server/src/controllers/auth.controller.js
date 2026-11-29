@@ -1,4 +1,5 @@
 import * as authService from '../services/auth.service.js'
+import * as signupVerification from '../services/signupVerification.service.js'
 import { sendSuccess } from '../utils/ApiResponse.js'
 import {
   signAuthToken,
@@ -8,32 +9,67 @@ import {
 } from '../utils/jwt.js'
 import { writeAuditLog } from '../utils/audit.js'
 
+// A new clinic and owner exist: sign the owner in and record it.
+async function finishRegistration(req, res, { clinic, user }, { emailVerified }) {
+  const token = signAuthToken({
+    userId: user._id,
+    clinicId: clinic._id,
+    role: user.role,
+    sessionVersion: user.sessionVersion,
+  })
+  res.cookie(AUTH_COOKIE_NAME, token, authCookieOptions())
+
+  await writeAuditLog({
+    clinicId: clinic._id,
+    userId: user._id,
+    action: 'CLINIC_REGISTERED',
+    resourceType: 'Clinic',
+    resourceId: clinic._id,
+    metadata: { emailVerified },
+    ipAddress: req.ip,
+  })
+
+  return sendSuccess(res, {
+    status: 201,
+    message: 'Clinic and admin account created',
+    data: { clinic, user },
+  })
+}
+
+// When this server can send email, nothing is created yet: the details are
+// held and a code is emailed (202). The clinic is created by
+// completeSignupHandler once the code comes back. Otherwise the clinic is
+// created straight away (201), as before email verification existed.
 export async function registerClinicHandler(req, res, next) {
   try {
-    const { clinic, user } = await authService.registerClinic(req.body)
+    if (signupVerification.verificationRequired()) {
+      const pending = await signupVerification.startSignup(req.body)
+      return sendSuccess(res, {
+        status: 202,
+        message: 'Check your email for a verification code',
+        data: { verificationRequired: true, ...pending },
+      })
+    }
+    const created = await authService.registerClinic(req.body)
+    return finishRegistration(req, res, created, { emailVerified: false })
+  } catch (err) {
+    return next(err)
+  }
+}
 
-    const token = signAuthToken({
-      userId: user._id,
-      clinicId: clinic._id,
-      role: user.role,
-      sessionVersion: user.sessionVersion,
-    })
-    res.cookie(AUTH_COOKIE_NAME, token, authCookieOptions())
+export async function completeSignupHandler(req, res, next) {
+  try {
+    const created = await signupVerification.completeSignup(req.body)
+    return finishRegistration(req, res, created, { emailVerified: true })
+  } catch (err) {
+    return next(err)
+  }
+}
 
-    await writeAuditLog({
-      clinicId: clinic._id,
-      userId: user._id,
-      action: 'CLINIC_REGISTERED',
-      resourceType: 'Clinic',
-      resourceId: clinic._id,
-      ipAddress: req.ip,
-    })
-
-    return sendSuccess(res, {
-      status: 201,
-      message: 'Clinic and admin account created',
-      data: { clinic, user },
-    })
+export async function resendSignupCodeHandler(req, res, next) {
+  try {
+    const result = await signupVerification.resendSignupCode(req.body.email)
+    return sendSuccess(res, { message: 'A new code is on its way', data: result })
   } catch (err) {
     return next(err)
   }

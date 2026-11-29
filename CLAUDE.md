@@ -53,7 +53,12 @@ or `npm test --workspace server -- tests/auth.test.js` (the script sets
 `NODE_OPTIONS` through `cross-env`, so it works in any shell).
 
 Don't run the client and server suites at the same time: under that load
-several Vitest tests hit their 5s timeout and fail spuriously.
+several Vitest tests hit their 5s timeout and fail spuriously. The machine
+has 8GB and other projects' dev servers often leave under 1GB free; each
+Jest worker starts its own mongod, so when memory is short the full suite
+crawls and times out. Then run it one file at a time
+(`npm test --workspace server -- --runInBand`, ~12 min) and Vitest with
+`npx vitest run --root client --maxWorkers=2`.
 
 ## Standing rules
 
@@ -137,6 +142,13 @@ node server/src/server.js        # in the background, same shell variables
 #    WebKit (iPhone profiles): npx playwright install webkit, then webkit.launch()
 #    - unverified: on 2026-11-26 that download stalled for 20+ min and was stopped.
 ```
+
+To exercise email (e.g. signup email verification) without real sends,
+run a tiny HTTP stub that answers `POST /v3/smtp/email` with
+`{"messageId":"x"}` and start the server with `EMAIL_ENABLED=true`,
+`BREVO_API_KEY=fake`, `EMAIL_FROM_ADDRESS=noreply@clinix.test` and
+`BREVO_API_BASE_URL=http://127.0.0.1:<stub port>/v3` - read codes from the
+stub. Never point a local run at real Brevo with test addresses.
 
 The `$env:` variables live only in that PowerShell call; each background
 command needs them set in its own call.

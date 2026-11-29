@@ -85,7 +85,7 @@ function SuspendDialog({
       </p>
       <label
         htmlFor="suspend-reason"
-        className="mb-1 block text-sm font-medium text-gray-700 dark:text-gray-300"
+        className="form-label"
       >
         Reason (only Clinix staff see this)
       </label>
@@ -94,7 +94,7 @@ function SuspendDialog({
         rows={3}
         value={reason}
         onChange={(e) => setReason(e.target.value)}
-        className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100"
+        className="form-input"
       />
       {error && (
         <p role="alert" className="mt-2 text-sm text-red-600 dark:text-red-400">
@@ -262,7 +262,7 @@ export default function PlatformClinicDetail() {
       {!clinic.active && (
         <div
           role="status"
-          className="flex items-start gap-2 rounded-lg bg-red-50 p-3 text-sm text-red-700 dark:bg-red-950/40 dark:text-red-300"
+          className="flex items-start gap-2 rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-700 dark:border-red-900/60 dark:bg-red-950/40 dark:text-red-300"
         >
           <AlertTriangle
             size={16}

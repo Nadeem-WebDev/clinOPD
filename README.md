@@ -133,6 +133,43 @@ All 68 pass (the only flags left are the hidden file inputs behind the
 "Upload logo"/"Upload signature" buttons, which are meant to be hidden). See
 [Known limitations](#known-limitations) for what that pass did not cover.
 
+### Forms and sign-in pages
+
+Every form control shares one look, defined once as component classes in
+`client/src/index.css`, so pages don't repeat long class strings:
+
+- `form-input` - text inputs, selects (one consistent chevron) and
+  textareas: rounded, a soft focus ring, and red when the field has
+  `aria-invalid="true"`. `form-input-sm` is the compact size for rows of
+  fields (medicines, bill lines) and filter bars. Width utilities on the
+  element (`w-auto`, `sm:w-36`) still win, as the classes sit in Tailwind's
+  components layer.
+- `form-label`, `form-hint`, `form-error` - the text around a field.
+  `FormField` uses them, links the label, hint and error to the control,
+  and sets `aria-invalid` while there's an error.
+- `form-card` - the white panel a group of fields sits in.
+  `components/FormSection.jsx` wraps it with an icon, title and short
+  description; the long forms (patient, appointment, consultation,
+  prescription, bill) are split into these cards, and `FormActions` ends
+  a form with full-width buttons on phones, right-aligned from `sm` up.
+- `Button` variants share the inputs' height, with a focus ring and a
+  slight press effect; `Modal` has a blurred backdrop and a short pop-in
+  (both animations sit behind `motion-safe:`, so "reduce motion" turns
+  them off).
+
+The sign-in, sign-up and platform sign-in pages share
+`components/AuthLayout.jsx`: a brand panel with the main features on the
+left from `lg` up, and the form card on its own on phones. Fields have
+icons, passwords have a show/hide button (`components/PasswordInput.jsx`;
+Edge's own reveal button is hidden so there's only one), sign-up shows a
+two-step indicator (details, then the emailed code) and a rough password
+strength guide (the only rule is still 8+ characters).
+
+Checked in Edge (Playwright) at 375px and 1280px, light and dark: sign-up
+(empty, with errors, filled, code step), sign-in, platform sign-in, new
+patient (including errors), book appointment, settings, new prescription
+and new bill - no page scrolls sideways and no page errors.
+
 ### iPhone (Safari)
 
 Safari on iOS has quirks a width check alone doesn't catch, handled in
@@ -266,8 +303,8 @@ npm run dev:server      # server only
 ## Testing
 
 ```bash
-npm run test:server    # backend tests (Jest + Supertest) - 313 tests, 25 suites (~2-6 min: each suite starts an in-memory MongoDB)
-npm run test:client    # frontend tests (Vitest + React Testing Library) - 147 tests, 25 files
+npm run test:server    # backend tests (Jest + Supertest) - 332 tests, 26 suites (~2-12 min: each suite starts an in-memory MongoDB)
+npm run test:client    # frontend tests (Vitest + React Testing Library) - 159 tests, 27 files
 npm run test:e2e       # full acceptance-workflow E2E (see below)
 ```
 
@@ -1177,6 +1214,53 @@ or "BREVO_API_KEY or EMAIL_FROM_ADDRESS is not set"), or `QUEUED` for a
 deliberate skip (switch off, clinic off, unsubscribed, no address). Sending
 never fails the booking, payment or prescription that triggered it.
 
+## Signup email verification
+
+Anyone can type any address into *Create your clinic*, so the clinic is
+only created once its owner proves the address is real with a **6-digit
+code** emailed to it (`server/src/services/signupVerification.service.js`,
+`client/src/components/SignupCodeStep.jsx`). A fake or mistyped address
+never gets an account, a clinic or a trial.
+
+- **Step 1 - the form.** `POST /auth/register-clinic` (when verification
+  is on) creates **nothing**: it checks the email isn't already an
+  account, stores the details as a `PendingSignup` (password already
+  bcrypt-hashed) and emails a code, answering **202**
+  `{ verificationRequired: true, email, codeExpiresInMinutes,
+  resendCooldownSeconds }`. If Brevo refuses the address it's a 502
+  `EMAIL_SEND_FAILED` and nothing is kept. Submitting again with the same
+  email replaces the details and the code.
+- **Step 2 - the code.** The same page swaps the form for a code box.
+  `POST /auth/register-clinic/verify { email, code }` creates the clinic
+  and owner (the trial starts now), deletes the pending signup, signs the
+  owner in (201, as the old direct signup did) and writes
+  `CLINIC_REGISTERED` with `metadata.emailVerified: true`. *Change your
+  details* goes back to the filled-in form.
+- **The code:** random (`crypto.randomInt`), valid for **15 minutes**,
+  **5 wrong tries** (then a new one is needed), a new one at most once a
+  **minute** - by *send a new code* (`POST /auth/register-clinic/resend`)
+  or by resubmitting the form - else 429 `RESEND_TOO_SOON` with
+  `retryAfterSeconds`. Only an HMAC (`JWT_SECRET` + email) is stored. All
+  three routes sit behind the login rate limiter.
+- **Clean-up:** an unfinished signup is kept **24 hours** (so a new code
+  still works after the first expires), then MongoDB deletes it itself
+  (TTL index on `PendingSignup.deleteAt`). After that: `SIGNUP_EXPIRED`,
+  fill in the form again.
+- **The email:** from Clinix itself (`EMAIL_FROM_NAME` /
+  `EMAIL_FROM_ADDRESS`), no clinic branding or unsubscribe link, sent
+  straight through `emailClient` - not an `EmailMessage` row (those are
+  patient messages).
+- **Only when email can be sent:** verification happens only when
+  `EMAIL_ENABLED=true` and `BREVO_API_KEY` and `EMAIL_FROM_ADDRESS` are set.
+  Otherwise (local dev, tests, Brevo removed) `register-clinic` creates the
+  clinic at once (201), exactly as before, with
+  `metadata.emailVerified: false` on its audit entry.
+- **Unchanged:** staff are created by their owner and need no code;
+  existing accounts are untouched; login doesn't check anything new.
+- **Known gap:** someone who knows an address can start a signup for it
+  while its owner is mid-signup; that replaces the owner's code (they ask
+  for a new one) but can't create the account without the inbox.
+
 ## Subscriptions (Razorpay)
 
 Clinics pay Clinix monthly through **Razorpay Subscriptions** (card or UPI
@@ -1344,8 +1428,11 @@ receptionists and nurses from the Staff page.
   A wrong current password is a 400 `WRONG_PASSWORD` (the session is fine).
   Tokens issued before this existed have no version and count as 0, so
   nobody is signed out by the upgrade itself.
-- `/auth/login`, `/auth/register-clinic` and `/auth/change-password` are
-  rate-limited.
+- `/auth/login`, `/auth/register-clinic` (and its `/verify` and `/resend`)
+  and `/auth/change-password` are rate-limited.
+- A clinic is only created once its owner confirms their email address with
+  a 6-digit code - see
+  [Signup email verification](#signup-email-verification).
 - Login/logout/password-changed/staff-created/staff-disabled and
   doctor-profile/signature changes are written to an append-only audit log.
 - Centralized error handler never leaks stack traces, DB details, or
@@ -1659,7 +1746,9 @@ yet verified - see [Testing](#testing)).
 ## API overview
 
 ```text
-POST /api/v1/auth/register-clinic   create a clinic + its first admin
+POST /api/v1/auth/register-clinic   create a clinic + its first admin - or, when email is on, hold the signup and email a code (202)
+POST /api/v1/auth/register-clinic/verify   { email, code } - creates the held clinic + owner and signs in (201)
+POST /api/v1/auth/register-clinic/resend   { email } - emails a new signup code (at most once a minute)
 POST /api/v1/auth/login
 POST /api/v1/auth/logout
 GET  /api/v1/auth/me

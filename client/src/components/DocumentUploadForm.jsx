@@ -51,7 +51,7 @@ export default function DocumentUploadForm({ onUpload }) {
           value={documentType}
           onChange={(e) => setDocumentType(e.target.value)}
           placeholder="Blood report"
-          className="w-full rounded-lg border border-gray-300 bg-white px-2.5 py-1.5 text-sm dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100"
+          className="form-input form-input-sm"
         />
         <datalist id="document-type-suggestions">
           {SUGGESTED_TYPES.map((t) => (

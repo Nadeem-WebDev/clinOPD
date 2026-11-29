@@ -145,3 +145,36 @@ export function documentReadyEmail({ clinic, patientName, documentType, pickup, 
     contactPrefix: 'For questions,',
   })
 }
+
+// --- Account emails ------------------------------------------------------
+//
+// Sent by Clinix itself to a clinic's own user (not by a clinic to a
+// patient), so no clinic branding and no unsubscribe link: it is a
+// one-off transactional message the account holder asked for.
+
+export function verificationCodeEmail({ name, code, minutes }) {
+  const subject = `${code} is your Clinix verification code`
+  const intro = [
+    `Hello ${name},`,
+    'Enter this code in Clinix to confirm your email address and create your clinic:',
+  ]
+  const after = [
+    `The code expires in ${minutes} minutes.`,
+    "If you didn't sign up for Clinix, you can ignore this email - no account is created without the code.",
+  ]
+  const html = `<!doctype html>
+<html><body style="margin:0;padding:0;background:#dbe3ee;font-family:Helvetica,Arial,sans-serif;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#dbe3ee;padding:24px 12px;"><tr><td align="center">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:#ffffff;border-radius:10px;overflow:hidden;border:1px solid #b8c4d4;">
+<tr><td style="height:4px;background:${ACCENT};"></td></tr>
+<tr><td style="padding:20px 24px;border-bottom:1px solid #cbd5e1;"><span style="font-size:18px;font-weight:bold;color:#0f172a;">Clinix</span></td></tr>
+<tr><td style="padding:24px;color:#334155;font-size:15px;line-height:1.55;">
+${intro.map((p) => `<p style="margin:0 0 12px;">${escapeHtml(p)}</p>`).join('\n')}
+<p style="margin:20px 0;font-size:32px;font-weight:bold;letter-spacing:8px;color:#0f172a;font-family:Menlo,Consolas,monospace;">${escapeHtml(code)}</p>
+${after.map((p) => `<p style="margin:0 0 12px;color:#475569;font-size:14px;">${escapeHtml(p)}</p>`).join('\n')}
+</td></tr>
+</table></td></tr></table>
+</body></html>`
+  const text = [...intro, '', code, '', ...after].join('\n')
+  return { subject, html, text }
+}

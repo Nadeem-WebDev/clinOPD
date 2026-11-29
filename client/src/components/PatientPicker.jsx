@@ -29,15 +29,15 @@ export default function PatientPicker({ value, onChange, selectedLabel }) {
 
   if (value && selectedLabel && !open) {
     return (
-      <div className="flex items-center justify-between rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm dark:border-gray-700 dark:bg-gray-800">
-        <span className="text-gray-900 dark:text-gray-100">{selectedLabel}</span>
+      <div className="flex items-center justify-between gap-3 rounded-xl border border-blue-200 bg-blue-50/60 px-3.5 py-2.5 text-sm dark:border-blue-900/60 dark:bg-blue-950/30">
+        <span className="min-w-0 truncate font-medium text-gray-900 dark:text-gray-100">{selectedLabel}</span>
         <button
           type="button"
           onClick={() => {
             onChange('')
             setQuery('')
           }}
-          className="text-xs font-medium text-blue-600 hover:underline dark:text-blue-400"
+          className="shrink-0 rounded-lg px-2 py-1 text-xs font-semibold text-blue-600 hover:bg-blue-100 dark:text-blue-400 dark:hover:bg-blue-900/40"
         >
           Change
         </button>
@@ -57,7 +57,7 @@ export default function PatientPicker({ value, onChange, selectedLabel }) {
         placeholder="Search patient by name, phone, or ID…"
       />
       {open && debouncedQuery && (
-        <div className="absolute z-10 mt-1 w-full overflow-hidden rounded-lg border border-gray-200 bg-white shadow-lg dark:border-gray-800 dark:bg-gray-900">
+        <div className="absolute z-10 mt-1.5 w-full overflow-hidden rounded-xl border border-gray-200 bg-white shadow-xl shadow-gray-900/10 dark:border-gray-800 dark:bg-gray-900">
           {isLoading && (
             <p className="p-3 text-sm text-gray-500 dark:text-gray-400">Searching…</p>
           )}
@@ -73,7 +73,7 @@ export default function PatientPicker({ value, onChange, selectedLabel }) {
                   onChange(patient._id, patient)
                   setOpen(false)
                 }}
-                className="flex w-full flex-col items-start px-3 py-2 text-left text-sm hover:bg-gray-50 dark:hover:bg-gray-800"
+                className="flex w-full flex-col items-start px-3.5 py-2.5 text-left text-sm transition-colors hover:bg-blue-50 dark:hover:bg-gray-800"
               >
                 <span className="font-medium text-gray-900 dark:text-gray-100">
                   {patient.fullName}

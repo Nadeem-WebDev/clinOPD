@@ -1,12 +1,12 @@
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { AlertTriangle } from 'lucide-react'
+import { Activity, AlertTriangle, CalendarCheck, MessageSquareText, Stethoscope } from 'lucide-react'
 import Button from './Button.jsx'
 import FormField from './FormField.jsx'
+import FormSection, { FormActions } from './FormSection.jsx'
 import { consultationFormSchema } from '../schemas/consultation.js'
 
-const inputClass =
-  'w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100'
+const inputClass = 'form-input'
 
 const VITAL_FIELDS = [
   { name: 'temperature', label: 'Temperature' },
@@ -30,7 +30,7 @@ export default function ConsultationForm({ defaultValues, onSubmit, submitLabel,
       {serverError && (
         <div
           role="alert"
-          className="flex items-start gap-2 rounded-lg bg-red-50 p-3 text-sm text-red-700 dark:bg-red-950/40 dark:text-red-300"
+          className="flex items-start gap-2 rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-700 dark:border-red-900/60 dark:bg-red-950/40 dark:text-red-300"
         >
           <AlertTriangle size={16} className="mt-0.5 shrink-0" aria-hidden="true" />
           {serverError}
@@ -38,18 +38,24 @@ export default function ConsultationForm({ defaultValues, onSubmit, submitLabel,
       )}
 
       {readOnly && (
-        <div className="rounded-lg bg-gray-100 p-3 text-sm text-gray-600 dark:bg-gray-800 dark:text-gray-400">
+        <div className="rounded-xl border border-gray-200 bg-gray-100 p-3 text-sm text-gray-600 dark:border-gray-800 dark:bg-gray-800 dark:text-gray-400">
           This consultation is finalized (the appointment is complete) and can no longer be edited.
         </div>
       )}
 
       <fieldset disabled={readOnly} className="space-y-6">
-        <FormField name="chiefComplaint" label="Chief Complaint" className="sm:col-span-2">
-          <textarea rows={2} className={inputClass} {...register('chiefComplaint')} />
-        </FormField>
+        <FormSection icon={MessageSquareText} title="Complaint" description="Why the patient came in today.">
+          <div className="space-y-4">
+            <FormField name="chiefComplaint" label="Chief Complaint">
+              <textarea rows={2} className={inputClass} {...register('chiefComplaint')} />
+            </FormField>
+            <FormField name="symptoms" label="Symptoms">
+              <textarea rows={2} className={inputClass} {...register('symptoms')} />
+            </FormField>
+          </div>
+        </FormSection>
 
-        <div>
-          <h3 className="mb-2 text-sm font-semibold text-gray-900 dark:text-gray-100">Vitals</h3>
+        <FormSection icon={Activity} title="Vitals">
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
             {VITAL_FIELDS.map(({ name, label }) => (
               <FormField key={name} name={name} label={label}>
@@ -57,28 +63,26 @@ export default function ConsultationForm({ defaultValues, onSubmit, submitLabel,
               </FormField>
             ))}
           </div>
-        </div>
+        </FormSection>
 
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          <FormField name="symptoms" label="Symptoms" className="sm:col-span-2">
-            <textarea rows={2} className={inputClass} {...register('symptoms')} />
-          </FormField>
-          <FormField name="examinationNotes" label="Examination Notes" className="sm:col-span-2">
-            <textarea rows={2} className={inputClass} {...register('examinationNotes')} />
-          </FormField>
-          <FormField name="diagnosis" label="Diagnosis">
-            <textarea rows={2} className={inputClass} {...register('diagnosis')} />
-          </FormField>
-          <FormField name="treatmentPlan" label="Treatment Plan">
-            <textarea rows={2} className={inputClass} {...register('treatmentPlan')} />
-          </FormField>
-          <FormField name="doctorNotes" label="Doctor Notes" className="sm:col-span-2">
-            <textarea rows={2} className={inputClass} {...register('doctorNotes')} />
-          </FormField>
-        </div>
+        <FormSection icon={Stethoscope} title="Examination & plan">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <FormField name="examinationNotes" label="Examination Notes" className="sm:col-span-2">
+              <textarea rows={2} className={inputClass} {...register('examinationNotes')} />
+            </FormField>
+            <FormField name="diagnosis" label="Diagnosis">
+              <textarea rows={2} className={inputClass} {...register('diagnosis')} />
+            </FormField>
+            <FormField name="treatmentPlan" label="Treatment Plan">
+              <textarea rows={2} className={inputClass} {...register('treatmentPlan')} />
+            </FormField>
+            <FormField name="doctorNotes" label="Doctor Notes" className="sm:col-span-2">
+              <textarea rows={2} className={inputClass} {...register('doctorNotes')} />
+            </FormField>
+          </div>
+        </FormSection>
 
-        <div>
-          <h3 className="mb-2 text-sm font-semibold text-gray-900 dark:text-gray-100">Follow-up</h3>
+        <FormSection icon={CalendarCheck} title="Follow-up">
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <FormField name="followUpDate" label="Follow-up Date">
               <input type="date" className={inputClass} {...register('followUpDate')} />
@@ -87,12 +91,14 @@ export default function ConsultationForm({ defaultValues, onSubmit, submitLabel,
               <input className={inputClass} {...register('followUpInstructions')} />
             </FormField>
           </div>
-        </div>
+        </FormSection>
 
         {!readOnly && (
-          <Button type="submit" loading={isSubmitting}>
-            {submitLabel}
-          </Button>
+          <FormActions>
+            <Button type="submit" loading={isSubmitting}>
+              {submitLabel}
+            </Button>
+          </FormActions>
         )}
       </fieldset>
     </form>
