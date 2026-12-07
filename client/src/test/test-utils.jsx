@@ -14,11 +14,15 @@ export function createTestQueryClient() {
   })
 }
 
-export function renderWithProviders(ui, { route = '/', queryClient = createTestQueryClient() } = {}) {
+export function renderWithProviders(ui, {
+  route = '/',
+  initialEntries = [route],
+  queryClient = createTestQueryClient(),
+} = {}) {
   return render(
     <ThemeProvider>
       <QueryClientProvider client={queryClient}>
-        <MemoryRouter initialEntries={[route]}>{ui}</MemoryRouter>
+        <MemoryRouter initialEntries={initialEntries}>{ui}</MemoryRouter>
       </QueryClientProvider>
     </ThemeProvider>,
   )

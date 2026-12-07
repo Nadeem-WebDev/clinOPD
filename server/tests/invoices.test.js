@@ -253,6 +253,13 @@ describe('ready to bill', () => {
     const { adminAgent, patient } = await setupClinic()
     const doctor = (await adminAgent.get('/api/v1/users')).body.data.staff.find((u) => u.role === 'doctor')
     const linked = await completedVisit(adminAgent, patient._id, doctor._id, { consult: true })
+    const prescription = await adminAgent.post('/api/v1/prescriptions').send({
+      patientId: patient._id,
+      doctorId: doctor._id,
+      consultationId: linked.consultationId,
+      medicines: [{ name: 'Paracetamol', dosage: '500mg', quantity: '10' }],
+    })
+    expect(prescription.status).toBe(201)
 
     const other = await newPatient(adminAgent, 'Meera Iyer', '9000000001')
     await completedVisit(adminAgent, other._id, doctor._id)
@@ -271,6 +278,7 @@ describe('ready to bill', () => {
       consultationId: linked.consultationId,
       doctor: { _id: doctor._id, name: doctor.name },
       isWalkIn: true,
+      medicines: [{ name: 'Paracetamol', dosage: '500mg', quantity: '10' }],
     })
     expect(rahul.tokenNumber).toEqual(expect.any(Number))
 
@@ -281,6 +289,34 @@ describe('ready to bill', () => {
 
     const after = await adminAgent.get('/api/v1/invoices/ready-to-bill')
     expect(after.body.data.visits).toEqual([])
+  })
+
+  it('lists manual consultations and their prescription medicines for billing', async () => {
+    const { adminAgent, patient } = await setupClinic()
+    const doctor = (await adminAgent.get('/api/v1/users')).body.data.staff.find((u) => u.role === 'doctor')
+    const consultation = await adminAgent.post('/api/v1/consultations').send({
+      patientId: patient._id,
+      doctorId: doctor._id,
+      diagnosis: 'Common cold',
+    })
+    const consultationId = consultation.body.data.consultation._id
+    await adminAgent.post('/api/v1/prescriptions').send({
+      patientId: patient._id,
+      doctorId: doctor._id,
+      consultationId,
+      medicines: [{ name: 'Cetirizine', dosage: '10mg', quantity: '5' }],
+    })
+
+    const res = await adminAgent.get('/api/v1/invoices/ready-to-bill')
+
+    expect(res.status).toBe(200)
+    expect(res.body.data.visits).toContainEqual(
+      expect.objectContaining({
+        appointmentId: null,
+        consultationId,
+        medicines: [{ name: 'Cetirizine', dosage: '10mg', quantity: '5' }],
+      }),
+    )
   })
 
   it('is for the billing roles only, and never shows another clinic\'s visits', async () => {

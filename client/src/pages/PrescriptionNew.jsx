@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
+import { useAuth } from '../context/AuthContext.jsx'
 import PrescriptionForm from '../components/PrescriptionForm.jsx'
 import { getConsultation } from '../api/consultations.js'
 import { createPrescription } from '../api/prescriptions.js'
@@ -9,6 +10,7 @@ import ErrorState from '../components/ErrorState.jsx'
 import BackButton from '../components/BackButton.jsx'
 
 export default function PrescriptionNew() {
+  const { user } = useAuth()
   const navigate = useNavigate()
   const [searchParams] = useSearchParams()
   const consultationId = searchParams.get('consultationId')
@@ -42,7 +44,27 @@ export default function PrescriptionNew() {
         consultationId,
         ...values,
       })
-      navigate(`/prescriptions/${prescription._id}`, { replace: true })
+      if (['owner', 'admin'].includes(user?.role)) {
+        navigate('/billing/new', {
+          replace: true,
+          state: {
+            billingHandoff: {
+              patient: consultation.patientId,
+              doctor: consultation.doctorId,
+              doctorId: consultation.doctorId?._id ?? consultation.doctorId,
+              appointmentId: consultation.appointmentId?._id ?? consultation.appointmentId,
+              consultationId,
+              prescriptionId: prescription._id,
+              medicines: prescription.medicines ?? values.medicines,
+            },
+          },
+        })
+      } else {
+        navigate(`/prescriptions/${prescription._id}`, {
+          replace: true,
+          state: { billingHandoffPending: true },
+        })
+      }
     } catch (err) {
       setServerError(err.response?.data?.message ?? 'Something went wrong. Please try again.')
     }

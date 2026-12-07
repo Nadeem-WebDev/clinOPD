@@ -6,6 +6,7 @@ import { Patient } from '../models/Patient.js'
 import { User } from '../models/User.js'
 import { Appointment } from '../models/Appointment.js'
 import { Consultation } from '../models/Consultation.js'
+import { Prescription } from '../models/Prescription.js'
 import { nextSequence } from '../models/Counter.js'
 import { ApiError } from '../utils/ApiError.js'
 import { todayDateStr, dayRange } from '../utils/dateRange.js'
@@ -130,12 +131,12 @@ export async function listInvoices(clinicId, { patientId, status, from, to, page
   }
 }
 
-// The front desk's billing to-do list: today's visits the doctor has marked
-// completed that nobody has billed yet. A visit counts as billed when a bill
-// is linked to its appointment, or - since bills made from the Billing page
-// usually aren't linked - when the patient has an unlinked bill from the same
-// day (the same matching the patient's Visits tab uses). Refunded bills
-// still count as billed. "Today" is the clinic's own calendar day.
+// The front desk's billing to-do list: today's completed appointments and
+// same-day manual consultations that nobody has billed yet. A visit counts
+// as billed when a bill is linked to its appointment, or - since bills made
+// from the Billing page usually aren't linked - when the patient has an
+// unlinked bill from the same day. Refunded bills still count as billed.
+// "Today" is the clinic's own calendar day.
 export async function listReadyToBill(clinicId) {
   const tz = await getClinicTimezone(clinicId)
   const { start, end } = dayRange(todayDateStr(tz), tz)
@@ -148,44 +149,104 @@ export async function listReadyToBill(clinicId) {
     .sort({ completedAt: 1 })
     .populate('patientId', 'fullName patientId')
     .populate('doctorId', 'name')
-  if (appointments.length === 0) return []
-
   const appointmentIds = appointments.map((a) => a._id)
-  const [invoices, consultations] = await Promise.all([
-    Invoice.find(
-      {
-        clinicId,
-        $or: [
-          { appointmentId: { $in: appointmentIds } },
+  const [appointmentConsultations, manualConsultations] = await Promise.all([
+    appointmentIds.length
+      ? Consultation.find({ clinicId, appointmentId: { $in: appointmentIds } }, 'appointmentId')
+      : [],
+    Consultation.find({
+      clinicId,
+      appointmentId: null,
+      createdAt: { $gte: start, $lte: end },
+    })
+      .sort({ createdAt: 1 })
+      .populate('patientId', 'fullName patientId')
+      .populate('doctorId', 'name'),
+  ])
+
+  const patientIds = [
+    ...appointments.map((a) => a.patientId?._id),
+    ...manualConsultations.map((c) => c.patientId?._id),
+  ].filter(Boolean)
+  const consultationIds = [...appointmentConsultations, ...manualConsultations].map((c) => c._id)
+  const [invoices, prescriptions] = await Promise.all([
+    appointmentIds.length || patientIds.length
+      ? Invoice.find(
           {
-            appointmentId: null,
-            patientId: { $in: appointments.map((a) => a.patientId?._id) },
-            createdAt: { $gte: start, $lte: end },
+            clinicId,
+            $or: [
+              ...(appointmentIds.length ? [{ appointmentId: { $in: appointmentIds } }] : []),
+              ...(patientIds.length
+                ? [
+                    {
+                      appointmentId: null,
+                      patientId: { $in: patientIds },
+                      createdAt: { $gte: start, $lte: end },
+                    },
+                  ]
+                : []),
+            ],
           },
-        ],
-      },
-      'appointmentId patientId',
-    ),
-    Consultation.find({ clinicId, appointmentId: { $in: appointmentIds } }, 'appointmentId'),
+          'appointmentId patientId',
+        )
+      : [],
+    consultationIds.length
+      ? Prescription.find({ clinicId, consultationId: { $in: consultationIds } }).select(
+          'consultationId medicines.name medicines.dosage medicines.quantity',
+        )
+      : [],
   ])
 
   const billedAppointments = new Set(invoices.filter((i) => i.appointmentId).map((i) => String(i.appointmentId)))
   const patientsBilledToday = new Set(invoices.filter((i) => !i.appointmentId).map((i) => String(i.patientId)))
-  const consultationByAppointment = new Map(consultations.map((c) => [String(c.appointmentId), c._id]))
+  const consultationByAppointment = new Map(
+    appointmentConsultations.map((c) => [String(c.appointmentId), c._id]),
+  )
+  const medicinesByConsultation = new Map()
+  for (const prescription of prescriptions) {
+    const key = String(prescription.consultationId)
+    const medicines = medicinesByConsultation.get(key) ?? []
+    medicines.push(...prescription.medicines)
+    medicinesByConsultation.set(key, medicines)
+  }
+  const appointmentPatientIds = new Set(appointments.map((a) => String(a.patientId?._id)))
 
-  return appointments
+  const appointmentVisits = appointments
     .filter(
       (a) => !billedAppointments.has(String(a._id)) && !patientsBilledToday.has(String(a.patientId?._id)),
     )
-    .map((a) => ({
-      appointmentId: a._id,
-      tokenNumber: a.tokenNumber,
-      isWalkIn: a.isWalkIn,
-      completedAt: a.completedAt,
-      patient: a.patientId,
-      doctor: a.doctorId,
-      consultationId: consultationByAppointment.get(String(a._id)) ?? null,
+    .map((a) => {
+      const consultationId = consultationByAppointment.get(String(a._id)) ?? null
+      return {
+        appointmentId: a._id,
+        tokenNumber: a.tokenNumber,
+        isWalkIn: a.isWalkIn,
+        completedAt: a.completedAt,
+        patient: a.patientId,
+        doctor: a.doctorId,
+        consultationId,
+        medicines: consultationId ? medicinesByConsultation.get(String(consultationId)) ?? [] : [],
+      }
+    })
+
+  const manualVisits = manualConsultations
+    .filter(
+      (c) =>
+        !patientsBilledToday.has(String(c.patientId?._id)) &&
+        !appointmentPatientIds.has(String(c.patientId?._id)),
+    )
+    .map((consultation) => ({
+      appointmentId: null,
+      tokenNumber: null,
+      isWalkIn: false,
+      completedAt: consultation.createdAt,
+      patient: consultation.patientId,
+      doctor: consultation.doctorId,
+      consultationId: consultation._id,
+      medicines: medicinesByConsultation.get(String(consultation._id)) ?? [],
     }))
+
+  return [...appointmentVisits, ...manualVisits]
 }
 
 async function findOwned(clinicId, id) {

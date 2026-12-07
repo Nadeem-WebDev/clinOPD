@@ -6,14 +6,22 @@ import InvoiceForm from './InvoiceForm.jsx'
 import { getClinicSettings } from '../api/clinic.js'
 import { listStaff } from '../api/staff.js'
 import { createInvoice } from '../api/invoices.js'
-import { toInvoicePayload } from '../schemas/invoice.js'
+import { prescriptionMedicinesToInvoiceItems, toInvoicePayload } from '../schemas/invoice.js'
 import { consultationFeeFor } from '../schemas/staff.js'
 
 // Launched from a completed consultation's "Generate Bill" button - prefills
 // the same "Consultation Fee" the standalone /billing/new flow does (the
 // doctor's own fee, else Clinic Settings' default), but pre-links the
 // invoice to this specific patient/doctor/appointment/consultation.
-export default function GenerateBillModal({ open, onClose, patientId, doctorId, appointmentId, consultationId }) {
+export default function GenerateBillModal({
+  open,
+  onClose,
+  patientId,
+  doctorId,
+  appointmentId,
+  consultationId,
+  medicines = [],
+}) {
   const navigate = useNavigate()
   const queryClient = useQueryClient()
   const [serverError, setServerError] = useState(null)
@@ -24,13 +32,13 @@ export default function GenerateBillModal({ open, onClose, patientId, doctorId, 
     enabled: open,
   })
   // A failed staff load only costs the doctor's own fee, not the bill.
-  const { data: staff, isPending: staffPending } = useQuery({
+  const { data: staff } = useQuery({
     queryKey: ['staff'],
     queryFn: listStaff,
     enabled: open && Boolean(doctorId),
   })
-  const feeReady = clinic && (!doctorId || !staffPending)
   const doctor = staff?.find((u) => u._id === doctorId)
+  const fee = clinic ? String(consultationFeeFor(doctor, clinic)) : undefined
 
   const mutation = useMutation({
     mutationFn: createInvoice,
@@ -59,17 +67,14 @@ export default function GenerateBillModal({ open, onClose, patientId, doctorId, 
   return (
     <Modal open={open} onClose={onClose} title="Generate Bill">
       <InvoiceForm
-        // Remounts once the fee is known, so react-hook-form picks it up as
-        // the item's initial unitPrice (defaultValues are only read once, at
-        // mount).
-        key={feeReady ? 'loaded' : 'loading'}
         defaultValues={{
           items: [
             {
               description: 'Consultation Fee',
               quantity: '1',
-              unitPrice: feeReady ? String(consultationFeeFor(doctor, clinic)) : '',
+              unitPrice: fee ?? '',
             },
+            ...prescriptionMedicinesToInvoiceItems(medicines),
           ],
           discount: '',
           tax: '',
@@ -78,6 +83,7 @@ export default function GenerateBillModal({ open, onClose, patientId, doctorId, 
         onSubmit={onSubmit}
         submitLabel="Create Invoice"
         serverError={serverError}
+        consultationFee={fee}
       />
     </Modal>
   )

@@ -28,6 +28,22 @@ export function toInvoicePayload(values) {
   }
 }
 
+export function prescriptionMedicinesToInvoiceItems(medicines = []) {
+  return medicines.map((medicine) => {
+    const prescribedQuantity = String(medicine.quantity ?? '').trim()
+    const quantity = Number(prescribedQuantity)
+    const validQuantity = Number.isInteger(quantity) && quantity >= 1
+    const quantityNote = prescribedQuantity && !validQuantity ? ` (Rx quantity: ${prescribedQuantity})` : ''
+    const description = [medicine.name, medicine.dosage].filter(Boolean).join(' - ')
+
+    return {
+      description: `${description}${quantityNote}`,
+      quantity: validQuantity ? String(quantity) : '1',
+      unitPrice: '',
+    }
+  })
+}
+
 export function fromInvoice(invoice) {
   return {
     items: invoice.items.map((item) => ({

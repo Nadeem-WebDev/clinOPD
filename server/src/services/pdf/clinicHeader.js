@@ -26,12 +26,29 @@ export function drawClinicHeader(doc, clinic, logo, { aside, asideWidth = 200 } 
   }
 
   const width = PAGE.right - textX - (aside ? asideWidth + 16 : 0)
-  doc.font('Helvetica-Bold').fontSize(17).fillColor(COLORS.ink)
-  doc.text(clinic.name || 'Clinic', textX, TOP, { width })
-  doc.font('Helvetica').fontSize(8.5).fillColor(COLORS.muted)
-  if (clinic.address) doc.text(clinic.address, textX, doc.y + 3, { width })
   const contact = [clinic.phone && `Phone: ${clinic.phone}`, clinic.email].filter(Boolean).join('   |   ')
-  if (contact) doc.text(contact, textX, doc.y + 1.5, { width })
+  const lines = [
+    {
+      text: clinic.name || 'Clinic',
+      font: 'Helvetica-Bold',
+      size: 17,
+      color: COLORS.ink,
+      gap: clinic.address ? 3 : 1.5,
+    },
+    clinic.address && { text: clinic.address, font: 'Helvetica', size: 8.5, color: COLORS.muted, gap: 1.5 },
+    contact && { text: contact, font: 'Helvetica', size: 8.5, color: COLORS.muted, gap: 0 },
+  ].filter(Boolean)
+
+  const textHeight = lines.reduce((height, line, index) => {
+    doc.font(line.font).fontSize(line.size)
+    return height + doc.heightOfString(line.text, { width }) + (index < lines.length - 1 ? line.gap : 0)
+  }, 0)
+  let textY = TOP + (logo ? Math.max(0, (LOGO_SIZE - textHeight) / 2) : 0)
+  for (const line of lines) {
+    doc.font(line.font).fontSize(line.size).fillColor(line.color)
+    doc.text(line.text, textX, textY, { width })
+    textY = doc.y + line.gap
+  }
 
   let bottom = Math.max(doc.y, logoBottom)
   if (aside) bottom = Math.max(bottom, aside(doc, { x: PAGE.right - asideWidth, y: TOP, width: asideWidth }))

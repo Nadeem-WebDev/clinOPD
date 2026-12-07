@@ -19,6 +19,7 @@ const VISIT = {
   patient: { _id: 'p1', fullName: 'Nisha Patel', patientId: 'P-10018' },
   doctor: { _id: 'd1', name: 'Kavita Nair' },
   consultationId: 'c1',
+  medicines: [{ name: 'Paracetamol', dosage: '500mg', quantity: '10' }],
 }
 
 describe('Ready to bill', () => {
@@ -50,6 +51,9 @@ describe('Ready to bill', () => {
     const dialog = await screen.findByRole('dialog')
     // The clinic's default fee is filled in.
     expect(await within(dialog).findByDisplayValue('400')).toBeInTheDocument()
+    expect(within(dialog).getByDisplayValue('Paracetamol - 500mg')).toBeInTheDocument()
+    expect(within(dialog).getByRole('spinbutton', { name: 'Quantity (item 2)' })).toHaveValue(10)
+    await user.type(within(dialog).getByRole('spinbutton', { name: 'Unit price (item 2)' }), '80')
     await user.click(within(dialog).getByRole('button', { name: 'Create Invoice' }))
 
     await vi.waitFor(() => expect(invoicesApi.createInvoice).toHaveBeenCalled())
@@ -58,6 +62,9 @@ describe('Ready to bill', () => {
       doctorId: 'd1',
       appointmentId: 'a1',
       consultationId: 'c1',
+      items: expect.arrayContaining([
+        { description: 'Paracetamol - 500mg', quantity: 10, unitPrice: 80 },
+      ]),
     })
   })
 

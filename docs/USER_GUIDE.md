@@ -84,7 +84,7 @@ dark themes.
 | **Owner** | Runs the clinic. Can do everything, including clinic settings and creating other owners and admins. |
 | **Admin** | Manages the clinic day to day. Can do everything the owner can, **except** change clinic settings or create owner/admin accounts. |
 | **Doctor** | Sees patients: runs their own queue, records consultations, writes prescriptions, uploads documents. Does not handle bills. |
-| **Receptionist** | The front desk: registers patients, books appointments, adds walk-ins, creates bills and takes payment. Does not see medical notes. |
+| **Receptionist** | The front desk: registers patients, books appointments, adds walk-ins, creates bills and takes payment. Does not see clinical notes; medicine names, strengths and quantities appear on bills when prescribed. |
 | **Nurse** | Supports the doctor: views patients, appointments and the queue, and can update patient details. Does not see medical notes or bills. |
 
 ---
@@ -153,11 +153,11 @@ dark themes.
    prescription*). **Finalize** the prescription to sign and lock it, then
    print it for the patient.
 5. **Doctor** – presses **Complete** in the Queue.
-6. **Front desk** – the patient now appears under **Billing → Ready to
-   bill**. Press **Generate Bill** (the doctor's consultation fee is filled
-   in), add
-   anything else, create the bill, then **Record Payment** and print the
-   receipt.
+6. **Front desk** – the visit appears under **Billing → Ready to bill**.
+   Press **Generate Bill**: the consultation fee and any prescribed medicine
+   names, strengths and quantities are filled in. Review the items, enter medicine
+   prices, create the bill, then **Record Payment** and print the receipt.
+   Doctors keep their clinical workflow and do not get billing access.
 
 ---
 
@@ -222,9 +222,12 @@ Opens when you sign in, and shows what matters for your role.
   and no phone numbers or medical details are ever shown.
 
 ### Consultations
-- Chief complaint, symptoms, vitals (temperature, BP, pulse, breathing rate,
-  SpO2, weight, height), examination notes, diagnosis, treatment plan, and a
-  follow-up date with instructions.
+- One **Consultation notes** section combines complaint with symptoms and
+  examination notes with doctor notes; diagnosis and treatment plan remain
+  separate. Older records carry their symptoms and doctor notes into the
+  combined fields when opened.
+- Vitals (temperature, BP, pulse, breathing rate, SpO2, weight, height) and
+  follow-up date with instructions remain separate.
 - Started from the queue, so the patient and doctor are filled in.
 - Once the visit is marked complete, its consultation is locked and can no
   longer be changed.
@@ -245,9 +248,14 @@ Opens when you sign in, and shows what matters for your role.
 ### Billing
 - Create a bill with any number of items, discount and tax. Totals are
   always calculated by Clinix.
-- **Ready to bill:** visits the doctor has completed today that haven't been
-  billed yet appear at the top of the Billing page. *Generate Bill* fills in
-  the patient, the doctor and the consultation fee.
+- **Ready to bill:** today's completed appointments and manual consultations
+  that haven't been billed appear at the top of the Billing page. *Generate
+  Bill* fills in the patient, doctor and consultation fee, plus medicine
+  names, strengths and quantities from the prescription when available.
+  Enter or review each medicine's price before creating the invoice.
+- When an Owner or Admin saves a prescription, Clinix opens a prefilled bill
+  for review. Doctors remain in the prescription workflow; the front desk
+  generates their bills from *Ready to bill*.
 - **Which fee:** the doctor's own fee if the owner or admin has set one,
   otherwise the clinic's default fee. On *Create Bill*, picking the doctor
   fills in their fee. You can always change the amount on a bill.
@@ -436,7 +444,9 @@ support, who will give you a temporary password.
 - **Each clinic's data is completely separate** – no other clinic can ever
   see your patients.
 - **Medical notes stay with clinical staff:** receptionists and nurses
-  can't open consultations or prescriptions.
+  can't open consultations or prescriptions. For billing only, receptionists
+  see prescribed medicine names, strengths and quantities on the invoice;
+  instructions and other clinical notes remain private.
 - Passwords are stored encrypted and are never visible to anyone, including
   Clinix support.
 - Sign-in attempts are limited, to stop anyone guessing passwords.
@@ -453,8 +463,9 @@ support, who will give you a temporary password.
 ## 9. Good to know
 
 - **Refunds are for the whole bill** – there are no partial refunds yet.
-- **Ready to bill shows today's visits only.** A visit not billed by the end
-  of the day can still be billed from *Create Bill*.
+- **Ready to bill shows today's completed appointments and manual
+  consultations only.** A visit not billed by the end of the day can still
+  be billed from *Create Bill*.
 - Printed amounts use **"Rs."**, and bills don't show a GSTIN yet.
 - A follow-up counts as *Done* once the patient is seen again.
 - **Doctors' working hours repeat every week.** There's no way to mark a

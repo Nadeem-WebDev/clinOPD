@@ -60,54 +60,57 @@ export default function ConsultationNew() {
   if (appointmentId && loadingAppointment) return null
 
   return (
-    <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
-      <div className="lg:col-span-2">
-        <BackButton />
-        <h1 className="mb-6 text-xl font-semibold text-gray-900 dark:text-gray-100">New Consultation</h1>
+    <div className="mx-auto">
+      <BackButton />
+      <h1 className="mb-6 text-xl font-semibold text-gray-900 dark:text-gray-100">New Consultation</h1>
 
-        {!appointmentId && (
-          <div className="mb-6 grid grid-cols-1 gap-4 rounded-2xl border border-gray-200/80 bg-white p-4 shadow-sm shadow-gray-900/[0.03] dark:border-gray-800 dark:bg-gray-900 sm:grid-cols-2">
-            <div>
-              <label className="form-label">
-                Patient
-              </label>
-              <PatientPicker
-                value={manualPatient?._id}
-                selectedLabel={manualPatient ? `${manualPatient.fullName} (${manualPatient.patientId})` : null}
-                onChange={(_id, patient) => setManualPatient(patient)}
-              />
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
+        <div className="min-w-0 lg:col-span-2">
+          {!appointmentId && (
+            <div className="mb-6 grid grid-cols-1 gap-4 rounded-2xl border border-gray-200/80 bg-white p-4 shadow-sm shadow-gray-900/[0.03] dark:border-gray-800 dark:bg-gray-900 sm:grid-cols-2">
+              <div>
+                <label className="form-label">
+                  Patient
+                </label>
+                <PatientPicker
+                  value={manualPatient?._id}
+                  selectedLabel={manualPatient ? `${manualPatient.fullName} (${manualPatient.patientId})` : null}
+                  onChange={(_id, patient) => setManualPatient(patient)}
+                />
+              </div>
+              <div>
+                <label htmlFor="doctorId" className="form-label">
+                  Doctor
+                </label>
+                <select
+                  id="doctorId"
+                  className={inputClass}
+                  value={manualDoctorId}
+                  onChange={(e) => setManualDoctorId(e.target.value)}
+                >
+                  <option value="">Select a doctor…</option>
+                  {doctors.map((d) => (
+                    <option key={d._id} value={d._id}>
+                      Dr. {d.name}
+                    </option>
+                  ))}
+                </select>
+              </div>
             </div>
-            <div>
-              <label htmlFor="doctorId" className="form-label">
-                Doctor
-              </label>
-              <select
-                id="doctorId"
-                className={inputClass}
-                value={manualDoctorId}
-                onChange={(e) => setManualDoctorId(e.target.value)}
-              >
-                <option value="">Select a doctor…</option>
-                {doctors.map((d) => (
-                  <option key={d._id} value={d._id}>
-                    Dr. {d.name}
-                  </option>
-                ))}
-              </select>
-            </div>
-          </div>
-        )}
+          )}
 
-        <ConsultationForm
-          key={patientId ?? 'empty'}
-          defaultValues={{}}
-          onSubmit={onSubmit}
-          submitLabel="Save Consultation"
-          serverError={serverError}
-        />
+          <ConsultationForm
+            key={patientId ?? 'empty'}
+            defaultValues={{}}
+            onSubmit={onSubmit}
+            submitLabel="Save Consultation"
+            serverError={serverError}
+          />
+        </div>
+        <aside className="min-w-0 lg:col-span-1">
+          {patientId && <PatientContextPanel patientId={patientId} />}
+        </aside>
       </div>
-
-      <div>{patientId && <PatientContextPanel patientId={patientId} />}</div>
     </div>
   )
 }

@@ -1,6 +1,6 @@
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { Activity, AlertTriangle, CalendarCheck, MessageSquareText, Stethoscope } from 'lucide-react'
+import { Activity, AlertTriangle, CalendarCheck, Stethoscope } from 'lucide-react'
 import Button from './Button.jsx'
 import FormField from './FormField.jsx'
 import FormSection, { FormActions } from './FormSection.jsx'
@@ -44,17 +44,6 @@ export default function ConsultationForm({ defaultValues, onSubmit, submitLabel,
       )}
 
       <fieldset disabled={readOnly} className="space-y-6">
-        <FormSection icon={MessageSquareText} title="Complaint" description="Why the patient came in today.">
-          <div className="space-y-4">
-            <FormField name="chiefComplaint" label="Chief Complaint">
-              <textarea rows={2} className={inputClass} {...register('chiefComplaint')} />
-            </FormField>
-            <FormField name="symptoms" label="Symptoms">
-              <textarea rows={2} className={inputClass} {...register('symptoms')} />
-            </FormField>
-          </div>
-        </FormSection>
-
         <FormSection icon={Activity} title="Vitals">
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
             {VITAL_FIELDS.map(({ name, label }) => (
@@ -65,9 +54,16 @@ export default function ConsultationForm({ defaultValues, onSubmit, submitLabel,
           </div>
         </FormSection>
 
-        <FormSection icon={Stethoscope} title="Examination & plan">
+        <FormSection
+          icon={Stethoscope}
+          title="Consultation notes"
+          description="Record the reason for the visit, findings and plan."
+        >
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <FormField name="examinationNotes" label="Examination Notes" className="sm:col-span-2">
+            <FormField name="chiefComplaint" label="Complaint & Symptoms" className="sm:col-span-2">
+              <textarea rows={2} className={inputClass} {...register('chiefComplaint')} />
+            </FormField>
+            <FormField name="examinationNotes" label="Examination & Notes" className="sm:col-span-2">
               <textarea rows={2} className={inputClass} {...register('examinationNotes')} />
             </FormField>
             <FormField name="diagnosis" label="Diagnosis">
@@ -75,9 +71,6 @@ export default function ConsultationForm({ defaultValues, onSubmit, submitLabel,
             </FormField>
             <FormField name="treatmentPlan" label="Treatment Plan">
               <textarea rows={2} className={inputClass} {...register('treatmentPlan')} />
-            </FormField>
-            <FormField name="doctorNotes" label="Doctor Notes" className="sm:col-span-2">
-              <textarea rows={2} className={inputClass} {...register('doctorNotes')} />
             </FormField>
           </div>
         </FormSection>

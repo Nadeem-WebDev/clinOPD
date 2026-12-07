@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { useParams } from 'react-router-dom'
+import { useLocation, useParams } from 'react-router-dom'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { FileDown, CheckCircle2 } from 'lucide-react'
 import PrescriptionForm from '../components/PrescriptionForm.jsx'
@@ -17,6 +17,7 @@ import BackButton from '../components/BackButton.jsx'
 
 export default function PrescriptionDetail() {
   const { id } = useParams()
+  const { state } = useLocation()
   const queryClient = useQueryClient()
   const [serverError, setServerError] = useState(null)
   const [confirmFinalize, setConfirmFinalize] = useState(false)
@@ -81,6 +82,15 @@ export default function PrescriptionDetail() {
           )}
         </div>
       </div>
+
+      {state?.billingHandoffPending && (
+        <p
+          role="status"
+          className="mb-4 rounded-lg bg-blue-50 px-3 py-2 text-sm text-blue-800 dark:bg-blue-950 dark:text-blue-300"
+        >
+          Prescription saved. The front desk can generate the bill from Billing → Ready to bill; medicine names, strengths and quantities will be prefilled.
+        </p>
+      )}
 
       <PrescriptionForm
         defaultValues={{ medicines: prescription.medicines, notes: prescription.notes ?? '' }}

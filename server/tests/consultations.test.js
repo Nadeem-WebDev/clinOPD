@@ -139,6 +139,34 @@ describe('tenant isolation', () => {
 })
 
 describe('editing and finalization', () => {
+  it('moves legacy symptoms and doctor notes into the consolidated fields', async () => {
+    const { doctorAgent, doctor, patient } = await setupClinic()
+    const created = await doctorAgent.post('/api/v1/consultations').send(
+      basePayload(doctor, patient, {
+        symptoms: 'Cough for three days',
+        examinationNotes: 'Chest clear',
+        doctorNotes: 'Review if symptoms worsen',
+      }),
+    )
+
+    const res = await doctorAgent
+      .patch(`/api/v1/consultations/${created.body.data.consultation._id}`)
+      .send({
+        chiefComplaint: 'Fever\n\nSymptoms: Cough for three days',
+        examinationNotes: 'Chest clear\n\nDoctor notes: Review if symptoms worsen',
+        symptoms: '',
+        doctorNotes: '',
+      })
+
+    expect(res.status).toBe(200)
+    expect(res.body.data.consultation).toMatchObject({
+      chiefComplaint: 'Fever\n\nSymptoms: Cough for three days',
+      symptoms: '',
+      examinationNotes: 'Chest clear\n\nDoctor notes: Review if symptoms worsen',
+      doctorNotes: '',
+    })
+  })
+
   it('allows edits while the linked appointment is not completed', async () => {
     const { adminAgent, doctorAgent, doctor, patient } = await setupClinic()
     const appt = await adminAgent.post('/api/v1/appointments').send({

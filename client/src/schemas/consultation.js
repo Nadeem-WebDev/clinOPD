@@ -9,11 +9,9 @@ export const consultationFormSchema = z.object({
   spo2: z.string().trim().optional(),
   weight: z.string().trim().optional(),
   height: z.string().trim().optional(),
-  symptoms: z.string().trim().optional(),
   examinationNotes: z.string().trim().optional(),
   diagnosis: z.string().trim().optional(),
   treatmentPlan: z.string().trim().optional(),
-  doctorNotes: z.string().trim().optional(),
   followUpDate: z.string().trim().optional(),
   followUpInstructions: z.string().trim().optional(),
 })
@@ -25,14 +23,21 @@ export function toConsultationPayload(values) {
 
   return {
     ...rest,
+    symptoms: '',
+    doctorNotes: '',
     ...(hasVitals ? { vitals } : {}),
     ...(values.followUpDate ? { followUpDate: values.followUpDate } : { followUpDate: undefined }),
   }
 }
 
+function mergeNote(primary, additional, label) {
+  const lines = [primary?.trim(), additional?.trim() && `${label}: ${additional.trim()}`].filter(Boolean)
+  return lines.join('\n\n')
+}
+
 export function fromConsultation(consultation) {
   return {
-    chiefComplaint: consultation.chiefComplaint ?? '',
+    chiefComplaint: mergeNote(consultation.chiefComplaint, consultation.symptoms, 'Symptoms'),
     temperature: consultation.vitals?.temperature ?? '',
     bloodPressure: consultation.vitals?.bloodPressure ?? '',
     pulse: consultation.vitals?.pulse ?? '',
@@ -40,11 +45,9 @@ export function fromConsultation(consultation) {
     spo2: consultation.vitals?.spo2 ?? '',
     weight: consultation.vitals?.weight ?? '',
     height: consultation.vitals?.height ?? '',
-    symptoms: consultation.symptoms ?? '',
-    examinationNotes: consultation.examinationNotes ?? '',
+    examinationNotes: mergeNote(consultation.examinationNotes, consultation.doctorNotes, 'Doctor notes'),
     diagnosis: consultation.diagnosis ?? '',
     treatmentPlan: consultation.treatmentPlan ?? '',
-    doctorNotes: consultation.doctorNotes ?? '',
     followUpDate: consultation.followUpDate ? consultation.followUpDate.slice(0, 10) : '',
     followUpInstructions: consultation.followUpInstructions ?? '',
   }
