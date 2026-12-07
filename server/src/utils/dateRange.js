@@ -135,3 +135,18 @@ export function resolveDateRange({ from, to }, tz, defaultDays = 30) {
     end: dayRange(toStr, tz).end,
   }
 }
+
+// End of the clinic's calendar day as a Date object.
+export function endOfDayInTz(dateStr, tz) {
+  return dayRange(dateStr, tz).end
+}
+
+// Start of the clinic's calendar day as a Date object.
+export function startOfDayInTz(dateStr, tz) {
+  return dayRange(dateStr, tz).start
+}
+
+// Add days to a date string (YYYY-MM-DD).
+export function addDays(dateStr, days) {
+  return addDaysToDateStr(dateStr, days)
+}

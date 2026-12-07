@@ -4,7 +4,7 @@
 Patients, appointments, the waiting-room queue, consultations, prescriptions,
 billing and reports – in one place, on a computer, tablet or phone.
 
-*Last updated: 28 November 2026*
+*Last updated: 7 December 2026*
 
 ---
 
@@ -38,7 +38,7 @@ billing and reports – in one place, on a computer, tablet or phone.
 | **Documents** | Upload reports, scans and old prescriptions to a patient's profile. |
 | **Staff** | Add doctors, receptionists and nurses; switch accounts off when someone leaves. |
 | **Audit log** | A record of who did what, and when. |
-| **WhatsApp** *(optional)* | Appointment confirmations, reminders and queue updates to patients. |
+| **WhatsApp** *(optional)* | Appointment confirmations, reminders, queue updates and CRM campaigns. |
 | **Email** *(optional)* | The same messages by email, sent in your clinic's name – patients can reply to you directly. |
 
 Clinix works on phones and tablets as well as computers, and has light and
@@ -121,6 +121,9 @@ dark themes.
 | **Clinic settings** (details, fee, hours, logo, WhatsApp, email) | ✅ | — | — | — | — |
 | **Subscription** – choose a plan, pay, cancel | ✅ | — | — | — | — |
 | **Audit log** | ✅ | ✅ | — | — | — |
+| **WhatsApp CRM** – view campaigns | ✅ | ✅ | ✅ | ✅ | — |
+| Create or send campaigns | ✅ | ✅ | ✅ | — | — |
+| Manage automation rules | ✅ | ✅ | 👁 | — | — |
 | Change own password | ✅ | ✅ | ✅ | ✅ | ✅ |
 
 ### What each role sees on a patient's profile
@@ -368,6 +371,25 @@ Clinix support before it can be switched on.
   before switching messages on – that's the number patients are given. (If
   it's empty, messages give your clinic's email, or ask patients to contact
   your front desk.)
+
+### WhatsApp CRM *(optional)*
+The **WhatsApp CRM** page helps your clinic send follow-up and
+patient-retention messages:
+
+- Campaigns can target patients who have not visited recently, have a
+  follow-up or refill due, or visited recently.
+- Preview the recipients before sending. Only patients with WhatsApp
+  permission are eligible.
+- You can edit or delete a campaign before or after it runs, but not while it
+  is sending. Failed campaigns can be retried; successful or partially sent
+  campaigns cannot be sent again.
+- Automation rules can send win-back messages, follow-up reminders,
+  post-visit review requests, refill reminders and birthday wishes.
+- Owner and admin accounts can create, edit, delete, pause, activate and run
+  automation rules. These actions remain available after a rule has run.
+  Doctors can view rules; receptionists can view campaign history.
+- WhatsApp CRM uses approved Meta templates. Clinix support must configure
+  the templates and clinic messaging settings before sends are available.
 
 ### Email messages *(optional)*
 When switched on (*Settings → Email notifications*, Owner only), patients

@@ -235,3 +235,10 @@ input::-ms-clear {
     display: none;
   }
 }
+
+@media (min-width: 1024px) {
+  .crm-data-table th,
+  .crm-data-table td {
+    @apply px-4 py-3;
+  }
+}

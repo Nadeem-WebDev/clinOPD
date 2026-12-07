@@ -35,4 +35,17 @@ export const updateClinicSettingsSchema = z.object({
   emailEnabled: z.boolean().optional(),
   // IANA name, e.g. 'Asia/Kolkata' - defines the clinic's day everywhere.
   timezone: z.string().trim().refine(isValidTimeZone, 'Choose a valid time zone').optional(),
+  // Google Review link for post-visit review automation. Empty clears it.
+  googleReviewLink: z.union([
+    z.string().trim().refine((value) => {
+      if (!/^https?:\/\//i.test(value)) return false
+      try {
+        new URL(value)
+        return true
+      } catch {
+        return false
+      }
+    }, 'Enter a valid HTTP or HTTPS URL'),
+    z.literal(''),
+  ]).optional(),
 })

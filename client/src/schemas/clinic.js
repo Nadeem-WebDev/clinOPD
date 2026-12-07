@@ -36,6 +36,18 @@ export const clinicSettingsFormSchema = z.object({
   whatsappEnabled: z.boolean(),
   emailEnabled: z.boolean(),
   timezone: z.string().min(1, 'Choose a time zone'),
+  googleReviewLink: z.union([
+    z.string().trim().refine((value) => {
+      if (!/^https?:\/\//i.test(value)) return false
+      try {
+        new URL(value)
+        return true
+      } catch {
+        return false
+      }
+    }, 'Enter a valid HTTP or HTTPS URL'),
+    z.literal(''),
+  ]).optional(),
 })
 
 // workingHours is always kept in DAYS_OF_WEEK order, so the day itself
@@ -51,6 +63,7 @@ export function fromClinic(clinic) {
     whatsappEnabled: clinic.whatsappEnabled ?? false,
     emailEnabled: clinic.emailEnabled ?? false,
     timezone: clinic.timezone ?? DEFAULT_CLINIC_TIMEZONE,
+    googleReviewLink: clinic.googleReviewLink ?? '',
     workingHours: DAYS_OF_WEEK.map((day) => {
       const existing = clinic.workingHours?.find((wh) => wh.day === day)
       return {
@@ -72,6 +85,7 @@ export function toClinicPayload(values) {
     whatsappEnabled: Boolean(values.whatsappEnabled),
     emailEnabled: Boolean(values.emailEnabled),
     timezone: values.timezone,
+    googleReviewLink: values.googleReviewLink || undefined,
     workingHours: values.workingHours.map((wh, index) => ({
       day: DAYS_OF_WEEK[index],
       isOpen: Boolean(wh.isOpen),

@@ -1168,6 +1168,37 @@ including ones deliberately not sent (kill switch off, clinic toggle off,
 patient opted out). Being able to show why a patient wasn't messaged
 matters as much as showing that they were.
 
+## WhatsApp CRM
+
+The signed-in CRM page supports clinic-owned WhatsApp outreach:
+
+- Bulk campaigns can target all registered patients or predefined inactivity,
+  follow-up, refill, and recent-visit segments.
+- Campaign previews show the expected audience and a limited recipient sample.
+- Automation rules can send inactive-patient win-back, follow-up reminders,
+  post-visit review requests, refill reminders, and birthday wishes.
+- Campaign sends and automation runs respect the platform WhatsApp kill
+  switch, the clinic WhatsApp setting, patient opt-out, clinic plan limits,
+  and Meta template configuration.
+- Without Meta Cloud API credentials, the system creates wa.me links instead
+  of claiming that a broadcast was delivered.
+- Campaign delivery and automation counters are based on
+  `WhatsappMessage` outcomes; unsupported or custom MongoDB audience filters
+  are not accepted from the browser.
+- Campaigns can be edited or deleted after a run, except while a send is in
+  progress; sent recipient totals remain historical. A failed campaign may
+  be retried, while a successful or partial campaign cannot be sent again.
+  Concurrent repeated sends are rejected.
+
+Role access:
+
+- Owner, admin, and doctor: create, preview, edit, and send campaigns.
+- Receptionist: view campaign history and previews.
+- Owner and admin: create, edit, run, pause, and delete automation rules.
+- Doctor: view automation rules only.
+
+## Email notifications
+
 ## Email notifications
 
 The same notifications as WhatsApp - booking confirmed, the day-before

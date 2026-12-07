@@ -8,6 +8,8 @@ import { env } from '../src/config/env.js'
 import { Clinic } from '../src/models/Clinic.js'
 import { Patient } from '../src/models/Patient.js'
 import { WhatsappMessage } from '../src/models/WhatsappMessage.js'
+import { WhatsappCampaign } from '../src/models/WhatsappCampaign.js'
+import { User } from '../src/models/User.js'
 import { whatsappClient } from '../src/services/whatsappClient.js'
 import {
   sendTemplateMessage,
@@ -16,6 +18,12 @@ import {
   clinicContact,
 } from '../src/services/whatsapp.service.js'
 import { isStopKeyword } from '../src/services/whatsappWebhook.service.js'
+import { getSegmentPatients } from '../src/services/whatsappSegment.service.js'
+import {
+  sendCampaign,
+  updateCampaign,
+  deleteCampaign,
+} from '../src/services/whatsappCampaign.service.js'
 
 const app = createApp()
 
@@ -370,6 +378,128 @@ describe('trigger points never fail the primary action', () => {
     await flushWhatsappSends()
 
     expect(fetchSpy).not.toHaveBeenCalled()
+  })
+})
+
+describe('WhatsApp CRM campaign safety', () => {
+  it('keeps segment results scoped to the authenticated clinic', async () => {
+    const first = await setupClinic({ whatsappEnabled: true })
+    const second = await registerClinicAgent(app, { clinicName: 'Second Clinic' })
+    await second.agent.post('/api/v1/patients').send({
+      fullName: 'Other Clinic Patient',
+      age: 40,
+      gender: 'male',
+      phone: '9123456780',
+    })
+
+    const patients = await getSegmentPatients(first.clinic._id, { type: 'ALL_ACTIVE' })
+
+    expect(patients.map((patient) => patient.fullName)).toEqual(['Priya Sharma'])
+  })
+
+  it('rejects unsupported custom segments', async () => {
+    const { clinic } = await setupClinic({ whatsappEnabled: true })
+    const owner = await User.findOne({ clinicId: clinic._id, role: 'owner' })
+
+    await expect(
+      WhatsappCampaign.create({
+        clinicId: clinic._id,
+        name: 'Custom',
+        segment: { type: 'CUSTOM' },
+        templateName: 'test_template',
+        createdBy: owner._id,
+      }),
+    ).rejects.toBeTruthy()
+  })
+
+  it('allows a campaign to be sent only once and records final Meta outcomes', async () => {
+    muteLogs()
+    env.whatsapp.enabled = true
+    env.whatsapp.accessToken = 'test-token'
+    env.whatsapp.phoneNumberId = 'test-phone-id'
+    const { clinic } = await setupClinic({ whatsappEnabled: true })
+    mockSendOk('wamid.CAMPAIGN')
+
+    const owner = await User.findOne({ clinicId: clinic._id, role: 'owner' })
+    const campaign = await WhatsappCampaign.create({
+      clinicId: clinic._id,
+      name: 'One-time campaign',
+      segment: { type: 'ALL_ACTIVE' },
+      templateName: 'campaign_template',
+      languageCode: 'en',
+      createdBy: owner._id,
+    })
+
+    const sent = await sendCampaign(clinic._id, campaign._id)
+    await expect(sendCampaign(clinic._id, campaign._id)).rejects.toMatchObject({
+      statusCode: 400,
+    })
+
+    expect(sent.status).toBe('SENT')
+    expect(sent.sentCount).toBe(1)
+    expect(sent.failedCount).toBe(0)
+    expect(await WhatsappMessage.countDocuments({ relatedResourceId: campaign._id })).toBe(1)
+  })
+
+  it('allows editing and deleting completed campaigns but protects campaigns that are sending', async () => {
+    const { clinic } = await setupClinic({ whatsappEnabled: true })
+    const owner = await User.findOne({ clinicId: clinic._id, role: 'owner' })
+    const completed = await WhatsappCampaign.create({
+      clinicId: clinic._id,
+      name: 'Completed campaign',
+      segment: { type: 'ALL_ACTIVE' },
+      templateName: 'campaign_template',
+      status: 'SENT',
+      sentCount: 2,
+      totalRecipients: 3,
+      createdBy: owner._id,
+    })
+
+    const updated = await updateCampaign(clinic._id, completed._id, { name: 'Renamed campaign' })
+    expect(updated.name).toBe('Renamed campaign')
+    expect(updated.sentCount).toBe(2)
+    expect(updated.totalRecipients).toBe(3)
+    expect(await deleteCampaign(clinic._id, completed._id)).toBe(true)
+
+    const sending = await WhatsappCampaign.create({
+      clinicId: clinic._id,
+      name: 'Sending campaign',
+      segment: { type: 'ALL_ACTIVE' },
+      templateName: 'campaign_template',
+      status: 'SENDING',
+      createdBy: owner._id,
+    })
+
+    await expect(updateCampaign(clinic._id, sending._id, { name: 'Changed' })).rejects.toMatchObject({
+      statusCode: 400,
+    })
+    expect(await deleteCampaign(clinic._id, sending._id)).toBe(false)
+  })
+
+  it('allows retrying a failed campaign', async () => {
+    muteLogs()
+    env.whatsapp.enabled = true
+    env.whatsapp.accessToken = 'test-token'
+    env.whatsapp.phoneNumberId = 'test-phone-id'
+    const { clinic } = await setupClinic({ whatsappEnabled: true })
+    const owner = await User.findOne({ clinicId: clinic._id, role: 'owner' })
+    const campaign = await WhatsappCampaign.create({
+      clinicId: clinic._id,
+      name: 'Retry campaign',
+      segment: { type: 'ALL_ACTIVE' },
+      templateName: 'campaign_template',
+      createdBy: owner._id,
+    })
+    jest.spyOn(whatsappClient, 'sendTemplate')
+      .mockRejectedValueOnce(new Error('temporary provider failure'))
+      .mockResolvedValueOnce({ messages: [{ id: 'wamid.RETRY' }] })
+
+    const firstAttempt = await sendCampaign(clinic._id, campaign._id)
+    const retry = await sendCampaign(clinic._id, campaign._id)
+
+    expect(firstAttempt.status).toBe('FAILED')
+    expect(retry.status).toBe('SENT')
+    expect(retry.sentCount).toBe(1)
   })
 })
 

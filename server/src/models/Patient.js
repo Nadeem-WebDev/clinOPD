@@ -54,6 +54,10 @@ const patientSchema = new mongoose.Schema(
     // this patient. Only languages actually approved in Meta Business
     // Manager will deliver - see README.
     preferredLanguage: { type: String, enum: PATIENT_LANGUAGES, default: 'en' },
+    // Automation cooldown tracking - prevents re-sending the same type of
+    // automated message within a time window. Keyed by automation type.
+    // e.g., { lastWinback: Date, lastFollowupReminder: Date, ... }
+    automationCooldown: { type: Map, of: Date, default: {} },
     createdBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User' },
   },
   { timestamps: true },

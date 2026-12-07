@@ -47,6 +47,10 @@ router.use('/public', publicRoutes)
 // whatsappWebhook.routes.js.
 router.use('/whatsapp', whatsappWebhookRoutes)
 
+// Authenticated WhatsApp CRM routes (campaigns, automation rules)
+import whatsappCrmRoutes from './whatsappCrm.routes.js'
+router.use('/whatsapp/crm', whatsappCrmRoutes)
+
 // Unauthenticated, called by Razorpay - see razorpayWebhook.routes.js.
 router.use('/razorpay', razorpayWebhookRoutes)
 

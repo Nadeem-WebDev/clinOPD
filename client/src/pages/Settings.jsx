@@ -16,6 +16,7 @@ import {
   Trash2,
   CreditCard,
   ChevronRight,
+  Star,
 } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import Button from '../components/Button.jsx'
@@ -420,6 +421,31 @@ export default function Settings() {
             The WhatsApp Business number and message templates are configured and approved
             centrally, not per clinic. If this toggle is on but messages aren&rsquo;t arriving,
             contact support &mdash; it usually means template approval is still pending.
+          </p>
+        </section>
+
+        {/* Google Review Link - used for post-visit review automation */}
+        <section className="form-card">
+          <h2 className="mb-4 flex items-center gap-2 text-base font-semibold text-gray-900 dark:text-gray-100">
+            <Star size={16} aria-hidden="true" />
+            Google Review link
+          </h2>
+          <FormField
+            name="googleReviewLink"
+            label="Google Review URL"
+            hint="Full link to your clinic's Google Maps review page (e.g. https://g.page/your-clinic/review). Used in automated post-visit WhatsApp messages asking for feedback."
+            error={errors.googleReviewLink}
+          >
+            <input
+              type="url"
+              className={inputClass}
+              placeholder="https://g.page/your-clinic/review"
+              {...register('googleReviewLink')}
+            />
+          </FormField>
+          <p className="mt-3 rounded-lg bg-gray-50 p-3 text-xs text-gray-500 dark:bg-gray-800/60 dark:text-gray-400">
+            This link will be included in automated post-visit WhatsApp messages asking patients
+            to share their experience. Get your link from Google Maps &rarr; Share &rarr; &ldquo;Get more reviews&rdquo;.
           </p>
         </section>
 

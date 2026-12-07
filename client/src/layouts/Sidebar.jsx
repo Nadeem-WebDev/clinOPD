@@ -14,6 +14,7 @@ import {
   Settings,
   ScrollText,
   X,
+  MessageSquare,
 } from 'lucide-react'
 import clsx from 'clsx'
 import { useAuth } from '../context/AuthContext.jsx'
@@ -33,6 +34,7 @@ const NAV_ITEMS = [
   { to: '/reports', label: 'Reports', Icon: BarChart3, roles: ['owner', 'admin'] },
   { to: '/documents', label: 'Documents', Icon: FolderClosed, roles: ['owner', 'admin', 'doctor'] },
   { to: '/staff', label: 'Staff', Icon: UserCog, roles: ['owner', 'admin'] },
+  { to: '/whatsapp', label: 'WhatsApp CRM', Icon: MessageSquare, roles: ['owner', 'admin', 'doctor', 'receptionist'] },
   // Owner-exclusive: the one surface admin does NOT get.
   { to: '/settings', label: 'Settings', Icon: Settings, roles: ['owner'] },
   { to: '/audit-logs', label: 'Audit Logs', Icon: ScrollText, roles: ['owner', 'admin'] },

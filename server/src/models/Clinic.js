@@ -89,6 +89,13 @@ const clinicSchema = new mongoose.Schema(
     // cannot point it at an arbitrary URL.
     logoUrl: { type: String, trim: true },
     logoPublicId: { type: String, trim: true },
+    // Google Review link for the clinic - used in post-visit review
+    // automation to ask patients for feedback and reviews.
+    googleReviewLink: {
+      type: String,
+      trim: true,
+      match: [/^(?:$|https?:\/\/)/i, 'Google Review link must be an HTTP or HTTPS URL'],
+    },
     // false = suspended by a platform admin: staff can't log in (and existing
     // sessions stop working), the public queue page 404s, and reminders skip it.
     active: { type: Boolean, default: true },

@@ -37,6 +37,7 @@ const AuditLogs = lazy(() => import('./pages/AuditLogs.jsx'))
 const Settings = lazy(() => import('./pages/Settings.jsx'))
 const Staff = lazy(() => import('./pages/Staff.jsx'))
 const Subscription = lazy(() => import('./pages/Subscription.jsx'))
+const WhatsAppCrm = lazy(() => import('./pages/WhatsAppCrm.jsx'))
 
 // Public, no-login waiting-room queue. Lazy like the authenticated pages -
 // but for the opposite reason: almost nobody who loads the app shell will
@@ -113,6 +114,11 @@ export default function App() {
             <Route element={<ProtectedRoute allowedRoles={['owner']} />}>
               <Route path="/settings" element={<Settings />} />
               <Route path="/settings/subscription" element={<Subscription />} />
+            </Route>
+
+            {/* WhatsApp CRM - available to owner, admin, doctor, receptionist */}
+            <Route element={<ProtectedRoute allowedRoles={['owner', 'admin', 'doctor', 'receptionist']} />}>
+              <Route path="/whatsapp" element={<WhatsAppCrm />} />
             </Route>
           </Route>
         </Route>

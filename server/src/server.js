@@ -3,6 +3,7 @@ import { connectDB } from './config/db.js'
 import { env } from './config/env.js'
 import { startAppointmentReminderJob } from './jobs/appointmentReminder.job.js'
 import { startKeepAliveJob } from './jobs/keepAlive.job.js'
+import { startWhatsAppAutomationJob } from './jobs/whatsappAutomation.job.js'
 
 async function start() {
   try {
@@ -18,6 +19,9 @@ async function start() {
   // NODE_ENV=test. Started after the DB connection, since its first tick
   // queries clinics and appointments.
   startAppointmentReminderJob()
+
+  // WhatsApp CRM automation - runs daily at clinic's local hour (default 10:00)
+  startWhatsAppAutomationJob()
 
   const app = createApp()
   app.listen(env.port, () => {
