@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
-import { screen, waitFor } from '@testing-library/react'
+import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import Settings from './Settings.jsx'
 import * as clinicApi from '../api/clinic.js'
@@ -42,6 +42,19 @@ describe('Clinic Settings - WhatsApp notifications', () => {
     await waitFor(() => expect(link).toHaveTextContent('Free trial, 10 days left'))
   })
 
+  it('groups WhatsApp and email controls under patient notifications', async () => {
+    clinicApi.getClinicSettings.mockResolvedValue(clinicFixture())
+    renderWithProviders(<Settings />)
+
+    const heading = await screen.findByRole('heading', { name: 'Patient notifications' })
+    const section = heading.closest('section')
+
+    expect(within(section).getByRole('group', { name: 'WhatsApp' })).toBeInTheDocument()
+    expect(within(section).getByRole('group', { name: 'Email' })).toBeInTheDocument()
+    expect(within(section).getByLabelText(/updates to patients on whatsapp/i)).toBeInTheDocument()
+    expect(within(section).getByLabelText(/updates to patients by email/i)).toBeInTheDocument()
+  })
+
   it('reflects the clinic\'s current WhatsApp setting', async () => {
     clinicApi.getClinicSettings.mockResolvedValue(clinicFixture({ whatsappEnabled: true }))
     renderWithProviders(<Settings />)
@@ -79,7 +92,7 @@ describe('Clinic Settings - WhatsApp notifications', () => {
     // inputs here would imply a clinic can self-configure them.
     expect(screen.queryByLabelText(/access token/i)).not.toBeInTheDocument()
     expect(screen.queryByLabelText(/phone number id/i)).not.toBeInTheDocument()
-    expect(screen.getByText(/configured and approved\s+centrally/i)).toBeInTheDocument()
+    expect(screen.getByText(/managed centrally/i)).toBeInTheDocument()
   })
 })
 

@@ -4,7 +4,7 @@
 Patients, appointments, the waiting-room queue, consultations, prescriptions,
 billing and reports – in one place, on a computer, tablet or phone.
 
-*Last updated: 7 December 2026*
+*Last updated: 8 December 2026 — Updated the Settings path for WhatsApp and email messages.*
 
 ---
 
@@ -400,7 +400,7 @@ patient-retention messages:
   the templates and clinic messaging settings before sends are available.
 
 ### Email messages *(optional)*
-When switched on (*Settings → Email notifications*, Owner only), patients
+When switched on (*Settings → Patient notifications → Email*, Owner only), patients
 who have an **email address on file** get the same messages as on WhatsApp:
 appointment booked, a reminder the day before, when they join the queue and
 when they are called in, and when their prescription or receipt (once fully

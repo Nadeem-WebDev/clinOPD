@@ -388,40 +388,84 @@ export default function Settings() {
         </section>
 
         <section className="form-card">
-          <h2 className="mb-4 flex items-center gap-2 text-base font-semibold text-gray-900 dark:text-gray-100">
-            <MessageCircle size={16} aria-hidden="true" />
-            WhatsApp notifications
-          </h2>
+          <div className="mb-5">
+            <h2 className="mb-1 text-base font-semibold text-gray-900 dark:text-gray-100">
+              Patient notifications
+            </h2>
+            <p className="text-sm text-gray-500 dark:text-gray-400">
+              Choose how your clinic sends automated appointment and visit updates. WhatsApp and email
+              work independently, so you can enable either or both.
+            </p>
+          </div>
 
-          <label
-            htmlFor="whatsappEnabled"
-            className="flex items-start gap-3 text-sm font-medium text-gray-700 dark:text-gray-300"
-          >
-            <input
-              id="whatsappEnabled"
-              type="checkbox"
-              className="mt-0.5 h-4 w-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500 dark:border-gray-700"
-              {...register('whatsappEnabled')}
-            />
-            <span>
-              Send appointment and queue updates to patients on WhatsApp
-              <span className="mt-1 block font-normal text-gray-500 dark:text-gray-400">
-                Covers booking confirmations, queue updates, day-before reminders, and
-                &ldquo;your prescription/receipt is ready&rdquo; notices. Patients who reply STOP are
-                opted out automatically and will not be messaged again.
-              </span>
-            </span>
-          </label>
+          <div className="grid gap-4 lg:grid-cols-2">
+            <fieldset className="min-w-0 rounded-xl border border-gray-200 p-4 dark:border-gray-800">
+              <legend className="px-1">
+                <span className="flex items-center gap-2 text-sm font-semibold text-gray-900 dark:text-gray-100">
+                  <MessageCircle size={16} aria-hidden="true" />
+                  WhatsApp
+                </span>
+              </legend>
+              <label
+                htmlFor="whatsappEnabled"
+                className="flex items-start gap-3 text-sm font-medium text-gray-700 dark:text-gray-300"
+              >
+                <input
+                  id="whatsappEnabled"
+                  type="checkbox"
+                  className="mt-0.5 h-4 w-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500 dark:border-gray-700"
+                  {...register('whatsappEnabled')}
+                />
+                <span>
+                  Send appointment and queue updates to patients on WhatsApp
+                  <span className="mt-1 block font-normal text-gray-500 dark:text-gray-400">
+                    Sends booking confirmations, queue updates, day-before reminders, and
+                    &ldquo;your prescription/receipt is ready&rdquo; notices. Patients who reply STOP are
+                    opted out automatically and will not be messaged again.
+                  </span>
+                </span>
+              </label>
 
-          {/* No credential fields here, deliberately: the WhatsApp Business
-              number, access token and message templates are approved by Meta
-              and configured at the platform level. A clinic cannot
-              self-configure them, so offering inputs would imply otherwise. */}
-          <p className="mt-4 rounded-lg bg-gray-50 p-3 text-xs text-gray-500 dark:bg-gray-800/60 dark:text-gray-400">
-            The WhatsApp Business number and message templates are configured and approved
-            centrally, not per clinic. If this toggle is on but messages aren&rsquo;t arriving,
-            contact support &mdash; it usually means template approval is still pending.
-          </p>
+              <p className="mt-4 rounded-lg bg-gray-50 p-3 text-xs text-gray-500 dark:bg-gray-800/60 dark:text-gray-400">
+                The WhatsApp Business number and Meta-approved message templates are managed centrally,
+                not by each clinic. If messages don&rsquo;t arrive while this is on, contact support;
+                template approval may still be pending.
+              </p>
+            </fieldset>
+
+            <fieldset className="min-w-0 rounded-xl border border-gray-200 p-4 dark:border-gray-800">
+              <legend className="px-1">
+                <span className="flex items-center gap-2 text-sm font-semibold text-gray-900 dark:text-gray-100">
+                  <Mail size={16} aria-hidden="true" />
+                  Email
+                </span>
+              </legend>
+              <label
+                htmlFor="emailEnabled"
+                className="flex items-start gap-3 text-sm font-medium text-gray-700 dark:text-gray-300"
+              >
+                <input
+                  id="emailEnabled"
+                  type="checkbox"
+                  className="mt-0.5 h-4 w-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500 dark:border-gray-700"
+                  {...register('emailEnabled')}
+                />
+                <span>
+                  Send appointment and queue updates to patients by email
+                  <span className="mt-1 block font-normal text-gray-500 dark:text-gray-400">
+                    Sends the same updates to patients with an email address on file. Every email has an
+                    unsubscribe link; patients who unsubscribe won&rsquo;t be emailed again.
+                  </span>
+                </span>
+              </label>
+
+              <p className="mt-4 rounded-lg bg-gray-50 p-3 text-xs text-gray-500 dark:bg-gray-800/60 dark:text-gray-400">
+                Emails are sent in your clinic&rsquo;s name through clinOPD&rsquo;s email service. Replies go
+                to the contact email in Clinic details above. If messages don&rsquo;t arrive while this is
+                on, contact support.
+              </p>
+            </fieldset>
+          </div>
         </section>
 
         {/* Google Review Link - used for post-visit review automation */}
@@ -446,40 +490,6 @@ export default function Settings() {
           <p className="mt-3 rounded-lg bg-gray-50 p-3 text-xs text-gray-500 dark:bg-gray-800/60 dark:text-gray-400">
             This link will be included in automated post-visit WhatsApp messages asking patients
             to share their experience. Get your link from Google Maps &rarr; Share &rarr; &ldquo;Get more reviews&rdquo;.
-          </p>
-        </section>
-
-        <section className="form-card">
-          <h2 className="mb-4 flex items-center gap-2 text-base font-semibold text-gray-900 dark:text-gray-100">
-            <Mail size={16} aria-hidden="true" />
-            Email notifications
-          </h2>
-
-          <label
-            htmlFor="emailEnabled"
-            className="flex items-start gap-3 text-sm font-medium text-gray-700 dark:text-gray-300"
-          >
-            <input
-              id="emailEnabled"
-              type="checkbox"
-              className="mt-0.5 h-4 w-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500 dark:border-gray-700"
-              {...register('emailEnabled')}
-            />
-            <span>
-              Send appointment and queue updates to patients by email
-              <span className="mt-1 block font-normal text-gray-500 dark:text-gray-400">
-                The same messages as WhatsApp - booking confirmations, queue updates, day-before
-                reminders, and &ldquo;your prescription/receipt is ready&rdquo; - to patients who have an
-                email address on file. Every email has an unsubscribe link; patients who use it
-                won&rsquo;t be emailed again.
-              </span>
-            </span>
-          </label>
-
-          <p className="mt-4 rounded-lg bg-gray-50 p-3 text-xs text-gray-500 dark:bg-gray-800/60 dark:text-gray-400">
-            Emails are sent in your clinic&rsquo;s name from clinOPD&rsquo;s email service. Replies go to
-            the contact email above, so fill it in. If this is on but emails aren&rsquo;t arriving,
-            contact support.
           </p>
         </section>
 

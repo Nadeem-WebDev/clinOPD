@@ -1,6 +1,6 @@
-# CLAUDE.md
+# AGENTS.md
 
-Guidance for Claude Code sessions working in this repo. `README.md` is the
+Guidance for AI coding agents working in this repo. `README.md` is the
 full, authoritative description of every feature - read the relevant section
 before changing something. This file holds the working rules and the
 practical setup that the README doesn't.

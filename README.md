@@ -6,7 +6,7 @@ and billing, in one screen.
 
 > **For clinics:** [`docs/USER_GUIDE.md`](./docs/USER_GUIDE.md) is the
 > plain-language guide to show customers - every feature, the five roles, and
-> who can do what. It is kept in step with the app (see `CLAUDE.md`); this
+> who can do what. It is kept in step with the app (see `AGENTS.md`); this
 > README is the technical reference.
 
 > **Status: Phase 11 (public queue + WhatsApp) built, not yet exercised
@@ -1154,9 +1154,10 @@ realistic example works ("Priya Sharma", "Sunrise Family Clinic",
 "14 Oct 2026", "10:30 AM", "5", "+91 98220 12345").
 
 Two independent switches gate every send, and both must be on: the global
-`WHATSAPP_ENABLED` env var, and the per-clinic toggle in Clinic Settings
-(Owner only). Off by default at both levels, so enabling it platform-wide
-never silently starts messaging every existing clinic's patients.
+`WHATSAPP_ENABLED` env var, and the per-clinic WhatsApp toggle under
+Settings → Patient notifications (Owner only). Off by default at both levels,
+so enabling it platform-wide never silently starts messaging every existing
+clinic's patients.
 
 Point Meta's webhook at `POST /api/v1/whatsapp/webhook` for delivery
 receipts and inbound replies. A patient replying `STOP` (or `unsubscribe`,
@@ -1210,8 +1211,8 @@ email helper of the same name side by side, and the reminder sweep sends
 both. Email works on its own: a clinic can have either channel on, or both.
 
 **Two switches, both must be on** - exactly as for WhatsApp: the global
-`EMAIL_ENABLED` env var (only the string `true`), and the per-clinic
-*Email notifications* toggle in Settings (Owner only, off by default).
+`EMAIL_ENABLED` env var (only the string `true`), and the per-clinic Email
+toggle under Settings → Patient notifications (Owner only, off by default).
 Brevo itself needs `BREVO_API_KEY` and an `EMAIL_FROM_ADDRESS` that is a
 verified sender or domain in Brevo (Senders, Domains & Dedicated IPs).
 
