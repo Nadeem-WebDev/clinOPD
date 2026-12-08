@@ -61,6 +61,24 @@ describe('creating patients', () => {
     expect(res.body.code).toBe('VALIDATION_ERROR')
   })
 
+  it('accepts a date of birth but rejects a patient with both age sources', async () => {
+    const { agent } = await registerClinicAgent(app)
+    const withoutAge = { ...validPatient, dob: '1990-01-02' }
+    delete withoutAge.age
+
+    const withDob = await agent
+      .post('/api/v1/patients')
+      .send(withoutAge)
+    const withBoth = await agent
+      .post('/api/v1/patients')
+      .send({ ...validPatient, dob: '1990-01-02' })
+
+    expect(withDob.status).toBe(201)
+    expect(withDob.body.data.patient.age).toBeUndefined()
+    expect(withBoth.status).toBe(400)
+    expect(withBoth.body.code).toBe('VALIDATION_ERROR')
+  })
+
   it('rejects missing required fields', async () => {
     const { agent } = await registerClinicAgent(app)
 
@@ -150,5 +168,30 @@ describe('reading and updating a single patient', () => {
       .send({ phone: '9111111111' })
     expect(updateRes.status).toBe(200)
     expect(updateRes.body.data.patient.phone).toBe('9111111111')
+  })
+
+  it('clears the previous age source when updating the selected source', async () => {
+    const { agent } = await registerClinicAgent(app)
+    const created = await agent.post('/api/v1/patients').send(validPatient)
+    const patientId = created.body.data.patient._id
+
+    const withBoth = await agent
+      .patch(`/api/v1/patients/${patientId}`)
+      .send({ dob: '1990-01-02', age: 35 })
+    expect(withBoth.status).toBe(400)
+
+    const withDob = await agent
+      .patch(`/api/v1/patients/${patientId}`)
+      .send({ dob: '1990-01-02', age: null })
+    expect(withDob.status).toBe(200)
+    expect(withDob.body.data.patient.dob).toBe('1990-01-02T00:00:00.000Z')
+    expect(withDob.body.data.patient.age).toBeNull()
+
+    const withAge = await agent
+      .patch(`/api/v1/patients/${patientId}`)
+      .send({ age: 35, dob: null })
+    expect(withAge.status).toBe(200)
+    expect(withAge.body.data.patient.dob).toBeNull()
+    expect(withAge.body.data.patient.age).toBe(35)
   })
 })

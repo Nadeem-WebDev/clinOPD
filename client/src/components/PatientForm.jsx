@@ -12,8 +12,22 @@ export default function PatientForm({ defaultValues, onSubmit, submitLabel, serv
   const {
     register,
     handleSubmit,
+    setValue,
+    watch,
     formState: { errors, isSubmitting },
-  } = useForm({ resolver: zodResolver(patientFormSchema), defaultValues })
+  } = useForm({
+    resolver: zodResolver(patientFormSchema),
+    defaultValues: { ageSource: 'dob', dob: '', age: '', ...defaultValues },
+  })
+  const ageSource = watch('ageSource')
+
+  const selectAgeSource = (source) => {
+    setValue('ageSource', source, { shouldDirty: true, shouldValidate: true })
+    setValue(source === 'dob' ? 'age' : 'dob', '', {
+      shouldDirty: true,
+      shouldValidate: true,
+    })
+  }
 
   return (
     <form onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-6">
@@ -35,12 +49,53 @@ export default function PatientForm({ defaultValues, onSubmit, submitLabel, serv
           <FormField name="phone" label="Phone" error={errors.phone}>
             <input type="tel" className={inputClass} {...register('phone')} />
           </FormField>
-          <FormField name="dob" label="Date of birth" error={errors.dob}>
-            <input type="date" className={inputClass} {...register('dob')} />
-          </FormField>
-          <FormField name="age" label="Age (if DOB unknown)" error={errors.age}>
-            <input type="number" min="0" max="150" className={inputClass} {...register('age')} />
-          </FormField>
+          <fieldset className="space-y-2 sm:col-span-2">
+            <legend className="form-label">Age information</legend>
+            <div className="flex flex-wrap gap-4">
+              <label className="flex items-center gap-2 text-sm text-gray-700 dark:text-gray-300">
+                <input
+                  type="radio"
+                  value="dob"
+                  className="accent-blue-600"
+                  checked={ageSource === 'dob'}
+                  {...register('ageSource')}
+                  onChange={() => selectAgeSource('dob')}
+                />
+                Date of birth
+              </label>
+              <label className="flex items-center gap-2 text-sm text-gray-700 dark:text-gray-300">
+                <input
+                  type="radio"
+                  value="age"
+                  className="accent-blue-600"
+                  checked={ageSource === 'age'}
+                  {...register('ageSource')}
+                  onChange={() => selectAgeSource('age')}
+                />
+                Age only
+              </label>
+            </div>
+            <p className="text-xs text-gray-500 dark:text-gray-400">
+              Choose one. Use age only when the date of birth is unknown.
+            </p>
+            {ageSource === 'both' && (
+              <p className="text-sm text-amber-700 dark:text-amber-300">
+                This existing record has both values. Choose which one to keep before saving.
+              </p>
+            )}
+            {errors.ageSource && (
+              <p className="text-sm text-red-600 dark:text-red-400">{errors.ageSource.message}</p>
+            )}
+          </fieldset>
+          {ageSource === 'both' ? null : ageSource === 'age' ? (
+            <FormField name="age" label="Age (years)" error={errors.age}>
+              <input type="number" min="0" max="150" className={inputClass} {...register('age')} />
+            </FormField>
+          ) : (
+            <FormField name="dob" label="Date of birth" error={errors.dob}>
+              <input type="date" className={inputClass} {...register('dob')} />
+            </FormField>
+          )}
           <FormField name="gender" label="Gender" error={errors.gender}>
             <select className={inputClass} {...register('gender')}>
               {GENDERS.map((g) => (

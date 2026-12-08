@@ -8,10 +8,13 @@ const emergencyContactSchema = z
   })
   .optional()
 
+const dobValue = z.coerce.date()
+const ageValue = z.coerce.number().int().min(0).max(150)
+
 const basePatientFields = {
   fullName: z.string().trim().min(2, 'Full name is required'),
-  dob: z.coerce.date().optional(),
-  age: z.coerce.number().int().min(0).max(150).optional(),
+  dob: z.preprocess((value) => (value === null ? undefined : value), dobValue.optional()),
+  age: z.preprocess((value) => (value === null ? undefined : value), ageValue.optional()),
   gender: z.enum(GENDERS, { errorMap: () => ({ message: 'Gender is required' }) }),
   phone: z.string().trim().min(6, 'A valid phone number is required'),
   email: z.string().trim().toLowerCase().email().optional().or(z.literal('')),
@@ -26,7 +29,7 @@ const basePatientFields = {
 
 export const createPatientSchema = z
   .object(basePatientFields)
-  .refine((data) => data.dob || data.age !== undefined, {
+  .refine((data) => Boolean(data.dob) !== (data.age !== undefined), {
     message: 'Provide either a date of birth or an age',
     path: ['dob'],
   })
@@ -35,8 +38,8 @@ export const createPatientSchema = z
 // resend the whole record) - still re-validates whatever IS sent.
 export const updatePatientSchema = z.object({
   fullName: basePatientFields.fullName.optional(),
-  dob: basePatientFields.dob,
-  age: basePatientFields.age,
+  dob: z.union([z.null(), dobValue]).optional(),
+  age: z.union([z.null(), ageValue]).optional(),
   gender: basePatientFields.gender.optional(),
   phone: basePatientFields.phone.optional(),
   email: basePatientFields.email,
@@ -48,6 +51,19 @@ export const updatePatientSchema = z.object({
   medicalHistory: basePatientFields.medicalHistory,
   notes: basePatientFields.notes,
 })
+  .refine((data) => {
+    const hasAgeField = data.dob !== undefined || data.age !== undefined
+    if (!hasAgeField) return true
+    return (data.dob != null) !== (data.age != null)
+  }, {
+    message: 'Provide either a date of birth or an age, not both',
+    path: ['dob'],
+  })
+  .transform((data) => {
+    if (data.dob != null && data.age === undefined) return { ...data, age: null }
+    if (data.age != null && data.dob === undefined) return { ...data, dob: null }
+    return data
+  })
 
 export const listPatientsQuerySchema = z.object({
   search: z.string().trim().optional(),

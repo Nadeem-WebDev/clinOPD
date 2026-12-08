@@ -174,8 +174,9 @@ Opens when you sign in, and shows what matters for your role.
 - Quick buttons for the most common tasks of each role.
 
 ### Patients
-- Register a patient with name, phone, age or date of birth, gender, and
-  optional details (address, blood group, allergies, emergency contact…).
+- Register a patient with name, phone, gender, and either a date of birth
+  (used to calculate age) or age alone when the date of birth is unknown,
+  plus optional details (address, blood group, allergies, emergency contact…).
   clinOPD gives each one a patient ID (P-10001, P-10002…).
 - Search by name, phone number or patient ID.
 - The patient profile brings together everything about them – visits,

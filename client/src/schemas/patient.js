@@ -10,6 +10,7 @@ export const BLOOD_GROUPS = ['unknown', 'A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O
 export const patientFormSchema = z
   .object({
     fullName: z.string().trim().min(2, 'Full name is required'),
+    ageSource: z.enum(['dob', 'age', 'both']),
     dob: z.string().trim().optional(),
     age: z.string().trim().optional(),
     gender: z.enum(GENDERS, { errorMap: () => ({ message: 'Gender is required' }) }),
@@ -24,9 +25,47 @@ export const patientFormSchema = z
     medicalHistory: z.string().trim().optional(),
     notes: z.string().trim().optional(),
   })
-  .refine((data) => data.dob || data.age, {
-    message: 'Provide either a date of birth or an age',
-    path: ['dob'],
+  .superRefine((data, ctx) => {
+    if (data.ageSource === 'both') {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: 'Choose which age information to keep',
+        path: ['ageSource'],
+      })
+      return
+    }
+
+    if (data.ageSource === 'dob') {
+      if (!data.dob) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          message: 'Date of birth is required',
+          path: ['dob'],
+        })
+      }
+      if (data.age) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          message: 'Choose either date of birth or age, not both',
+          path: ['age'],
+        })
+      }
+    } else {
+      if (!data.age) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          message: 'Age is required',
+          path: ['age'],
+        })
+      }
+      if (data.dob) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          message: 'Choose either date of birth or age, not both',
+          path: ['dob'],
+        })
+      }
+    }
   })
 
 export function toPatientPayload(values) {
@@ -35,8 +74,7 @@ export function toPatientPayload(values) {
 
   return {
     fullName: values.fullName,
-    ...(values.dob ? { dob: values.dob } : {}),
-    ...(values.age ? { age: Number(values.age) } : {}),
+    ...(values.ageSource === 'dob' ? { dob: values.dob } : { age: Number(values.age) }),
     gender: values.gender,
     phone: values.phone,
     ...(values.email ? { email: values.email } : {}),
@@ -57,9 +95,25 @@ export function toPatientPayload(values) {
   }
 }
 
+export function toPatientUpdatePayload(values) {
+  const payload = toPatientPayload(values)
+
+  if (values.ageSource === 'dob') {
+    payload.age = null
+  } else {
+    payload.dob = null
+  }
+
+  return payload
+}
+
 export function fromPatient(patient) {
+  const hasDob = Boolean(patient.dob)
+  const hasAge = patient.age != null
+
   return {
     fullName: patient.fullName ?? '',
+    ageSource: hasDob && hasAge ? 'both' : hasAge ? 'age' : 'dob',
     dob: patient.dob ? patient.dob.slice(0, 10) : '',
     age: patient.age != null ? String(patient.age) : '',
     gender: patient.gender ?? 'male',

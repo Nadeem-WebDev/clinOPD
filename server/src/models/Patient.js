@@ -21,9 +21,8 @@ const patientSchema = new mongoose.Schema(
     patientId: { type: String, required: true },
     fullName: { type: String, required: true, trim: true },
     dob: { type: Date },
-    // Fallback for when DOB is unknown - at least one of dob/age is
-    // required (enforced in the validator, not here, since MongoDB schema
-    // validation can't easily express "at least one of").
+    // Used only when DOB is unknown; the API validator keeps these fields
+    // mutually exclusive.
     age: { type: Number, min: 0, max: 150 },
     gender: { type: String, enum: GENDERS, required: true },
     phone: { type: String, required: true, trim: true, index: true },

@@ -3,7 +3,7 @@ import { useNavigate, useParams } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import PatientForm from '../components/PatientForm.jsx'
 import { getPatient, updatePatient } from '../api/patients.js'
-import { fromPatient, toPatientPayload } from '../schemas/patient.js'
+import { fromPatient, toPatientUpdatePayload } from '../schemas/patient.js'
 import LoadingState from '../components/LoadingState.jsx'
 import ErrorState from '../components/ErrorState.jsx'
 import BackButton from '../components/BackButton.jsx'
@@ -21,7 +21,7 @@ export default function PatientEdit() {
   const onSubmit = async (values) => {
     setServerError(null)
     try {
-      await updatePatient(id, toPatientPayload(values))
+      await updatePatient(id, toPatientUpdatePayload(values))
       navigate(`/patients/${id}`, { replace: true })
     } catch (err) {
       setServerError(err.response?.data?.message ?? 'Something went wrong. Please try again.')
