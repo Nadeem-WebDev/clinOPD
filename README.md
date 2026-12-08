@@ -378,7 +378,7 @@ the service: Render dashboard → **New → Web Service** → pick the repo
 
 | Setting | Value | Why |
 |---|---|---|
-| Build | `npm ci --include=dev && npm run build && npm prune --omit=dev` | `NODE_ENV=production` makes `npm ci` skip devDependencies, but Vite and Tailwind (client devDependencies) are needed to build - so include them, build `client/dist`, then prune. |
+| Build | `npm run build:render` | Runs `npm ci --include=dev`, builds `client/dist`, then prunes devDependencies for production. Vite and Tailwind are devDependencies needed during the build. |
 | Start | `npm run start --workspace server` | `node src/server.js` |
 | Health check path | `/api/v1/health` | Render waits for it before switching traffic. |
 

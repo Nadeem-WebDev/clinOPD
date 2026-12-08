@@ -13,6 +13,7 @@
     "test:client": "npm run test --workspace client",
     "test:e2e": "node e2e/acceptance.mjs",
     "build": "npm run build:client",
+    "build:render": "npm ci --include=dev && npm run build && npm prune --omit=dev",
     "build:client": "npm run build --workspace client"
   },
   "devDependencies": {
