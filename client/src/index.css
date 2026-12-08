@@ -140,6 +140,16 @@ input::-ms-clear {
    emails), "badge" (a status) sits in the top-right corner, "actions"
    goes full width at the bottom, and "end" sits in the last column,
    right-aligned. From lg up it is an ordinary table. */
+.stack-table.row-link-table tbody tr {
+  position: relative;
+}
+
+.stack-table.row-link-table td[data-cell='title'] a::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+
 @media not all and (min-width: 1024px) {
   .stack-table,
   .stack-table tbody {

@@ -79,7 +79,7 @@ export default function Billing() {
 
       {!isLoading && !isError && data.invoices.length > 0 && (
         <div className="overflow-x-auto rounded-xl border border-gray-200 dark:border-gray-800">
-          <table className="stack-table w-full text-left text-sm">
+          <table className="stack-table row-link-table w-full text-left text-sm">
             <thead className="bg-gray-50 text-xs uppercase tracking-wide text-gray-500 dark:bg-gray-900 dark:text-gray-400">
               <tr>
                 <th className="px-4 py-2 font-medium">Invoice</th>
@@ -91,11 +91,11 @@ export default function Billing() {
             </thead>
             <tbody className="divide-y divide-gray-100 dark:divide-gray-800">
               {data.invoices.map((inv) => (
-                <tr key={inv._id} className="hover:bg-gray-50 dark:hover:bg-gray-900">
+                <tr key={inv._id} className="cursor-pointer hover:bg-gray-50 dark:hover:bg-gray-900">
                   <td data-cell="title" className="px-4 py-2.5">
                     <Link
                       to={`/billing/${inv._id}`}
-                      className="text-gray-900 hover:underline dark:text-gray-100"
+                      className="text-gray-900 focus-visible:underline dark:text-gray-100"
                     >
                       {inv.invoiceNumber}
                     </Link>
