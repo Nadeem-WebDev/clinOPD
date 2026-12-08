@@ -16,7 +16,7 @@ import { authRateLimiter } from '../middleware/rateLimiter.js'
 import { validateBody } from '../middleware/validate.js'
 import { platformLoginSchema, suspendClinicSchema, billingOverrideSchema } from '../validators/platform.validators.js'
 
-// Clinix's own admin panel (/platform in the app). Its session is separate
+// clinOPD's own admin panel (/platform in the app). Its session is separate
 // from every clinic's - see authenticatePlatform and utils/jwt.js.
 const router = Router()
 

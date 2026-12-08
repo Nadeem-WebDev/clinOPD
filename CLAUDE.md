@@ -7,7 +7,7 @@ practical setup that the README doesn't.
 
 ## What this is
 
-**Clinix** - a multi-clinic OPD / clinic management web app (patients,
+**clinOPD** - a multi-clinic OPD / clinic management web app (patients,
 appointments, OPD queue, consultations, prescriptions, billing, reports,
 staff, public queue screen, WhatsApp, and a separate platform admin panel at
 `/platform`). A personal project of the repo owner, built to sell to small clinics
@@ -125,7 +125,7 @@ node --input-type=module -e "import { MongoMemoryServer } from 'mongodb-memory-s
 # 2. Outside services OFF for every step below. The root .env has
 #    EMAIL_ENABLED=true and real Brevo/Razorpay/Cloudinary keys, and the
 #    demo clinic has email on - without these, seeding mails demo patients.
-$env:MONGODB_URI='mongodb://127.0.0.1:27018/clinix_shots'; $env:NODE_ENV='development'
+$env:MONGODB_URI='mongodb://127.0.0.1:27018/clinopd_shots'; $env:NODE_ENV='development'
 $env:EMAIL_ENABLED='false'; $env:WHATSAPP_ENABLED='false'; $env:BILLING_ENABLED='false'; $env:KEEP_ALIVE_ENABLED='false'
 $env:CLOUDINARY_CLOUD_NAME=''; $env:CLOUDINARY_API_KEY=''; $env:CLOUDINARY_API_SECRET=''
 
@@ -146,7 +146,7 @@ node server/src/server.js        # in the background, same shell variables
 To exercise email (e.g. signup email verification) without real sends,
 run a tiny HTTP stub that answers `POST /v3/smtp/email` with
 `{"messageId":"x"}` and start the server with `EMAIL_ENABLED=true`,
-`BREVO_API_KEY=fake`, `EMAIL_FROM_ADDRESS=noreply@clinix.test` and
+`BREVO_API_KEY=fake`, `EMAIL_FROM_ADDRESS=noreply@clinopd.test` and
 `BREVO_API_BASE_URL=http://127.0.0.1:<stub port>/v3` - read codes from the
 stub. Never point a local run at real Brevo with test addresses.
 

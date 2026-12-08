@@ -258,7 +258,7 @@ export async function flushWhatsappSends() {
 // ---------------------------------------------------------------------------
 
 // How a patient reaches the clinic itself - the last variable of every
-// template. All clinics send from Clinix's one shared WhatsApp number, and
+// template. All clinics send from clinOPD's one shared WhatsApp number, and
 // replies to that number go unread (only STOP is acted on), so each message
 // names the clinic and gives its own phone. Never blank: Meta rejects an
 // empty template variable, so it falls back to the email, then the desk.

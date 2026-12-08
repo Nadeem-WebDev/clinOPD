@@ -37,7 +37,7 @@ router.use('/reports', reportRoutes)
 router.use('/documents', documentRoutes)
 router.use('/audit-logs', auditLogRoutes)
 router.use('/clinics', clinicRoutes)
-// The clinic's own Clinix subscription (Razorpay) - see billing.routes.js.
+// The clinic's own clinOPD subscription (Razorpay) - see billing.routes.js.
 router.use('/billing', billingRoutes)
 
 // Unauthenticated - see public.routes.js for why, and what that costs.
@@ -54,7 +54,7 @@ router.use('/whatsapp/crm', whatsappCrmRoutes)
 // Unauthenticated, called by Razorpay - see razorpayWebhook.routes.js.
 router.use('/razorpay', razorpayWebhookRoutes)
 
-// Clinix's own admin panel - its own login, nothing clinic-scoped.
+// clinOPD's own admin panel - its own login, nothing clinic-scoped.
 router.use('/platform', platformRoutes)
 
 export default router

@@ -1,4 +1,4 @@
-# Clinix
+# clinOPD
 
 A multi-tenant SaaS CRM/clinic-management app for small (1-5 doctor) clinics
 and OPDs: patients, appointments, OPD queue, consultations, prescriptions,
@@ -268,7 +268,7 @@ Email notifications via **Brevo** (server-side only) - see
 | `EMAIL_ENABLED` | Global kill switch, like `WHATSAPP_ENABLED`: only the exact string `true` sends anything. |
 | `BREVO_API_KEY` | Brevo transactional email API key (`xkeysib-...`). |
 | `EMAIL_FROM_ADDRESS` | The "From" address; must be a sender or domain verified in Brevo. |
-| `EMAIL_FROM_NAME` | Shown after the clinic's name in the From line ("Sunrise Family Clinic via Clinix"). Defaults to `Clinix`. |
+| `EMAIL_FROM_NAME` | Shown after the clinic's name in the From line ("Sunrise Family Clinic via clinOPD"). Defaults to `clinOPD`. |
 | `BREVO_API_BASE_URL` | Optional; defaults to `https://api.brevo.com/v3`. |
 
 Clinic subscriptions via **Razorpay** (server-side only) - see
@@ -542,8 +542,8 @@ can't be changed. It only adds what's missing, so re-running it is safe.
 
 ## Logo, icons and SEO
 
-The Clinix mark (a "C" with a medical plus) is `client/public/favicon.svg`;
-`client/src/components/ClinixLogo.jsx` draws the same thing inside the app
+The clinOPD mark (a "C" with a medical plus) is `client/public/favicon.svg`;
+`client/src/components/ClinOPDLogo.jsx` draws the same thing inside the app
 (login, sign-up and the platform panel). Everything in `client/public/` is
 served from the site root:
 
@@ -558,7 +558,7 @@ The PNGs and `.ico` were rendered from `favicon.svg` (headless Chromium,
 then the three favicon PNGs packed into one `.ico`). If the logo changes,
 re-render them from the new SVG.
 
-`client/index.html` carries the title ("Clinix – Clinic & OPD Management
+`client/index.html` carries the title ("clinOPD – Clinic & OPD Management
 Software"), meta description, theme colour, icon links, manifest and the
 Open Graph / Twitter tags. Link previews need full URLs, so a build step
 (`siteMeta()` in `client/vite.config.js`) fills them in from
@@ -574,11 +574,11 @@ Open Graph / Twitter tags. Link previews need full URLs, so a build step
 When the API server serves the app (Render), every other page also gets an
 `X-Robots-Tag: noindex, nofollow` header (`server/src/middleware/serveClient.js`).
 
-A link that goes nowhere shows a Clinix 404 page (`client/src/pages/NotFound.jsx`):
+A link that goes nowhere shows a clinOPD 404 page (`client/src/pages/NotFound.jsx`):
 it names the missing path, offers "Go back" when there is an earlier page,
 and its main button goes to the dashboard, the sign-in page or the platform
 panel depending on who is looking. Its tab title is "Page not found –
-Clinix". The server still answers these paths with 200 (it can't tell which
+clinOPD". The server still answers these paths with 200 (it can't tell which
 client routes exist), but the `noindex` header above keeps them out of search
 results.
 
@@ -586,8 +586,8 @@ results.
 
 The public marketing page at **`/`** (`client/src/pages/Landing.jsx`) is
 what search results and shared links open. Signed-in staff skip it and go
-straight to `/dashboard`, as on `/login`. The Clinix logo on `/login` and
-`/register-clinic` links back here (`aria-label="Clinix home"`). Sections:
+straight to `/dashboard`, as on `/login`. The clinOPD logo on `/login` and
+`/register-clinic` links back here (`aria-label="clinOPD home"`). Sections:
 
 - **Header** - logo, links to the sections (from `md` up), the theme switch
   (from `sm` up), *Sign in*, and *Get started* (from 400px up).
@@ -647,7 +647,7 @@ Rules for editing it:
 
 ## Platform admin panel
 
-Clinix's own admin panel, for the people running the product, not for
+clinOPD's own admin panel, for the people running the product, not for
 clinics. It lives at **`/platform`** in the same app, with its own login,
 session and accounts.
 
@@ -731,7 +731,7 @@ Things to know:
 
 - **Suspend / reactivate a clinic** (a reason is required). While suspended:
   its staff can't log in (they see "This clinic's account is suspended.
-  Please contact Clinix support."), anyone already signed in is signed out
+  Please contact clinOPD support."), anyone already signed in is signed out
   on their next request, the public queue page returns 404, and WhatsApp
   reminders skip it. Nothing is deleted.
 - **Reset a staff member's password** - the fix for "I forgot my password"
@@ -746,13 +746,13 @@ Things to know:
   clinic's page for a patient's name, phone and allergies).
 - **Separate from clinic logins.** Platform admins are their own collection
   (`PlatformAdmin`), not clinic `User`s. Their cookie
-  (`clinix_platform_token`) is scoped to `/api/v1/platform` so the browser
+  (`clinopd_platform_token`) is scoped to `/api/v1/platform` so the browser
   sends it nowhere else, and the token carries its own audience, so a
   clinic session can't open the panel and a platform session can't call
   the clinic API. Sessions last 12 hours; login is rate-limited.
 - **Everything is recorded** in `PlatformAuditLog` (who, what, which
   clinic, when). Suspensions and password resets also appear in the
-  clinic's own Audit Logs as done by "Clinix support", so the owner can
+  clinic's own Audit Logs as done by "clinOPD support", so the owner can
   see them.
 
 Code: `server/src/routes/platform.routes.js`,
@@ -1068,7 +1068,7 @@ Where the clinic's identity appears:
   the clinic name, address and contact lines (`services/pdf/clinicHeader.js`,
   shared by both - see [Printed documents](#printed-documents-pdfs)). Without
   a logo the name starts at the left margin.
-- The login page says "Clinix" - nobody's clinic is known before they sign
+- The login page says "clinOPD" - nobody's clinic is known before they sign
   in.
 
 Rules (`server/src/middleware/upload.js`, mirrored in the Settings page so
@@ -1219,7 +1219,7 @@ verified sender or domain in Brevo (Senders, Domains & Dedicated IPs).
 
 - Only patients with an email address on file - email is optional at
   registration, so a missing address is a routine skip, not a failure.
-- From: "*Clinic name* via Clinix" `<EMAIL_FROM_ADDRESS>` - one shared,
+- From: "*Clinic name* via clinOPD" `<EMAIL_FROM_ADDRESS>` - one shared,
   verified sending address for every clinic, but the clinic's name on it.
 - **Reply-To: the clinic's own contact email** (Settings → Clinic details →
   *Contact email*, new with this feature and also printed on the PDFs), so
@@ -1277,7 +1277,7 @@ never gets an account, a clinic or a trial.
   still works after the first expires), then MongoDB deletes it itself
   (TTL index on `PendingSignup.deleteAt`). After that: `SIGNUP_EXPIRED`,
   fill in the form again.
-- **The email:** from Clinix itself (`EMAIL_FROM_NAME` /
+- **The email:** from clinOPD itself (`EMAIL_FROM_NAME` /
   `EMAIL_FROM_ADDRESS`), no clinic branding or unsubscribe link, sent
   straight through `emailClient` - not an `EmailMessage` row (those are
   patient messages).
@@ -1294,7 +1294,7 @@ never gets an account, a clinic or a trial.
 
 ## Subscriptions (Razorpay)
 
-Clinics pay Clinix monthly through **Razorpay Subscriptions** (card or UPI
+Clinics pay clinOPD monthly through **Razorpay Subscriptions** (card or UPI
 Autopay). Everything is behind `BILLING_ENABLED`: until it is exactly
 `true`, every clinic is free with no limits, the Subscription page says
 "free during early access", and no banner shows.
@@ -1706,7 +1706,7 @@ Carried over from Phase 10:
   text index or search service at larger scale.
 - No patient disable/soft-delete yet (only staff can be disabled so far).
 - No self-service "forgot password" yet (marked "if feasible" in the spec)
-  - the app can't send email. Someone who forgot theirs asks Clinix
+  - the app can't send email. Someone who forgot theirs asks clinOPD
   support, who resets it from the platform panel; an owner/admin can't set
   a new password for their own staff.
 - A doctor has one consultation fee - no separate follow-up or

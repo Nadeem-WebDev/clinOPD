@@ -1,7 +1,7 @@
 import mongoose from 'mongoose'
 import bcrypt from 'bcryptjs'
 
-// The people who run Clinix itself (not any clinic's staff). Deliberately a
+// The people who run clinOPD itself (not any clinic's staff). Deliberately a
 // separate collection from User: a platform admin belongs to no clinic, and
 // nothing that queries clinic staff can ever return one. There is no signup
 // route - accounts are made with `npm run create-platform-admin`.

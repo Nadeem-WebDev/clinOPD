@@ -1,6 +1,6 @@
 import apiClient from './client.js'
 
-// Clinix's own admin panel. Its session cookie is scoped to /api/v1/platform
+// clinOPD's own admin panel. Its session cookie is scoped to /api/v1/platform
 // on the server, so these calls never carry a clinic session and the clinic
 // API never sees a platform one.
 

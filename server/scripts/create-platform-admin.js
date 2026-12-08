@@ -1,4 +1,4 @@
-// Creates a Clinix platform admin (the /platform panel), or gives an
+// Creates a clinOPD platform admin (the /platform panel), or gives an
 // existing one a new password. There is no signup page for this on purpose:
 // whoever can run this script against the database already controls it.
 //

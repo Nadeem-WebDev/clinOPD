@@ -13,7 +13,7 @@ import {
   confirmCheckoutSchema,
 } from "../validators/billing.validators.js";
 
-// The clinic's Clinix subscription (not patient bills - those are
+// The clinic's clinOPD subscription (not patient bills - those are
 // /invoices). Everyone can see the state, for the banner; only the owner
 // pays or cancels. These stay open when the clinic is read-only, so the
 // owner can always pay to get out of it.

@@ -1,7 +1,7 @@
 import { useEffect } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { ArrowLeft } from 'lucide-react'
-import ClinixLogo from '../components/ClinixLogo.jsx'
+import ClinOPDLogo from '../components/ClinOPDLogo.jsx'
 import ThemeToggle from '../components/ThemeToggle.jsx'
 import Button from '../components/Button.jsx'
 import { useAuth } from '../context/AuthContext.jsx'
@@ -25,7 +25,7 @@ export default function NotFound() {
 
   useEffect(() => {
     const previous = document.title
-    document.title = 'Page not found – Clinix'
+    document.title = 'Page not found – clinOPD'
     return () => {
       document.title = previous
     }
@@ -38,8 +38,8 @@ export default function NotFound() {
           to={home.to}
           className="flex items-center gap-2 font-semibold text-gray-900 dark:text-gray-100"
         >
-          <ClinixLogo size={28} />
-          Clinix
+          <ClinOPDLogo size={28} />
+          clinOPD
         </Link>
         <ThemeToggle />
       </header>

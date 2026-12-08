@@ -51,7 +51,7 @@ ${bodyHtml}
 <p style="margin:20px 0 0;color:#475569;font-size:14px;">${contactLine}</p>
 </td></tr>
 <tr><td style="padding:16px 24px;background:#eef2f7;border-top:1px solid #cbd5e1;color:#64748b;font-size:12px;line-height:1.5;">
-You are receiving this because you are a patient of ${escapeHtml(clinic.name)}. Sent by Clinix on the clinic's behalf.<br>
+You are receiving this because you are a patient of ${escapeHtml(clinic.name)}. Sent by clinOPD on the clinic's behalf.<br>
 <a href="${escapeHtml(unsubscribeUrl)}" style="color:#475569;">Unsubscribe from these emails</a>
 </td></tr>
 </table></td></tr></table>
@@ -59,7 +59,7 @@ You are receiving this because you are a patient of ${escapeHtml(clinic.name)}. 
 }
 
 function textFooter(clinic, unsubscribeUrl) {
-  return `\n\n--\nYou are receiving this because you are a patient of ${clinic.name}. Sent by Clinix on the clinic's behalf.\nUnsubscribe: ${unsubscribeUrl}`
+  return `\n\n--\nYou are receiving this because you are a patient of ${clinic.name}. Sent by clinOPD on the clinic's behalf.\nUnsubscribe: ${unsubscribeUrl}`
 }
 
 // "contact Sunrise Clinic on +91 98220 12345, or reply to this email" -
@@ -148,26 +148,26 @@ export function documentReadyEmail({ clinic, patientName, documentType, pickup, 
 
 // --- Account emails ------------------------------------------------------
 //
-// Sent by Clinix itself to a clinic's own user (not by a clinic to a
+// Sent by clinOPD itself to a clinic's own user (not by a clinic to a
 // patient), so no clinic branding and no unsubscribe link: it is a
 // one-off transactional message the account holder asked for.
 
 export function verificationCodeEmail({ name, code, minutes }) {
-  const subject = `${code} is your Clinix verification code`
+  const subject = `${code} is your clinOPD verification code`
   const intro = [
     `Hello ${name},`,
-    'Enter this code in Clinix to confirm your email address and create your clinic:',
+    'Enter this code in clinOPD to confirm your email address and create your clinic:',
   ]
   const after = [
     `The code expires in ${minutes} minutes.`,
-    "If you didn't sign up for Clinix, you can ignore this email - no account is created without the code.",
+    "If you didn't sign up for clinOPD, you can ignore this email - no account is created without the code.",
   ]
   const html = `<!doctype html>
 <html><body style="margin:0;padding:0;background:#dbe3ee;font-family:Helvetica,Arial,sans-serif;">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#dbe3ee;padding:24px 12px;"><tr><td align="center">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:#ffffff;border-radius:10px;overflow:hidden;border:1px solid #b8c4d4;">
 <tr><td style="height:4px;background:${ACCENT};"></td></tr>
-<tr><td style="padding:20px 24px;border-bottom:1px solid #cbd5e1;"><span style="font-size:18px;font-weight:bold;color:#0f172a;">Clinix</span></td></tr>
+<tr><td style="padding:20px 24px;border-bottom:1px solid #cbd5e1;"><span style="font-size:18px;font-weight:bold;color:#0f172a;">clinOPD</span></td></tr>
 <tr><td style="padding:24px;color:#334155;font-size:15px;line-height:1.55;">
 ${intro.map((p) => `<p style="margin:0 0 12px;">${escapeHtml(p)}</p>`).join('\n')}
 <p style="margin:20px 0;font-size:32px;font-weight:bold;letter-spacing:8px;color:#0f172a;font-family:Menlo,Consolas,monospace;">${escapeHtml(code)}</p>

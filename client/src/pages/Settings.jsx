@@ -477,7 +477,7 @@ export default function Settings() {
           </label>
 
           <p className="mt-4 rounded-lg bg-gray-50 p-3 text-xs text-gray-500 dark:bg-gray-800/60 dark:text-gray-400">
-            Emails are sent in your clinic&rsquo;s name from Clinix&rsquo;s email service. Replies go to
+            Emails are sent in your clinic&rsquo;s name from clinOPD&rsquo;s email service. Replies go to
             the contact email above, so fill it in. If this is on but emails aren&rsquo;t arriving,
             contact support.
           </p>

@@ -7,7 +7,7 @@ import {
 } from 'react-router-dom'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { LogOut } from 'lucide-react'
-import ClinixLogo from '../../components/ClinixLogo.jsx'
+import ClinOPDLogo from '../../components/ClinOPDLogo.jsx'
 import ThemeToggle from '../../components/ThemeToggle.jsx'
 import LoadingState from '../../components/LoadingState.jsx'
 import { getPlatformMe, platformLogout } from '../../api/platform.js'
@@ -42,8 +42,8 @@ export default function PlatformLayout() {
             to="/platform"
             className="flex min-w-0 items-center gap-2 font-semibold text-gray-900 dark:text-gray-100"
           >
-            <ClinixLogo size={24} className="shrink-0" />
-            <span className="truncate">Clinix Platform</span>
+            <ClinOPDLogo size={24} className="shrink-0" />
+            <span className="truncate">clinOPD Platform</span>
           </Link>
           <div className="flex shrink-0 items-center gap-2 sm:gap-3">
             <div className="hidden sm:block">

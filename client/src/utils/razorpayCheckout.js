@@ -42,7 +42,7 @@ export async function openSubscriptionCheckout({
     const checkout = new Razorpay({
       key: keyId,
       subscription_id: subscriptionId,
-      name: 'Clinix',
+      name: 'clinOPD',
       description,
       prefill,
       theme: { color: '#2563eb' },

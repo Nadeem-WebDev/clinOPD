@@ -46,7 +46,7 @@ const PublicQueue = lazy(() => import('./pages/PublicQueue.jsx'))
 const Landing = lazy(() => import('./pages/Landing.jsx'))
 const EmailUnsubscribe = lazy(() => import('./pages/EmailUnsubscribe.jsx'))
 
-// Clinix's own admin panel (/platform) - separate login and session from
+// clinOPD's own admin panel (/platform) - separate login and session from
 // every clinic, and lazy: no clinic user ever downloads it.
 const PlatformLogin = lazy(() => import('./pages/platform/PlatformLogin.jsx'))
 const PlatformLayout = lazy(() => import('./pages/platform/PlatformLayout.jsx'))

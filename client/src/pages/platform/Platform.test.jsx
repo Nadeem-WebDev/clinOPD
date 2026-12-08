@@ -98,7 +98,7 @@ describe('platform panel', () => {
     platformApi.getPlatformMe.mockResolvedValue({
       _id: 'a1',
       name: 'Nadeem',
-      email: 'ops@clinix.test',
+      email: 'ops@clinopd.test',
     })
     platformApi.getPlatformOverview.mockResolvedValue(OVERVIEW)
     platformApi.listPlatformClinics.mockResolvedValue({

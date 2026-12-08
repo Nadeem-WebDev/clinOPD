@@ -314,7 +314,7 @@ export async function startSubscription(clinicId, planCode, requester) {
   if (!razorpayPlanId || !env.billing.razorpay.keyId) {
     throw new ApiError(
       503,
-      "This plan is not available yet. Please contact Clinix support.",
+      "This plan is not available yet. Please contact clinOPD support.",
       "PLAN_NOT_CONFIGURED",
     );
   }

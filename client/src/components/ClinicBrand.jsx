@@ -4,7 +4,7 @@ import clsx from 'clsx'
 // when none is uploaded) next to its name. Falls back to the product name
 // until the clinic has loaded, so the shell never renders an empty slot.
 export default function ClinicBrand({ clinic, size = 'md', className }) {
-  const name = clinic?.name || 'Clinix'
+  const name = clinic?.name || 'clinOPD'
   const tile = size === 'sm' ? 'h-7 w-7 text-xs' : 'h-8 w-8 text-sm'
 
   return (

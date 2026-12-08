@@ -62,7 +62,7 @@ function StatusCard({ billing }) {
       break
     case 'manual':
       title = `${plan} plan`
-      detail = `Paid until ${formatDate(billing.paidUntil)} (arranged with Clinix).`
+      detail = `Paid until ${formatDate(billing.paidUntil)} (arranged with clinOPD).`
       break
     case 'past_due':
       title = 'Payment failed'
@@ -243,7 +243,7 @@ export default function Subscription() {
 
       {!billing.enforced ? (
         <p className="rounded-xl border border-gray-200 bg-white p-5 text-sm text-gray-600 dark:border-gray-800 dark:bg-gray-900 dark:text-gray-400">
-          Clinix is free during early access - there is nothing to pay yet, and
+          clinOPD is free during early access - there is nothing to pay yet, and
           no limits.
         </p>
       ) : (
@@ -346,7 +346,7 @@ export default function Subscription() {
           <div className="flex flex-wrap items-center justify-between gap-3">
             <p className="text-xs text-gray-500 dark:text-gray-400">
               Prices are per month. Payments are handled by Razorpay (card or
-              UPI Autopay) - Clinix never sees your card or bank details.
+              UPI Autopay) - clinOPD never sees your card or bank details.
             </p>
             {canCancel && (
               <Button variant="ghost" onClick={() => setConfirmCancel(true)}>

@@ -14,7 +14,7 @@ import { ApiError } from '../utils/ApiError.js'
 import { writeAuditLog } from '../utils/audit.js'
 import { getPlatformBillingView, updateBillingOverride } from './billing.service.js'
 
-// The platform admin panel: how the people running Clinix see and support
+// The platform admin panel: how the people running clinOPD see and support
 // every clinic. It deliberately exposes counts and account details only -
 // never a patient's name, record or anything clinical. A platform admin
 // supports the software; they are not part of any clinic's care team.
@@ -212,7 +212,7 @@ export async function setClinicSuspended(admin, clinicId, { suspended, reason },
     action,
     resourceType: 'Clinic',
     resourceId: clinic._id,
-    metadata: { by: 'Clinix support' },
+    metadata: { by: 'clinOPD support' },
   })
   return clinic
 }
@@ -251,7 +251,7 @@ export async function resetStaffPassword(admin, clinicId, userId, ipAddress) {
     action: 'PASSWORD_RESET_BY_SUPPORT',
     resourceType: 'User',
     resourceId: user._id,
-    metadata: { by: 'Clinix support' },
+    metadata: { by: 'clinOPD support' },
   })
   return { user: { _id: user._id, name: user.name, email: user.email }, temporaryPassword }
 }

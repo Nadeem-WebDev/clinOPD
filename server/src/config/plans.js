@@ -1,4 +1,4 @@
-// Clinix's subscription plans - the single source for prices and limits.
+// clinOPD's subscription plans - the single source for prices and limits.
 // The landing page shows the same three (client/src/pages/Landing.jsx), and
 // scripts/create-razorpay-plans.js creates matching plans in Razorpay; the
 // Razorpay plan ids then go in RAZORPAY_PLAN_* (config/env.js).

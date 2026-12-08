@@ -1,6 +1,6 @@
-// The Clinix mark - same drawing as public/favicon.svg. Decorative by
-// default; pass a title when it stands alone without the word "Clinix".
-export default function ClinixLogo({ size = 32, title, className }) {
+// The clinOPD mark - same drawing as public/favicon.svg. Decorative by
+// default; pass a title when it stands alone without the word "clinOPD".
+export default function ClinOPDLogo({ size = 32, title, className }) {
   return (
     <svg
       xmlns="http://www.w3.org/2000/svg"

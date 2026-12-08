@@ -17,7 +17,7 @@ let app
 
 beforeAll(() => {
   // A stand-in for `npm run build` output - no real Vite build needed.
-  distDir = fs.mkdtempSync(path.join(os.tmpdir(), 'clinix-dist-'))
+  distDir = fs.mkdtempSync(path.join(os.tmpdir(), 'clinopd-dist-'))
   fs.mkdirSync(path.join(distDir, 'assets'))
   fs.writeFileSync(path.join(distDir, 'index.html'), INDEX_HTML)
   fs.writeFileSync(path.join(distDir, 'assets', 'index-abc123.js'), 'console.log("app")')

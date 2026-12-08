@@ -19,7 +19,7 @@ import {
   Users,
   UserCog,
 } from 'lucide-react'
-import ClinixLogo from '../components/ClinixLogo.jsx'
+import ClinOPDLogo from '../components/ClinOPDLogo.jsx'
 import ThemeToggle from '../components/ThemeToggle.jsx'
 import { useAuth } from '../context/AuthContext.jsx'
 
@@ -98,7 +98,7 @@ const ROLES = [
 ]
 
 const FAQS = [
-  { q: 'Do I need to install anything?', a: 'No. Clinix runs in the browser on any computer, tablet or phone. Each staff member signs in with their own account.' },
+  { q: 'Do I need to install anything?', a: 'No. clinOPD runs in the browser on any computer, tablet or phone. Each staff member signs in with their own account.' },
   { q: 'Does it work on a phone?', a: 'Yes - every screen is built to work on a phone as well as a desktop.' },
   { q: 'Can my receptionist see diagnoses?', a: 'No. Consultations and prescriptions are only visible to doctors, admins and the owner. The receptionist sees that a consultation happened, not what was in it.' },
   { q: 'Is my clinic\'s data kept separate?', a: 'Yes. Each clinic\'s data is completely separate from every other clinic\'s, and important actions are recorded in an audit log you can review.' },
@@ -112,7 +112,7 @@ function contactDetails() {
   const email = import.meta.env.VITE_CONTACT_EMAIL?.trim() || null
   const whatsappDigits = (import.meta.env.VITE_CONTACT_WHATSAPP ?? '').replace(/\D/g, '') || null
   const whatsappUrl = whatsappDigits
-    ? `https://wa.me/${whatsappDigits}?text=${encodeURIComponent("Hi, I'd like to know more about Clinix for my clinic.")}`
+    ? `https://wa.me/${whatsappDigits}?text=${encodeURIComponent("Hi, I'd like to know more about clinOPD for my clinic.")}`
     : null
   return { email, whatsappUrl }
 }
@@ -302,7 +302,7 @@ export default function Landing() {
             </Reveal>
             <Reveal delay={150}>
               <h2 className={sectionTitle}>Private by design</h2>
-              <p className={sectionLead}>Patient records are sensitive. Clinix is built around that.</p>
+              <p className={sectionLead}>Patient records are sensitive. clinOPD is built around that.</p>
               <ul className="mt-8 space-y-4">
                 {[
                   [ShieldCheck, 'Your clinic\'s data is kept completely separate from every other clinic\'s.'],
@@ -420,7 +420,7 @@ export default function Landing() {
                 )}
                 {contact.email && (
                   <a
-                    href={`mailto:${contact.email}?subject=${encodeURIComponent('Clinix for my clinic')}`}
+                    href={`mailto:${contact.email}?subject=${encodeURIComponent('clinOPD for my clinic')}`}
                     className="inline-flex items-center justify-center gap-2 rounded-lg border border-white/40 px-5 py-3 text-sm font-semibold text-white hover:bg-white/10"
                   >
                     <Mail size={16} aria-hidden="true" /> {contact.email}
@@ -435,8 +435,8 @@ export default function Landing() {
       <footer className="border-t border-gray-200 py-8 dark:border-gray-800">
         <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-4 px-4 text-sm text-gray-500 sm:flex-row sm:px-6 dark:text-gray-400">
           <div className="flex items-center gap-2">
-            <ClinixLogo size={22} />
-            <span>© {new Date().getFullYear()} Clinix</span>
+            <ClinOPDLogo size={22} />
+            <span>© {new Date().getFullYear()} clinOPD</span>
           </div>
           <nav aria-label="Footer" className="flex flex-wrap justify-center gap-x-5 gap-y-2">
             <a href="#features" className="py-1 hover:text-gray-900 dark:hover:text-white">Features</a>
@@ -490,8 +490,8 @@ function SiteHeader({ showContact }) {
     >
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 px-4 sm:px-6">
         <Link to="/" className="flex items-center gap-2 font-bold text-gray-900 dark:text-white">
-          <ClinixLogo size={30} />
-          <span className="text-lg">Clinix</span>
+          <ClinOPDLogo size={30} />
+          <span className="text-lg">clinOPD</span>
         </Link>
         <nav aria-label="Main" className="hidden items-center gap-6 text-sm text-gray-600 md:flex dark:text-gray-400">
           {navLink('features', 'Features')}

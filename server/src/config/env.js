@@ -108,8 +108,8 @@ export const env = {
     brevoBaseUrl: process.env.BREVO_API_BASE_URL || 'https://api.brevo.com/v3',
     // Must be a sender or domain verified in Brevo.
     fromAddress: process.env.EMAIL_FROM_ADDRESS,
-    // Shown after the clinic's name: "Sunrise Family Clinic via Clinix".
-    fromName: process.env.EMAIL_FROM_NAME || 'Clinix',
+    // Shown after the clinic's name: "Sunrise Family Clinic via clinOPD".
+    fromName: process.env.EMAIL_FROM_NAME || 'clinOPD',
   },
   // Clinic subscriptions through Razorpay (services/billing.service.js).
   // A hard switch like WhatsApp's: unless BILLING_ENABLED is exactly

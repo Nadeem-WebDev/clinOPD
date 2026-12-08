@@ -1,6 +1,6 @@
 import apiClient from './client.js'
 
-// The clinic's Clinix subscription (Settings -> Subscription), not patient
+// The clinic's clinOPD subscription (Settings -> Subscription), not patient
 // bills - those are in invoices.js.
 export async function getBilling() {
   const { data } = await apiClient.get('/billing')

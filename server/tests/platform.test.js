@@ -20,7 +20,7 @@ afterAll(async () => {
   await disconnectTestDB()
 })
 
-const ADMIN = { email: 'ops@clinix.test', password: 'platform-pass-1' }
+const ADMIN = { email: 'ops@clinopd.test', password: 'platform-pass-1' }
 
 async function platformAgent() {
   await PlatformAdmin.create({
@@ -61,7 +61,7 @@ describe('platform login', () => {
     const res = await agent.post('/api/v1/platform/auth/login').send(ADMIN)
     expect(res.status).toBe(200)
     expect(res.body.data.admin.passwordHash).toBeUndefined()
-    const cookie = res.headers['set-cookie'].find((c) => c.startsWith('clinix_platform_token='))
+    const cookie = res.headers['set-cookie'].find((c) => c.startsWith('clinopd_platform_token='))
     expect(cookie).toMatch(/Path=\/api\/v1\/platform/)
     expect(cookie).toMatch(/HttpOnly/)
 
@@ -90,7 +90,7 @@ describe('platform login', () => {
     const agent = await platformAgent()
     // Even sent to a clinic route, the platform token is not accepted.
     const token = (await agent.post('/api/v1/platform/auth/login').send(ADMIN)).headers['set-cookie']
-      .find((c) => c.startsWith('clinix_platform_token='))
+      .find((c) => c.startsWith('clinopd_platform_token='))
       .split(';')[0]
       .split('=')[1]
     const res = await request(app).get('/api/v1/patients').set('Cookie', `clinic_crm_token=${token}`)

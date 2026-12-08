@@ -1,4 +1,4 @@
-# Clinix – User Guide
+# clinOPD – User Guide
 
 **Clinic & OPD management software for small clinics (1–5 doctors).**
 Patients, appointments, the waiting-room queue, consultations, prescriptions,
@@ -10,7 +10,7 @@ billing and reports – in one place, on a computer, tablet or phone.
 
 ## Contents
 
-1. [What Clinix does](#1-what-clinix-does)
+1. [What clinOPD does](#1-what-clinopd-does)
 2. [Getting started](#2-getting-started)
 3. [Who does what – the five roles](#3-who-does-what--the-five-roles)
 4. [Access at a glance](#4-access-at-a-glance)
@@ -23,7 +23,7 @@ billing and reports – in one place, on a computer, tablet or phone.
 
 ---
 
-## 1. What Clinix does
+## 1. What clinOPD does
 
 | Area | What you can do |
 |---|---|
@@ -41,7 +41,7 @@ billing and reports – in one place, on a computer, tablet or phone.
 | **WhatsApp** *(optional)* | Appointment confirmations, reminders, queue updates and CRM campaigns. |
 | **Email** *(optional)* | The same messages by email, sent in your clinic's name – patients can reply to you directly. |
 
-Clinix works on phones and tablets as well as computers, and has light and
+clinOPD works on phones and tablets as well as computers, and has light and
 dark themes.
 
 ---
@@ -52,7 +52,7 @@ dark themes.
    then enter the clinic's details and your own. Your password needs at
    least 8 characters; the bar under it shows how strong it is, and the
    eye button shows what you typed.
-2. **Confirm your email address.** Clinix emails you a **6-digit code** –
+2. **Confirm your email address.** clinOPD emails you a **6-digit code** –
    type it on the screen that appears. Your clinic is created only once the
    code is entered: you become the clinic's **Owner**, and the clinic
    starts a **14-day free trial** of everything. The code works for 15
@@ -66,7 +66,7 @@ dark themes.
 4. **Add your team** (*Staff*): create an account for each doctor,
    receptionist and nurse. Each person signs in with their own email and
    password. Type a doctor's name **without "Dr."** (for example *Kavita
-   Nair*) – Clinix adds "Dr." itself on screens and printouts.
+   Nair*) – clinOPD adds "Dr." itself on screens and printouts.
 5. **Doctors complete their profile** (account menu → *My doctor profile*):
    qualifications, specialisation, registration number and council, and a
    photo or scan of their signature. These print on prescriptions. Each
@@ -148,7 +148,7 @@ dark themes.
 2. **Waiting room** – the patient sees their token on the waiting-room
    screen.
 3. **Doctor** – presses **Call** in the Queue, then **Consult**.
-4. **Doctor** – fills in the consultation and saves. Clinix goes straight to
+4. **Doctor** – fills in the consultation and saves. clinOPD goes straight to
    the **prescription**; add the medicines and save (or choose *Skip, no
    prescription*). **Finalize** the prescription to sign and lock it, then
    print it for the patient.
@@ -176,7 +176,7 @@ Opens when you sign in, and shows what matters for your role.
 ### Patients
 - Register a patient with name, phone, age or date of birth, gender, and
   optional details (address, blood group, allergies, emergency contact…).
-  Clinix gives each one a patient ID (P-10001, P-10002…).
+  clinOPD gives each one a patient ID (P-10001, P-10002…).
 - Search by name, phone number or patient ID.
 - The patient profile brings together everything about them – visits,
   consultations, prescriptions, appointments, bills, documents and
@@ -187,7 +187,7 @@ Opens when you sign in, and shows what matters for your role.
   *Overdue*, *Upcoming* or *Done*.
 
 ### Appointments
-- Book a patient with a doctor for a date and time. Clinix stops two
+- Book a patient with a doctor for a date and time. clinOPD stops two
   bookings overlapping for the same doctor.
 - **Doctor's hours:** if the doctor has set working hours, the booking
   screen shows them for the chosen day ("Dr. Mehta sees patients 10:00
@@ -204,7 +204,7 @@ Opens when you sign in, and shows what matters for your role.
 - Shows who is waiting and who is with the doctor, in token order. Doctors
   see their own queue; everyone else can filter by doctor.
 - **Add walk-in** puts a patient straight into today's queue. If they
-  already have a booking today, Clinix offers *Mark arrived instead* so they
+  already have a booking today, clinOPD offers *Mark arrived instead* so they
   aren't added twice.
 - A new patient at the desk needs only name, phone, age and gender. Their
   **email is optional** – add it and they get their queue updates and "your
@@ -247,13 +247,13 @@ Opens when you sign in, and shows what matters for your role.
 
 ### Billing
 - Create a bill with any number of items, discount and tax. Totals are
-  always calculated by Clinix.
+  always calculated by clinOPD.
 - **Ready to bill:** today's completed appointments and manual consultations
   that haven't been billed appear at the top of the Billing page. *Generate
   Bill* fills in the patient, doctor and consultation fee, plus medicine
   names, strengths and quantities from the prescription when available.
   Enter or review each medicine's price before creating the invoice.
-- When an Owner or Admin saves a prescription, Clinix opens a prefilled bill
+- When an Owner or Admin saves a prescription, clinOPD opens a prefilled bill
   for review. Doctors remain in the prescription workflow; the front desk
   generates their bills from *Ready to bill*.
 - **Which fee:** the doctor's own fee if the owner or admin has set one,
@@ -338,10 +338,10 @@ Open it from the top of *Settings*.
   | Clinic | ₹999 | up to 3 | unlimited | ✅ |
   | Multi-doctor | ₹1,999 | up to 5 | unlimited | ✅ |
 
-  The owner account is never counted. Everything else in Clinix is in every
+  The owner account is never counted. Everything else in clinOPD is in every
   plan.
 - **Paying:** choose a plan and pay in the secure Razorpay window, by card
-  or UPI Autopay. Payments then repeat every month automatically. Clinix
+  or UPI Autopay. Payments then repeat every month automatically. clinOPD
   never sees your card or bank details. If you choose a plan during the
   trial, the first charge is on the day the trial ends – you don't lose any
   trial days.
@@ -367,12 +367,12 @@ booked, a reminder the day before, when they join the queue and when they
 are called in, and when their prescription or receipt (once fully paid) is
 ready. A patient who replies **STOP** is never
 messaged again. This needs a one-time setup with Meta (WhatsApp's owner) by
-Clinix support before it can be switched on.
+clinOPD support before it can be switched on.
 
-- Messages come from **Clinix's WhatsApp number**, not your clinic's own
+- Messages come from **clinOPD's WhatsApp number**, not your clinic's own
   number. Each one names your clinic and ends with your clinic's phone
   number, so patients know who it's from and how to reach you.
-- **Replies to the Clinix number are not read** (apart from STOP), and every
+- **Replies to the clinOPD number are not read** (apart from STOP), and every
   message tells patients so. Patients who want to reschedule should call
   your clinic.
 - Make sure your clinic's **phone number is filled in under Settings**
@@ -396,7 +396,7 @@ patient-retention messages:
 - Owner and admin accounts can create, edit, delete, pause, activate and run
   automation rules. These actions remain available after a rule has run.
   Doctors can view rules; receptionists can view campaign history.
-- WhatsApp CRM uses approved Meta templates. Clinix support must configure
+- WhatsApp CRM uses approved Meta templates. clinOPD support must configure
   the templates and clinic messaging settings before sends are available.
 
 ### Email messages *(optional)*
@@ -407,14 +407,14 @@ when they are called in, and when their prescription or receipt (once fully
 paid) is ready. You can use email, WhatsApp, or both.
 
 - Emails come **in your clinic's name** ("Sunrise Family Clinic via
-  Clinix"), with your logo, and include your clinic's phone number.
+  clinOPD"), with your logo, and include your clinic's phone number.
 - **Patients can reply** – replies go straight to your clinic's contact
   email (fill it in under *Settings → Clinic details*).
 - Every email has an **Unsubscribe** link. A patient who uses it isn't
   emailed by your clinic again.
 - To include a patient, add their email address when registering them or
   on their profile.
-- Email sending is set up once by Clinix support before it can be used.
+- Email sending is set up once by clinOPD support before it can be used.
 
 ### Audit log *(Owner and Admin)*
 A permanent record of important actions – sign-ins, staff changes, bills,
@@ -434,7 +434,7 @@ From the account menu (top right):
 The **theme** switch – light, dark, or follow your device – sits in the top
 bar on computers and inside the account menu on phones.
 
-**Forgot your password?** Ask your clinic's owner to contact Clinix
+**Forgot your password?** Ask your clinic's owner to contact clinOPD
 support, who will give you a temporary password.
 
 ---
@@ -448,14 +448,14 @@ support, who will give you a temporary password.
   see prescribed medicine names, strengths and quantities on the invoice;
   instructions and other clinical notes remain private.
 - Passwords are stored encrypted and are never visible to anyone, including
-  Clinix support.
+  clinOPD support.
 - Sign-in attempts are limited, to stop anyone guessing passwords.
 - A new clinic is only created once its owner confirms their email address
   with a one-time code, so nobody can open a clinic with a made-up or
   someone else's email.
 - A disabled staff account stops working immediately.
 - Everything important is recorded in the audit log.
-- Clinix support never sees your patients' names or medical records – only
+- clinOPD support never sees your patients' names or medical records – only
   counts (how many patients, appointments and so on).
 
 ---
@@ -480,7 +480,7 @@ support, who will give you a temporary password.
 
 ## 10. Getting help
 
-Contact Clinix support for:
+Contact clinOPD support for:
 - a staff member's forgotten password,
 - setting up WhatsApp or email messages,
 - anything that isn't working as described in this guide.

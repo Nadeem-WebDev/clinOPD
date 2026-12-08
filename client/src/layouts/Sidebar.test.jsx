@@ -134,6 +134,6 @@ describe('Sidebar clinic branding', () => {
 
   it('falls back to the product name before the clinic has loaded', () => {
     renderWithClinic(undefined)
-    expect(screen.getByText('Clinix')).toBeInTheDocument()
+    expect(screen.getByText('clinOPD')).toBeInTheDocument()
   })
 })

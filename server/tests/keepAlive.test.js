@@ -34,7 +34,7 @@ describe('the self-ping job', () => {
 
   it('never starts under tests, even when enabled', () => {
     env.keepAlive.enabled = true
-    env.keepAlive.url = 'https://clinix.example/api/v1/keep-alive'
+    env.keepAlive.url = 'https://clinopd.example/api/v1/keep-alive'
     expect(startKeepAliveJob()).toBeNull()
   })
 
@@ -42,7 +42,7 @@ describe('the self-ping job', () => {
     jest.spyOn(console, 'log').mockImplementation(() => {})
     const intervalSpy = jest.spyOn(globalThis, 'setInterval')
     env.nodeEnv = 'production'
-    Object.assign(env.keepAlive, { enabled: true, url: 'https://clinix.example/api/v1/keep-alive', intervalMinutes: 13 })
+    Object.assign(env.keepAlive, { enabled: true, url: 'https://clinopd.example/api/v1/keep-alive', intervalMinutes: 13 })
 
     expect(startKeepAliveJob()).not.toBeNull()
     expect(intervalSpy).toHaveBeenCalledWith(expect.any(Function), 13 * 60 * 1000)
@@ -64,6 +64,6 @@ describe('the self-ping job', () => {
 
   it('a successful ping resolves true', async () => {
     jest.spyOn(globalThis, 'fetch').mockResolvedValue({ ok: true, status: 200 })
-    await expect(pingOnce('https://clinix.example/api/v1/keep-alive')).resolves.toBe(true)
+    await expect(pingOnce('https://clinopd.example/api/v1/keep-alive')).resolves.toBe(true)
   })
 })

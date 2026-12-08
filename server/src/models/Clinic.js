@@ -118,4 +118,4 @@ const clinicSchema = new mongoose.Schema(
 
 export const Clinic = mongoose.model('Clinic', clinicSchema)
 
-export const CLINIC_SUSPENDED_MESSAGE = "This clinic's account is suspended. Please contact Clinix support."
+export const CLINIC_SUSPENDED_MESSAGE = "This clinic's account is suspended. Please contact clinOPD support."

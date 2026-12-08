@@ -87,7 +87,7 @@ function SuspendDialog({
         htmlFor="suspend-reason"
         className="form-label"
       >
-        Reason (only Clinix staff see this)
+        Reason (only clinOPD staff see this)
       </label>
       <textarea
         id="suspend-reason"
@@ -417,7 +417,7 @@ export default function PlatformClinicDetail() {
         </div>
       </Card>
 
-      <Card title="Clinix support actions">
+      <Card title="clinOPD support actions">
         {platformActions.length === 0 ? (
           <p className="text-sm text-gray-500 dark:text-gray-400">None yet.</p>
         ) : (

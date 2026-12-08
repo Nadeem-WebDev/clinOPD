@@ -21,7 +21,7 @@ const app = createApp()
 const originalEmailEnv = { ...env.email }
 
 function configureEmail() {
-  Object.assign(env.email, { enabled: true, brevoApiKey: 'xkeysib-test', fromAddress: 'noreply@clinix.test', fromName: 'Clinix' })
+  Object.assign(env.email, { enabled: true, brevoApiKey: 'xkeysib-test', fromAddress: 'noreply@clinopd.test', fromName: 'clinOPD' })
 }
 
 beforeAll(async () => {
@@ -106,7 +106,7 @@ describe('sending', () => {
     expect(spy).toHaveBeenCalledTimes(1)
     const sent = spy.mock.calls[0][0]
     expect(sent.to).toEqual({ email: 'priya@example.com', name: 'Priya Sharma' })
-    expect(sent.sender).toEqual({ name: 'Sharma Clinic via Clinix', email: 'noreply@clinix.test' })
+    expect(sent.sender).toEqual({ name: 'Sharma Clinic via clinOPD', email: 'noreply@clinopd.test' })
     expect(sent.replyTo).toEqual({ email: 'desk@sharmaclinic.in', name: 'Sharma Clinic' })
     expect(sent.subject).toMatch(/^Appointment confirmed - Sharma Clinic/)
     expect(sent.text).toContain(`Token number: ${res.body.data.appointment.tokenNumber}`)

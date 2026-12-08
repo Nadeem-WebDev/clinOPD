@@ -30,7 +30,7 @@ const OFF = {
   KEEP_ALIVE_URL: '',
   // Never the real database: every suite uses its own in-memory MongoDB
   // (tests/testDb.js), and this makes a stray env.mongodbUri harmless too.
-  MONGODB_URI: 'mongodb://127.0.0.1:1/clinix-tests-must-not-use-this',
+  MONGODB_URI: 'mongodb://127.0.0.1:1/clinopd-tests-must-not-use-this',
 }
 
 for (const [key, value] of Object.entries(OFF)) process.env[key] = value

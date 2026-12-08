@@ -14,7 +14,7 @@ import FormField from '../../components/FormField.jsx'
 import { getPlatformMe, platformLogin } from '../../api/platform.js'
 import { loginSchema } from '../../schemas/auth.js'
 
-// Sign-in for Clinix's own team - not for clinics. Accounts come from
+// Sign-in for clinOPD's own team - not for clinics. Accounts come from
 // `npm run create-platform-admin`; there is no signup link on purpose.
 export default function PlatformLogin() {
   const navigate = useNavigate()
@@ -52,7 +52,7 @@ export default function PlatformLogin() {
     <AuthLayout panel="platform">
       <AuthHeading
         icon={ShieldCheck}
-        title="Clinix Platform"
+        title="clinOPD Platform"
         subtitle="Sign in to manage clinics"
       />
 

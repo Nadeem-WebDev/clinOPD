@@ -22,7 +22,7 @@ describe('Landing page', () => {
     vi.unstubAllEnvs()
   })
 
-  it('introduces Clinix and sends visitors to sign up or sign in', () => {
+  it('introduces clinOPD and sends visitors to sign up or sign in', () => {
     renderLanding()
 
     expect(screen.getByRole('heading', { level: 1, name: /run your whole clinic from one screen/i })).toBeInTheDocument()
@@ -46,13 +46,13 @@ describe('Landing page', () => {
   })
 
   it('shows WhatsApp and email contact buttons from the build settings', () => {
-    vi.stubEnv('VITE_CONTACT_EMAIL', 'hello@clinix.in')
+    vi.stubEnv('VITE_CONTACT_EMAIL', 'hello@clinopd.test')
     vi.stubEnv('VITE_CONTACT_WHATSAPP', '+91 98220 12345')
     renderLanding()
 
     const whatsapp = screen.getByRole('link', { name: /chat on whatsapp/i })
     expect(whatsapp.getAttribute('href')).toMatch(/^https:\/\/wa\.me\/919822012345\?text=/)
-    expect(screen.getByRole('link', { name: /hello@clinix\.in/ }).getAttribute('href')).toMatch(/^mailto:hello@clinix\.in\?subject=/)
+    expect(screen.getByRole('link', { name: /hello@clinopd\.test/ }).getAttribute('href')).toMatch(/^mailto:hello@clinopd\.test\?subject=/)
     expect(within(screen.getByRole('banner')).getByRole('link', { name: 'Contact' })).toHaveAttribute('href', '#contact')
   })
 

@@ -9,7 +9,7 @@ import {
   ShieldCheck,
   Users,
 } from 'lucide-react'
-import ClinixLogo from './ClinixLogo.jsx'
+import ClinOPDLogo from './ClinOPDLogo.jsx'
 import ThemeToggle from './ThemeToggle.jsx'
 
 const PANELS = {
@@ -36,8 +36,8 @@ const PANELS = {
     note: '14-day free trial of everything. No card needed.',
   },
   platform: {
-    eyebrow: 'Clinix team',
-    title: 'Look after every clinic on Clinix.',
+    eyebrow: 'clinOPD team',
+    title: 'Look after every clinic on clinOPD.',
     points: [
       {
         icon: LayoutDashboard,
@@ -50,7 +50,7 @@ const PANELS = {
         text: 'Suspend, reactivate and reset owner passwords.',
       },
     ],
-    note: 'For the Clinix team only. Clinic staff use the clinic sign-in.',
+    note: 'For the clinOPD team only. Clinic staff use the clinic sign-in.',
   },
 }
 
@@ -121,11 +121,11 @@ export default function AuthLayout({ children, footer, panel = 'clinic' }) {
         <header className="relative flex items-center justify-between gap-3 p-4 sm:p-6">
           <Link
             to="/"
-            aria-label="Clinix home"
+            aria-label="clinOPD home"
             className="flex items-center gap-2 rounded-xl text-lg font-semibold text-gray-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 dark:text-gray-100 dark:focus-visible:ring-offset-gray-950"
           >
-            <ClinixLogo size={32} />
-            Clinix
+            <ClinOPDLogo size={32} />
+            clinOPD
           </Link>
           <ThemeToggle />
         </header>

@@ -44,7 +44,7 @@ describe('404 page', () => {
     expect(
       screen.queryByRole('button', { name: /go back/i }),
     ).not.toBeInTheDocument()
-    expect(document.title).toBe('Page not found – Clinix')
+    expect(document.title).toBe('Page not found – clinOPD')
   })
 
   it('sends a signed-in user to the dashboard', async () => {

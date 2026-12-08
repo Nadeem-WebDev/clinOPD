@@ -48,7 +48,7 @@ describe('Register clinic page', () => {
     expect(
       screen.getByRole('heading', { name: 'Set up your clinic' }),
     ).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: 'Clinix home' })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: 'clinOPD home' })).toHaveAttribute(
       'href',
       '/',
     )

@@ -1,6 +1,6 @@
 {
-  "name": "Clinix – Clinic & OPD Management",
-  "short_name": "Clinix",
+  "name": "clinOPD – Clinic & OPD Management",
+  "short_name": "clinOPD",
   "description": "Patients, appointments, OPD queue, prescriptions and billing for small clinics.",
   "start_url": "/dashboard",
   "scope": "/",

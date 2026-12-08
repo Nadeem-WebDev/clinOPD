@@ -8,14 +8,14 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url))
 
 // The only pages worth a search result besides the landing page at "/":
 // everything else is the signed-in app, a clinic's patient queue screen, or
-// the Clinix admin panel. The server sends `X-Robots-Tag: noindex` for those
+// the clinOPD admin panel. The server sends `X-Robots-Tag: noindex` for those
 // too (serveClient.js).
 const PUBLIC_PAGES = ['/login', '/register-clinic']
 
 function robotsTxt(siteUrl) {
   return [
     '# Only the landing, sign-in and sign-up pages are public. Everything else needs a login,',
-    "# is a clinic's patient queue screen, or is the Clinix admin panel.",
+    "# is a clinic's patient queue screen, or is the clinOPD admin panel.",
     'User-agent: *',
     'Allow: /$',
     ...PUBLIC_PAGES.map((page) => `Allow: ${page}$`),
@@ -45,7 +45,7 @@ function sitemapXml(siteUrl) {
 function siteMeta(siteUrl) {
   const base = (siteUrl || '').replace(/\/+$/, '')
   return {
-    name: 'clinix-site-meta',
+    name: 'clinopd-site-meta',
     transformIndexHtml(html) {
       const out = base ? html : html.replace(/^\s*<meta property="og:url"[^>]*>\n/m, '')
       return out.replaceAll('__SITE_URL__', base)

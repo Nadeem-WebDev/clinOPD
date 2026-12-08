@@ -22,7 +22,7 @@ export function verifyAuthToken(token) {
 // A separate cookie, scoped to the platform API path so the browser never
 // sends it anywhere else, and a token with its own audience so neither kind
 // of token is accepted by the other's middleware.
-export const PLATFORM_COOKIE_NAME = 'clinix_platform_token'
+export const PLATFORM_COOKIE_NAME = 'clinopd_platform_token'
 const PLATFORM_AUDIENCE = 'platform'
 const PLATFORM_COOKIE_PATH = '/api/v1/platform'
 

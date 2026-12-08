@@ -18,7 +18,7 @@ const app = createApp()
 const originalEmailEnv = { ...env.email }
 
 function turnEmailOn() {
-  Object.assign(env.email, { enabled: true, brevoApiKey: 'xkeysib-test', fromAddress: 'noreply@clinix.test', fromName: 'Clinix' })
+  Object.assign(env.email, { enabled: true, brevoApiKey: 'xkeysib-test', fromAddress: 'noreply@clinopd.test', fromName: 'clinOPD' })
 }
 
 function mockSendOk() {
@@ -87,8 +87,8 @@ describe('step 1: submitting the signup form', () => {
     expect(spy).toHaveBeenCalledTimes(1)
     const sent = spy.mock.calls[0][0]
     expect(sent.to.email).toBe(form.email)
-    expect(sent.sender).toEqual({ name: 'Clinix', email: 'noreply@clinix.test' })
-    expect(sent.subject).toMatch(/^\d{6} is your Clinix verification code$/)
+    expect(sent.sender).toEqual({ name: 'clinOPD', email: 'noreply@clinopd.test' })
+    expect(sent.subject).toMatch(/^\d{6} is your clinOPD verification code$/)
 
     // Neither the password nor the code is stored in the clear.
     const pending = await PendingSignup.findOne({ email: form.email }).select('+passwordHash +codeHash').lean()

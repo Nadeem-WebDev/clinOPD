@@ -1,4 +1,4 @@
-// Creates the three Clinix plans (config/plans.js) in Razorpay and prints
+// Creates the three clinOPD plans (config/plans.js) in Razorpay and prints
 // the RAZORPAY_PLAN_* lines to put in .env / the Render dashboard.
 //
 // Run once per Razorpay mode: with test keys for test mode, and again with
@@ -43,12 +43,12 @@ for (const code of PLAN_CODES) {
     period: "monthly",
     interval: 1,
     item: {
-      name: `Clinix ${plan.name}`,
+      name: `clinOPD ${plan.name}`,
       amount: plan.pricePaise,
       currency: "INR",
-      description: `Clinix ${plan.name} plan, monthly`,
+      description: `clinOPD ${plan.name} plan, monthly`,
     },
-    notes: { clinixPlan: code },
+    notes: { clinopdPlan: code },
   };
   if (dryRun) {
     console.log(

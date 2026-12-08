@@ -14,7 +14,7 @@ const dateInputValue = (value) =>
 // A date picked here means "through the end of that day".
 const endOfDay = (dateStr) => new Date(`${dateStr}T23:59:59`).toISOString()
 
-// The clinic's subscription as Clinix support sees it, plus the two things
+// The clinic's subscription as clinOPD support sees it, plus the two things
 // support can change by hand: the trial end, and a plan paid for outside
 // Razorpay (bank transfer) or given free.
 export default function PlatformBillingCard({ clinicId, billing }) {

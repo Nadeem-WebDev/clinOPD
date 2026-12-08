@@ -784,7 +784,7 @@ describe("changing plan and cancelling", () => {
 });
 
 describe("platform admin", () => {
-  const ADMIN = { email: "ops@clinix.test", password: "platform-pass-1" };
+  const ADMIN = { email: "ops@clinopd.test", password: "platform-pass-1" };
 
   it("can extend a trial or record a plan paid outside Razorpay", async () => {
     const { ownerAgent, clinicId } = await setup();

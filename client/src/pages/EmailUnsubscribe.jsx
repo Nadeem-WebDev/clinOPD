@@ -2,7 +2,7 @@ import { useSearchParams } from 'react-router-dom'
 import { useMutation } from '@tanstack/react-query'
 import { MailX, CheckCircle2 } from 'lucide-react'
 import Button from '../components/Button.jsx'
-import ClinixLogo from '../components/ClinixLogo.jsx'
+import ClinOPDLogo from '../components/ClinOPDLogo.jsx'
 import { unsubscribeFromEmail } from '../api/emailPreferences.js'
 
 // Where the "Unsubscribe" link in every notification email lands. Outside
@@ -58,7 +58,7 @@ export default function EmailUnsubscribe() {
     <main className="flex min-h-screen items-center justify-center bg-gray-50 px-4 py-10 dark:bg-gray-950">
       <div className="w-full max-w-md rounded-2xl border border-gray-200 bg-white p-6 text-center sm:p-8 dark:border-gray-800 dark:bg-gray-900">
         <div className="mb-6 flex justify-center">
-          <ClinixLogo />
+          <ClinOPDLogo />
         </div>
         {content}
       </div>
