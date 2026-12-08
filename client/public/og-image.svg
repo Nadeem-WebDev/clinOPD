@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <defs>
+    <linearGradient id="background" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#f8fbff" />
+      <stop offset="1" stop-color="#eaf2ff" />
+    </linearGradient>
+    <radialGradient id="glow" cx="1" cy="0" r="1">
+      <stop offset="0" stop-color="#bfdbfe" stop-opacity=".55" />
+      <stop offset="1" stop-color="#bfdbfe" stop-opacity="0" />
+    </radialGradient>
+  </defs>
+  <rect width="1200" height="630" fill="url(#background)" />
+  <circle cx="1120" cy="5" r="320" fill="url(#glow)" />
+
+  <g transform="translate(96 120) scale(2.25)">
+    <rect width="64" height="64" rx="14" fill="#2563eb" />
+    <path
+      d="M44.6 21.4A16.5 16.5 0 1 0 44.6 42.6"
+      fill="none"
+      stroke="#fff"
+      stroke-width="7"
+      stroke-linecap="round"
+    />
+    <path
+      d="M32 25.5v13M25.5 32h13"
+      fill="none"
+      stroke="#fff"
+      stroke-width="5"
+      stroke-linecap="round"
+    />
+  </g>
+
+  <text
+    x="270"
+    y="237"
+    fill="#111827"
+    font-family="Inter, Arial, sans-serif"
+    font-size="96"
+    font-weight="750"
+    letter-spacing="-4"
+  >clinOPD</text>
+  <text
+    x="96"
+    y="365"
+    fill="#334155"
+    font-family="Inter, Arial, sans-serif"
+    font-size="39"
+    font-weight="400"
+  >Clinic &amp; OPD management for small clinics</text>
+  <text
+    x="96"
+    y="410"
+    fill="#64748b"
+    font-family="Inter, Arial, sans-serif"
+    font-size="23"
+    font-weight="400"
+  >Patients, appointments, queue, prescriptions, billing and CRM in one place.</text>
+
+  <g font-family="Inter, Arial, sans-serif" font-size="20" font-weight="600">
+    <g transform="translate(96 472)">
+      <rect width="135" height="54" rx="27" fill="#2563eb" />
+      <text x="67.5" y="35" fill="#fff" text-anchor="middle">Patients</text>
+    </g>
+    <g transform="translate(245 472)">
+      <rect width="175" height="54" rx="27" fill="#2563eb" />
+      <text x="87.5" y="35" fill="#fff" text-anchor="middle">Appointments</text>
+    </g>
+    <g transform="translate(434 472)">
+      <rect width="165" height="54" rx="27" fill="#2563eb" />
+      <text x="82.5" y="35" fill="#fff" text-anchor="middle">OPD queue</text>
+    </g>
+    <g transform="translate(613 472)">
+      <rect width="178" height="54" rx="27" fill="#2563eb" />
+      <text x="89" y="35" fill="#fff" text-anchor="middle">Prescriptions</text>
+    </g>
+    <g transform="translate(805 472)">
+      <rect width="112" height="54" rx="27" fill="#2563eb" />
+      <text x="56" y="35" fill="#fff" text-anchor="middle">Billing</text>
+    </g>
+    <g transform="translate(931 472)">
+      <rect width="183" height="54" rx="27" fill="#2563eb" />
+      <text x="91.5" y="35" fill="#fff" text-anchor="middle">WhatsApp CRM</text>
+    </g>
+  </g>
+</svg>

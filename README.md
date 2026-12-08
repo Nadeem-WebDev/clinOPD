@@ -552,11 +552,12 @@ served from the site root:
 | `favicon.ico` (16/32/48) and `favicon.svg` | Browser tabs, bookmarks, Google's result icon |
 | `apple-touch-icon.png` (180, full-bleed) | iPhone/iPad "Add to Home Screen" |
 | `icon-192.png`, `icon-512.png`, `icon-maskable-512.png` | Android / installable app, via `site.webmanifest` |
+| `og-image.svg` | Editable source artwork for the social preview |
 | `og-image.png` (1200x630) | The preview when a link is shared on WhatsApp, LinkedIn, Facebook or X |
 
-The PNGs and `.ico` were rendered from `favicon.svg` (headless Chromium,
-then the three favicon PNGs packed into one `.ico`). If the logo changes,
-re-render them from the new SVG.
+The favicon PNGs and `.ico` were rendered from `favicon.svg` (headless
+Chromium, then the three favicon PNGs packed into one `.ico`). The social
+preview PNG is rendered from `og-image.svg`.
 
 `client/index.html` carries the title ("clinOPD – Clinic & OPD Management
 Software"), meta description, theme colour, icon links, manifest and the
