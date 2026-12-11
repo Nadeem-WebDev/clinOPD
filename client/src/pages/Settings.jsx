@@ -162,7 +162,7 @@ function SubscriptionLink() {
   return (
     <Link
       to="/settings/subscription"
-      className="mb-6 flex items-center justify-between gap-3 rounded-xl border border-gray-200 bg-white p-4 transition-colors hover:border-blue-300 dark:border-gray-800 dark:bg-gray-900 dark:hover:border-blue-800"
+      className="flex items-center justify-between gap-3 rounded-xl border border-gray-200 bg-white p-3 transition-colors hover:border-blue-300 dark:border-gray-800 dark:bg-gray-900 dark:hover:border-blue-800 sm:p-4"
     >
       <span className="flex min-w-0 items-center gap-3">
         <CreditCard size={20} className="shrink-0 text-blue-600 dark:text-blue-400" aria-hidden="true" />
@@ -255,19 +255,21 @@ export default function Settings() {
   if (isError) return <ErrorState onRetry={refetch} />
 
   return (
-    <div className="mx-auto max-w-3xl">
-      <h1 className="mb-6 flex items-center gap-2 text-xl font-semibold text-gray-900 dark:text-gray-100">
+    <div className="mx-auto w-full max-w-7xl">
+      <h1 className="mb-4 flex items-center gap-2 text-xl font-semibold text-gray-900 dark:text-gray-100">
         <Building2 size={22} aria-hidden="true" />
         Clinic Settings
       </h1>
 
-      <SubscriptionLink />
+      <div className="mb-4">
+        <SubscriptionLink />
+      </div>
 
-      <form onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-6">
+      <form onSubmit={handleSubmit(onSubmit)} noValidate className="grid grid-cols-1 gap-4 xl:grid-cols-12">
         {serverError && (
           <div
             role="alert"
-            className="flex items-start gap-2 rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-700 dark:border-red-900/60 dark:bg-red-950/40 dark:text-red-300"
+            className="col-span-full flex items-start gap-2 rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-700 dark:border-red-900/60 dark:bg-red-950/40 dark:text-red-300"
           >
             <AlertTriangle size={16} className="mt-0.5 shrink-0" aria-hidden="true" />
             {serverError}
@@ -276,17 +278,19 @@ export default function Settings() {
         {saved && (
           <div
             role="status"
-            className="flex items-start gap-2 rounded-lg bg-green-50 p-3 text-sm text-green-700 dark:bg-green-950/40 dark:text-green-300"
+            className="col-span-full flex items-start gap-2 rounded-lg bg-green-50 p-3 text-sm text-green-700 dark:bg-green-950/40 dark:text-green-300"
           >
             <CheckCircle2 size={16} className="mt-0.5 shrink-0" aria-hidden="true" />
             Clinic settings saved.
           </div>
         )}
 
-        <ClinicLogoSection clinic={clinic} />
+        <div className="xl:col-span-4">
+          <ClinicLogoSection clinic={clinic} />
+        </div>
 
-        <section className="form-card">
-          <h2 className="mb-4 text-base font-semibold text-gray-900 dark:text-gray-100">Clinic details</h2>
+        <section className="form-card p-4 sm:p-5 xl:col-span-8">
+          <h2 className="mb-3 text-base font-semibold text-gray-900 dark:text-gray-100">Clinic details</h2>
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <FormField name="name" label="Clinic name" error={errors.name}>
               <input className={inputClass} {...register('name')} />
@@ -331,8 +335,8 @@ export default function Settings() {
           </div>
         </section>
 
-        <section className="form-card">
-          <h2 className="mb-4 flex items-center gap-2 text-base font-semibold text-gray-900 dark:text-gray-100">
+        <section className="form-card p-4 sm:p-5 xl:col-span-6">
+          <h2 className="mb-3 flex items-center gap-2 text-base font-semibold text-gray-900 dark:text-gray-100">
             <Clock size={16} aria-hidden="true" />
             Working hours
           </h2>
@@ -387,8 +391,8 @@ export default function Settings() {
           </div>
         </section>
 
-        <section className="form-card">
-          <div className="mb-5">
+        <section className="form-card p-4 sm:p-5 xl:col-span-6">
+          <div className="mb-4">
             <h2 className="mb-1 text-base font-semibold text-gray-900 dark:text-gray-100">
               Patient notifications
             </h2>
@@ -398,8 +402,8 @@ export default function Settings() {
             </p>
           </div>
 
-          <div className="grid gap-4 lg:grid-cols-2">
-            <fieldset className="min-w-0 rounded-xl border border-gray-200 p-4 dark:border-gray-800">
+          <div className="grid gap-3 2xl:grid-cols-2">
+            <fieldset className="min-w-0 rounded-xl border border-gray-200 p-3 dark:border-gray-800 sm:p-4">
               <legend className="px-1">
                 <span className="flex items-center gap-2 text-sm font-semibold text-gray-900 dark:text-gray-100">
                   <MessageCircle size={16} aria-hidden="true" />
@@ -433,7 +437,7 @@ export default function Settings() {
               </p>
             </fieldset>
 
-            <fieldset className="min-w-0 rounded-xl border border-gray-200 p-4 dark:border-gray-800">
+            <fieldset className="min-w-0 rounded-xl border border-gray-200 p-3 dark:border-gray-800 sm:p-4">
               <legend className="px-1">
                 <span className="flex items-center gap-2 text-sm font-semibold text-gray-900 dark:text-gray-100">
                   <Mail size={16} aria-hidden="true" />
@@ -469,8 +473,8 @@ export default function Settings() {
         </section>
 
         {/* Google Review Link - used for post-visit review automation */}
-        <section className="form-card">
-          <h2 className="mb-4 flex items-center gap-2 text-base font-semibold text-gray-900 dark:text-gray-100">
+        <section className="form-card p-4 sm:p-5 xl:col-span-6">
+          <h2 className="mb-3 flex items-center gap-2 text-base font-semibold text-gray-900 dark:text-gray-100">
             <Star size={16} aria-hidden="true" />
             Google Review link
           </h2>
@@ -487,13 +491,13 @@ export default function Settings() {
               {...register('googleReviewLink')}
             />
           </FormField>
-          <p className="mt-3 rounded-lg bg-gray-50 p-3 text-xs text-gray-500 dark:bg-gray-800/60 dark:text-gray-400">
+          <p className="mt-2 text-xs text-gray-500 dark:text-gray-400">
             This link will be included in automated post-visit WhatsApp messages asking patients
             to share their experience. Get your link from Google Maps &rarr; Share &rarr; &ldquo;Get more reviews&rdquo;.
           </p>
         </section>
 
-        <section className="form-card">
+        <section className="form-card p-4 sm:p-5 xl:col-span-6">
           <h2 className="mb-1 text-base font-semibold text-gray-900 dark:text-gray-100">Patient queue link</h2>
           <p className="mb-3 text-sm text-gray-500 dark:text-gray-400">
             Share this link with patients so they can check your live queue without signing in.
@@ -523,10 +527,12 @@ export default function Settings() {
           {linkCopied && <p role="status" className="mt-2 text-xs text-green-600 dark:text-green-400">Link copied.</p>}
         </section>
 
-        <Button type="submit" loading={isSubmitting}>
-          <Save size={16} aria-hidden="true" />
-          Save Changes
-        </Button>
+        <div className="flex justify-end xl:col-span-full">
+          <Button type="submit" loading={isSubmitting}>
+            <Save size={16} aria-hidden="true" />
+            Save Changes
+          </Button>
+        </div>
       </form>
     </div>
   )
