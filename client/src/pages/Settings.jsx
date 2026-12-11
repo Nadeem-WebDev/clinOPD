@@ -2,12 +2,14 @@ import { useEffect, useRef, useState } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
+import clsx from 'clsx'
 import {
   Building2,
   Clock,
   Save,
   AlertTriangle,
   CheckCircle2,
+  Check,
   MessageCircle,
   Mail,
   Copy,
@@ -17,6 +19,9 @@ import {
   CreditCard,
   ChevronRight,
   Star,
+  Link2,
+  Bell,
+  RotateCcw,
 } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import Button from '../components/Button.jsx'
@@ -30,20 +35,57 @@ import { clinicSettingsFormSchema, fromClinic, toClinicPayload, DAYS_OF_WEEK, ti
 
 const inputClass = 'form-input'
 
-// Time inputs: two fill one row on a phone, fixed width from sm up. (The
-// form-input class in index.css also makes the native clock icon light in
-// dark mode.)
-const timeInputClass = 'form-input min-w-0 flex-1 sm:w-36 sm:flex-none'
+// Time inputs: two share a row on phones, fixed width from sm up.
+const timeInputClass = 'form-input form-input-sm min-w-0 flex-1 sm:w-32 sm:flex-none'
 
-// Visual track + knob for the sr-only checkbox before it (peer). The real
-// input stays a native checkbox so react-hook-form's register() works as-is.
+// Visual track + knob for an sr-only checkbox before it (peer). Keeping the
+// native checkbox lets react-hook-form's register() work unchanged.
 const switchTrackClass =
-  "relative h-5 w-9 shrink-0 rounded-full bg-gray-300 transition-colors after:absolute after:left-0.5 after:top-0.5 after:h-4 after:w-4 after:rounded-full after:bg-white after:shadow after:transition-transform after:content-[''] peer-checked:bg-blue-600 peer-checked:after:translate-x-4 peer-focus-visible:ring-2 peer-focus-visible:ring-blue-500 peer-focus-visible:ring-offset-2 dark:bg-gray-600 dark:peer-checked:bg-blue-500 dark:peer-focus-visible:ring-offset-gray-900"
+  "relative h-5 w-9 shrink-0 rounded-full bg-gray-300 transition-colors after:absolute after:left-0.5 after:top-0.5 after:h-4 after:w-4 after:rounded-full after:bg-white after:shadow-sm after:transition-transform after:content-[''] peer-checked:bg-blue-600 peer-checked:after:translate-x-4 peer-focus-visible:ring-2 peer-focus-visible:ring-blue-500 peer-focus-visible:ring-offset-2 dark:bg-gray-600 dark:peer-checked:bg-blue-500 dark:peer-focus-visible:ring-offset-gray-900"
 
-// Mirrors the server's image rules (middleware/upload.js) so a wrong file is
-// caught before the upload starts; the server still enforces them.
 const LOGO_TYPES = ['image/png', 'image/jpeg', 'image/webp']
 const LOGO_MAX_BYTES = 2 * 1024 * 1024
+
+const DAY_LABELS = {
+  monday: 'Monday',
+  tuesday: 'Tuesday',
+  wednesday: 'Wednesday',
+  thursday: 'Thursday',
+  friday: 'Friday',
+  saturday: 'Saturday',
+  sunday: 'Sunday',
+}
+
+const SECTIONS = [
+  { id: 'details', label: 'Clinic details' },
+  { id: 'branding', label: 'Branding & queue' },
+  { id: 'hours', label: 'Working hours' },
+  { id: 'notifications', label: 'Notifications & reviews' },
+]
+
+function SettingsCard({ id, icon: Icon, title, description, badge, className, children }) {
+  return (
+    <section id={id} className={clsx('form-card flex flex-col scroll-mt-4', className)}>
+      <div className="mb-5 flex flex-wrap items-start justify-between gap-3 border-b border-gray-100 pb-4 dark:border-gray-800/80">
+        <div className="flex min-w-0 items-start gap-3">
+          {Icon && (
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-blue-600 ring-1 ring-blue-100 dark:bg-blue-950/60 dark:text-blue-400 dark:ring-blue-900/60">
+              <Icon size={18} aria-hidden="true" />
+            </span>
+          )}
+          <div className="min-w-0">
+            <h2 className="text-base font-semibold text-gray-900 dark:text-gray-100">{title}</h2>
+            {description && (
+              <p className="mt-0.5 text-sm text-gray-500 dark:text-gray-400">{description}</p>
+            )}
+          </div>
+        </div>
+        {badge && <div className="shrink-0">{badge}</div>}
+      </div>
+      <div className="flex-1">{children}</div>
+    </section>
+  )
+}
 
 function ClinicLogoSection({ clinic }) {
   const queryClient = useQueryClient()
@@ -62,7 +104,6 @@ function ClinicLogoSection({ clinic }) {
 
   const onFileChosen = (event) => {
     const file = event.target.files?.[0]
-    // Reset so choosing the same file again still fires onChange.
     event.target.value = ''
     if (!file) return
     if (!LOGO_TYPES.includes(file.type)) {
@@ -77,29 +118,37 @@ function ClinicLogoSection({ clinic }) {
   }
 
   return (
-    <section className="form-card">
-      <h2 className="mb-1 flex items-center gap-2 text-base font-semibold text-gray-900 dark:text-gray-100">
-        <ImageUp size={16} aria-hidden="true" />
-        Clinic logo
-      </h2>
-      <p className="mb-4 text-sm text-gray-500 dark:text-gray-400">
-        Shown beside your clinic name in the app and on the patient queue screen. Changes apply
-        straight away &mdash; no need to press Save.
-      </p>
-
+    <SettingsCard
+      id="branding"
+      icon={ImageUp}
+      title="Clinic logo"
+      description="Shown in the app, waiting-room screen, and PDFs."
+      badge={
+        <span className="inline-flex items-center rounded-full bg-gray-100 px-2.5 py-1 text-xs font-medium text-gray-600 dark:bg-gray-800 dark:text-gray-300">
+          Saves instantly
+        </span>
+      }
+    >
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
-        <div className="flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-gray-200 bg-white dark:border-gray-700">
+        <div
+          className={clsx(
+            'flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-2xl bg-white shadow-sm',
+            clinic?.logoUrl
+              ? 'border border-gray-200 dark:border-gray-700'
+              : 'border border-dashed border-gray-300 dark:border-gray-700',
+          )}
+        >
           {clinic?.logoUrl ? (
-            <img src={clinic.logoUrl} alt={`${clinic.name} logo`} className="h-full w-full object-contain p-1.5" />
+            <img src={clinic.logoUrl} alt={`${clinic.name} logo`} className="h-full w-full object-contain p-2" />
           ) : (
-            <span aria-hidden="true" className="text-2xl font-semibold text-gray-300">
+            <span aria-hidden="true" className="text-2xl font-semibold text-gray-300 dark:text-gray-500">
               {(clinic?.name ?? '?').trim().charAt(0).toUpperCase()}
             </span>
           )}
         </div>
 
-        <div className="space-y-2">
-          <div className="flex flex-wrap gap-2">
+        <div className="min-w-0 flex-1 space-y-2.5">
+          <div className="flex flex-wrap items-center gap-2">
             <input
               ref={fileInputRef}
               type="file"
@@ -125,6 +174,7 @@ function ClinicLogoSection({ clinic }) {
                 onClick={() => removeMutation.mutate()}
                 loading={removeMutation.isPending}
                 disabled={busy}
+                className="text-red-600 hover:bg-red-50 hover:text-red-700 dark:text-red-400 dark:hover:bg-red-950/40"
               >
                 <Trash2 size={16} aria-hidden="true" />
                 Remove
@@ -132,47 +182,149 @@ function ClinicLogoSection({ clinic }) {
             )}
           </div>
           <p className="text-xs text-gray-500 dark:text-gray-400">
-            PNG, JPG or WebP, up to 2MB. A square image with a transparent or white background works best.
+            PNG, JPG, or WebP up to 2MB. Square logo on a transparent or white background works best.
           </p>
         </div>
       </div>
 
       {error && (
-        <p role="alert" className="mt-3 text-sm text-red-600 dark:text-red-400">
-          {error}
-        </p>
+        <div
+          role="alert"
+          className="mt-4 flex items-start gap-2 rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-700 dark:border-red-900/60 dark:bg-red-950/40 dark:text-red-300"
+        >
+          <AlertTriangle size={16} className="mt-0.5 shrink-0" aria-hidden="true" />
+          <span>{error}</span>
+        </div>
       )}
-    </section>
+    </SettingsCard>
   )
 }
 
-const DAY_LABELS = {
-  monday: 'Monday',
-  tuesday: 'Tuesday',
-  wednesday: 'Wednesday',
-  thursday: 'Thursday',
-  friday: 'Friday',
-  saturday: 'Saturday',
-  sunday: 'Sunday',
-}
-
-// The way in to Settings -> Subscription, with where things stand.
 function SubscriptionLink() {
   const { data: billing } = useQuery({ queryKey: ['billing'], queryFn: getBilling, staleTime: 5 * 60 * 1000 })
+  const needsAttention = billing?.status === 'past_due' || billing?.status === 'expired'
+
   return (
     <Link
       to="/settings/subscription"
-      className="flex items-center justify-between gap-3 rounded-xl border border-gray-200 bg-white p-3 transition-colors hover:border-blue-300 dark:border-gray-800 dark:bg-gray-900 dark:hover:border-blue-800 sm:p-4"
+      className={clsx(
+        'group flex items-center justify-between gap-3 rounded-xl border px-3.5 py-2.5 shadow-sm transition duration-150',
+        needsAttention
+          ? 'border-amber-300 bg-amber-50/70 hover:border-amber-400 dark:border-amber-800/80 dark:bg-amber-950/30 dark:hover:border-amber-700'
+          : 'border-gray-200/80 bg-white hover:border-blue-300 dark:border-gray-800 dark:bg-gray-900 dark:hover:border-blue-800',
+      )}
     >
       <span className="flex min-w-0 items-center gap-3">
-        <CreditCard size={20} className="shrink-0 text-blue-600 dark:text-blue-400" aria-hidden="true" />
+        <span
+          className={clsx(
+            'flex h-8 w-8 shrink-0 items-center justify-center rounded-lg',
+            needsAttention
+              ? 'bg-amber-100 text-amber-700 dark:bg-amber-900/60 dark:text-amber-300'
+              : 'bg-blue-50 text-blue-600 dark:bg-blue-950/60 dark:text-blue-400',
+          )}
+        >
+          <CreditCard size={16} aria-hidden="true" />
+        </span>
         <span className="min-w-0">
           <span className="block text-sm font-semibold text-gray-900 dark:text-gray-100">Subscription</span>
-          <span className="block text-sm text-gray-500 dark:text-gray-400">{billing ? billingSummaryLine(billing) : 'Loading…'}</span>
+          <span className="block truncate text-xs text-gray-500 dark:text-gray-400">
+            {billing ? billingSummaryLine(billing) : 'Loading…'}
+          </span>
         </span>
       </span>
-      <ChevronRight size={18} className="shrink-0 text-gray-400" aria-hidden="true" />
+      <ChevronRight
+        size={16}
+        className="shrink-0 text-gray-400 transition-transform group-hover:translate-x-0.5 group-hover:text-blue-600 dark:group-hover:text-blue-400"
+        aria-hidden="true"
+      />
     </Link>
+  )
+}
+
+function NotificationChannelCard({
+  id,
+  headingId,
+  name,
+  title,
+  icon: Icon,
+  accent,
+  enabled,
+  toggleLabel,
+  description,
+  footnote,
+  register,
+}) {
+  const isEmerald = accent === 'emerald'
+  return (
+    <div
+      role="group"
+      aria-labelledby={headingId}
+      className={clsx(
+        'flex flex-col justify-between rounded-xl border p-4 transition-colors',
+        enabled
+          ? isEmerald
+            ? 'border-emerald-200 bg-emerald-50/30 dark:border-emerald-900/60 dark:bg-emerald-950/20'
+            : 'border-blue-200 bg-blue-50/30 dark:border-blue-900/60 dark:bg-blue-950/20'
+          : 'border-gray-200 bg-white dark:border-gray-800 dark:bg-gray-900/60',
+      )}
+    >
+      <div>
+        <div className="mb-3 flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2">
+            <span
+              className={clsx(
+                'flex h-7 w-7 shrink-0 items-center justify-center rounded-lg',
+                isEmerald
+                  ? 'bg-emerald-50 text-emerald-600 ring-1 ring-emerald-200/70 dark:bg-emerald-950/60 dark:text-emerald-400 dark:ring-emerald-900/60'
+                  : 'bg-blue-50 text-blue-600 ring-1 ring-blue-200/70 dark:bg-blue-950/60 dark:text-blue-400 dark:ring-blue-900/60',
+              )}
+            >
+              <Icon size={15} aria-hidden="true" />
+            </span>
+            <h3 id={headingId} className="text-sm font-semibold text-gray-900 dark:text-gray-100">
+              {title}
+            </h3>
+          </div>
+          <span
+            className={clsx(
+              'inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-xs font-medium',
+              enabled
+                ? isEmerald
+                  ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300'
+                  : 'bg-blue-100 text-blue-700 dark:bg-blue-950 dark:text-blue-300'
+                : 'bg-gray-100 text-gray-500 dark:bg-gray-800 dark:text-gray-400',
+            )}
+          >
+            <span
+              aria-hidden="true"
+              className={clsx(
+                'h-1.5 w-1.5 rounded-full',
+                enabled ? (isEmerald ? 'bg-emerald-500' : 'bg-blue-500') : 'bg-gray-400 dark:bg-gray-500',
+              )}
+            />
+            {enabled ? 'Active' : 'Off'}
+          </span>
+        </div>
+
+        <label
+          htmlFor={id}
+          className="flex cursor-pointer items-start justify-between gap-3 text-sm font-medium text-gray-800 dark:text-gray-200"
+        >
+          <span className="min-w-0">
+            {toggleLabel}
+            <span className="mt-1 block text-xs font-normal leading-relaxed text-gray-500 dark:text-gray-400">
+              {description}
+            </span>
+          </span>
+          <input id={id} type="checkbox" className="peer sr-only" {...register(name)} />
+          <span aria-hidden="true" className={clsx(switchTrackClass, 'mt-0.5')} />
+        </label>
+      </div>
+
+      <p className="mt-3.5 rounded-lg bg-gray-50/90 px-3 py-2 text-xs leading-relaxed text-gray-500 dark:bg-gray-800/60 dark:text-gray-400">
+        {footnote}
+      </p>
+    </div>
   )
 }
 
@@ -181,6 +333,7 @@ export default function Settings() {
   const [serverError, setServerError] = useState(null)
   const [saved, setSaved] = useState(false)
   const [linkCopied, setLinkCopied] = useState(false)
+  const [activeSection, setActiveSection] = useState('details')
 
   const {
     data: clinic,
@@ -197,11 +350,20 @@ export default function Settings() {
     handleSubmit,
     reset,
     watch,
-    formState: { errors, isSubmitting },
+    formState: { errors, isSubmitting, isDirty },
   } = useForm({ resolver: zodResolver(clinicSettingsFormSchema) })
 
-  // Shows what "now" is in the chosen zone, so a wrong pick is obvious.
   const selectedTimezone = watch('timezone')
+  const watchedHours = watch('workingHours')
+  const whatsappEnabled = Boolean(watch('whatsappEnabled'))
+  const emailEnabled = Boolean(watch('emailEnabled'))
+  const reviewLinkValue = watch('googleReviewLink') ?? ''
+
+  const openDaysCount = Array.isArray(watchedHours) ? watchedHours.filter((wh) => wh?.isOpen).length : 0
+  const activeChannelsCount = Number(whatsappEnabled) + Number(emailEnabled)
+  const hasValidReviewUrl = /^https?:\/\/.+/i.test(reviewLinkValue.trim())
+
+  // Show local time in the chosen zone so a wrong selection stands out immediately.
   let timezoneHint = 'Decides which day counts as "today" for the queue, token numbers, dashboard and reports.'
   if (selectedTimezone) {
     try {
@@ -216,10 +378,8 @@ export default function Settings() {
     }
   }
 
-  // Seed the form once the clinic loads (and again after a successful
-  // save, so isDirty resets and the fields reflect what was actually saved).
-  // keepDirtyValues: a logo upload also replaces the cached clinic, and must
-  // not wipe edits the user has typed but not saved yet.
+  // keepDirtyValues: uploading/removing the logo updates the cached clinic
+  // query and must not wipe unsaved edits in the form.
   useEffect(() => {
     if (clinic) reset(fromClinic(clinic), { keepDirtyValues: true })
   }, [clinic, reset])
@@ -230,12 +390,12 @@ export default function Settings() {
       queryClient.setQueryData(['clinic', 'settings'], updated)
       reset(fromClinic(updated))
       setSaved(true)
-      setTimeout(() => setSaved(false), 3000)
     },
   })
 
   const onSubmit = async (values) => {
     setServerError(null)
+    setSaved(false)
     try {
       await mutation.mutateAsync(toClinicPayload(values))
     } catch (err) {
@@ -246,292 +406,403 @@ export default function Settings() {
   const publicQueueUrl = clinic?.slug ? `${window.location.origin}/q/${clinic.slug}` : ''
 
   const copyPublicQueueUrl = async () => {
-    await navigator.clipboard.writeText(publicQueueUrl)
-    setLinkCopied(true)
-    setTimeout(() => setLinkCopied(false), 3000)
+    if (!publicQueueUrl) return
+    try {
+      await navigator.clipboard.writeText(publicQueueUrl)
+      setLinkCopied(true)
+      setTimeout(() => setLinkCopied(false), 3000)
+    } catch {
+      setLinkCopied(false)
+    }
+  }
+
+  const jumpToSection = (id) => {
+    setActiveSection(id)
+    document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
   }
 
   if (isLoading) return <LoadingState label="Loading clinic settings…" />
   if (isError) return <ErrorState onRetry={refetch} />
 
   return (
-    <div className="mx-auto w-full max-w-7xl">
-      <h1 className="mb-4 flex items-center gap-2 text-xl font-semibold text-gray-900 dark:text-gray-100">
-        <Building2 size={22} aria-hidden="true" />
-        Clinic Settings
-      </h1>
-
-      <div className="mb-4">
-        <SubscriptionLink />
+    <div className="w-full space-y-6">
+      {/* Full-width page header matching Reports / Dashboard */}
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <div className="min-w-0">
+          <h1 className="flex items-center gap-2 text-xl font-semibold text-gray-900 dark:text-gray-100">
+            <Building2 size={22} className="shrink-0 text-blue-600 dark:text-blue-400" aria-hidden="true" />
+            Clinic Settings
+          </h1>
+          <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
+            Manage your clinic profile, operating hours, patient notifications, and public links.
+          </p>
+        </div>
+        <div className="w-full shrink-0 sm:w-72">
+          <SubscriptionLink />
+        </div>
       </div>
 
-      <form onSubmit={handleSubmit(onSubmit)} noValidate className="grid grid-cols-1 gap-4 xl:grid-cols-12">
+      {/* Horizontal jump bar styled like Reports' Tabs strip (tablet/desktop only) */}
+      <nav
+        aria-label="Settings sections"
+        className="hidden border-b border-gray-200 md:flex dark:border-gray-800"
+      >
+        {SECTIONS.map(({ id, label }) => {
+          const active = activeSection === id
+          return (
+            <button
+              key={id}
+              type="button"
+              onClick={() => jumpToSection(id)}
+              className={clsx(
+                'whitespace-nowrap border-b-2 px-4 py-2.5 text-sm font-medium transition-colors',
+                active
+                  ? 'border-blue-600 text-blue-600 dark:border-blue-400 dark:text-blue-400'
+                  : 'border-transparent text-gray-600 hover:text-gray-900 dark:text-gray-400 dark:hover:text-gray-200',
+              )}
+            >
+              {label}
+            </button>
+          )
+        })}
+      </nav>
+
+      <form onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-6">
         {serverError && (
           <div
             role="alert"
-            className="col-span-full flex items-start gap-2 rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-700 dark:border-red-900/60 dark:bg-red-950/40 dark:text-red-300"
+            className="flex items-start gap-2.5 rounded-xl border border-red-200 bg-red-50 p-3.5 text-sm text-red-700 dark:border-red-900/60 dark:bg-red-950/40 dark:text-red-300"
           >
             <AlertTriangle size={16} className="mt-0.5 shrink-0" aria-hidden="true" />
-            {serverError}
+            <span>{serverError}</span>
           </div>
         )}
+
         {saved && (
           <div
             role="status"
-            className="col-span-full flex items-start gap-2 rounded-lg bg-green-50 p-3 text-sm text-green-700 dark:bg-green-950/40 dark:text-green-300"
+            className="flex items-start gap-2.5 rounded-xl border border-emerald-200 bg-emerald-50 p-3.5 text-sm text-emerald-800 dark:border-emerald-900/60 dark:bg-emerald-950/40 dark:text-emerald-300"
           >
             <CheckCircle2 size={16} className="mt-0.5 shrink-0" aria-hidden="true" />
-            Clinic settings saved.
+            <span>Clinic settings saved.</span>
           </div>
         )}
 
-        <div className="xl:col-span-4">
-          <ClinicLogoSection clinic={clinic} />
+        {/* Row 1: Clinic details (8 cols) + Logo & Patient queue link (4 cols) */}
+        <div className="grid grid-cols-1 gap-6 xl:grid-cols-12">
+          <SettingsCard
+            id="details"
+            icon={Building2}
+            title="Clinic details"
+            description="Used on prescriptions, bills, notification messages, and daily scheduling."
+            className="xl:col-span-8"
+          >
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <FormField name="name" label="Clinic name" error={errors.name}>
+                <input className={inputClass} {...register('name')} />
+              </FormField>
+
+              <FormField name="phone" label="Contact phone" error={errors.phone}>
+                <input type="tel" className={inputClass} {...register('phone')} />
+              </FormField>
+
+              <FormField
+                name="email"
+                label="Contact email"
+                hint="Printed on prescriptions and bills. Patients’ replies to notification emails come here."
+                error={errors.email}
+              >
+                <input type="email" className={inputClass} {...register('email')} />
+              </FormField>
+
+              <FormField
+                name="defaultConsultationFee"
+                label="Default consultation fee (₹)"
+                hint="Pre-filled when creating an invoice for a visit."
+                error={errors.defaultConsultationFee}
+              >
+                <input
+                  type="number"
+                  min="0"
+                  step="0.01"
+                  className={inputClass}
+                  {...register('defaultConsultationFee')}
+                />
+              </FormField>
+
+              <FormField name="address" label="Address" error={errors.address} className="sm:col-span-2">
+                <input className={inputClass} {...register('address')} />
+              </FormField>
+
+              <FormField
+                name="timezone"
+                label="Time zone"
+                error={errors.timezone}
+                className="sm:col-span-2"
+                hint={timezoneHint}
+              >
+                <select className={inputClass} {...register('timezone')}>
+                  {timeZoneOptions(clinic?.timezone).map((tz) => (
+                    <option key={tz} value={tz}>
+                      {tz.replace(/_/g, ' ')}
+                    </option>
+                  ))}
+                </select>
+              </FormField>
+            </div>
+          </SettingsCard>
+
+          <div className="flex flex-col gap-6 xl:col-span-4">
+            <ClinicLogoSection clinic={clinic} />
+
+            <SettingsCard
+              icon={Link2}
+              title="Patient queue link"
+              description="Open on your waiting-room TV or share with patients to follow the live queue without signing in."
+              className="flex-1"
+            >
+              <div className="space-y-3">
+                <input
+                  aria-label="Patient queue link"
+                  readOnly
+                  value={publicQueueUrl}
+                  className="form-input w-full bg-gray-50 font-mono text-xs text-gray-700 dark:bg-gray-950/60 dark:text-gray-300"
+                />
+                <div className="flex flex-wrap gap-2">
+                  <Button
+                    type="button"
+                    variant="secondary"
+                    onClick={copyPublicQueueUrl}
+                    disabled={!publicQueueUrl}
+                    className="flex-1"
+                  >
+                    {linkCopied ? (
+                      <Check size={16} className="text-emerald-600 dark:text-emerald-400" aria-hidden="true" />
+                    ) : (
+                      <Copy size={16} aria-hidden="true" />
+                    )}
+                    {linkCopied ? 'Copied' : 'Copy link'}
+                  </Button>
+                  <a
+                    href={publicQueueUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    aria-label="Open patient queue link"
+                    className="inline-flex flex-1 items-center justify-center gap-2 rounded-xl border border-gray-200 bg-white px-4 py-2 text-sm font-semibold text-gray-800 shadow-sm shadow-gray-900/[0.03] transition duration-150 hover:border-gray-300 hover:bg-gray-50 focus:outline-none focus-visible:ring-4 focus-visible:ring-gray-400/25 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100 dark:hover:border-gray-600 dark:hover:bg-gray-700"
+                  >
+                    <ExternalLink size={16} aria-hidden="true" />
+                    Open
+                  </a>
+                </div>
+                {linkCopied && (
+                  <p role="status" className="text-xs font-medium text-emerald-600 dark:text-emerald-400">
+                    Link copied.
+                  </p>
+                )}
+              </div>
+            </SettingsCard>
+          </div>
         </div>
 
-        <section className="form-card p-4 sm:p-5 xl:col-span-8">
-          <h2 className="mb-3 text-base font-semibold text-gray-900 dark:text-gray-100">Clinic details</h2>
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <FormField name="name" label="Clinic name" error={errors.name}>
-              <input className={inputClass} {...register('name')} />
-            </FormField>
-            <FormField name="phone" label="Contact phone" error={errors.phone}>
-              <input className={inputClass} {...register('phone')} />
-            </FormField>
-            <FormField
-              name="email"
-              label="Contact email"
-              hint="Printed on prescriptions and bills. Patients' replies to notification emails come here."
-              error={errors.email}
-              className="sm:col-span-2"
-            >
-              <input type="email" className={inputClass} {...register('email')} />
-            </FormField>
-            <FormField name="address" label="Address" error={errors.address} className="sm:col-span-2">
-              <input className={inputClass} {...register('address')} />
-            </FormField>
-            <FormField
-              name="defaultConsultationFee"
-              label="Default consultation fee"
-              error={errors.defaultConsultationFee}
-            >
-              <input type="number" min="0" step="0.01" className={inputClass} {...register('defaultConsultationFee')} />
-            </FormField>
-            <FormField
-              name="timezone"
-              label="Time zone"
-              error={errors.timezone}
-              className="sm:col-span-2"
-              hint={timezoneHint}
-            >
-              <select className={inputClass} {...register('timezone')}>
-                {timeZoneOptions(clinic?.timezone).map((tz) => (
-                  <option key={tz} value={tz}>
-                    {tz.replace(/_/g, ' ')}
-                  </option>
-                ))}
-              </select>
-            </FormField>
-          </div>
-        </section>
-
-        <section className="form-card p-4 sm:p-5 xl:col-span-6">
-          <h2 className="mb-3 flex items-center gap-2 text-base font-semibold text-gray-900 dark:text-gray-100">
-            <Clock size={16} aria-hidden="true" />
-            Working hours
-          </h2>
-          <div className="divide-y divide-gray-100 dark:divide-gray-800">
-            {DAYS_OF_WEEK.map((day, index) => {
-              const isOpen = watch(`workingHours.${index}.isOpen`)
-              const closeTimeError = errors.workingHours?.[index]?.closeTime
-              return (
-                <div key={day} className="flex flex-wrap items-center gap-x-4 gap-y-2 py-3 first:pt-0 last:pb-0">
-                  <label className="flex flex-1 cursor-pointer items-center gap-3 py-2 text-sm font-medium text-gray-700 dark:text-gray-300 sm:w-40 sm:flex-none">
-                    <input
-                      type="checkbox"
-                      role="switch"
-                      className="peer sr-only"
-                      {...register(`workingHours.${index}.isOpen`)}
-                    />
-                    <span aria-hidden="true" className={switchTrackClass} />
-                    {DAY_LABELS[day]}
-                  </label>
-                  {/* Closed days unmount their time inputs rather than disabling
-                      them - react-hook-form keeps the stored times either way,
-                      so reopening a day restores its previous hours. */}
-                  {isOpen ? (
-                    <div className="flex w-full items-center gap-2 sm:w-auto">
-                      <input
-                        type="time"
-                        aria-label={`${DAY_LABELS[day]} opening time`}
-                        className={timeInputClass}
-                        {...register(`workingHours.${index}.openTime`)}
-                      />
-                      <span className="text-sm text-gray-400 dark:text-gray-500" aria-hidden="true">
-                        &ndash;
-                      </span>
-                      <input
-                        type="time"
-                        aria-label={`${DAY_LABELS[day]} closing time`}
-                        className={timeInputClass}
-                        {...register(`workingHours.${index}.closeTime`)}
-                      />
-                    </div>
-                  ) : (
-                    <span className="rounded-full bg-gray-100 px-2.5 py-0.5 text-xs font-medium text-gray-500 dark:bg-gray-800 dark:text-gray-400">
-                      Closed
-                    </span>
-                  )}
-                  {closeTimeError && (
-                    <p className="w-full text-xs text-red-600 dark:text-red-400">{closeTimeError.message}</p>
-                  )}
-                </div>
-              )
-            })}
-          </div>
-        </section>
-
-        <section className="form-card p-4 sm:p-5 xl:col-span-6">
-          <div className="mb-4">
-            <h2 className="mb-1 text-base font-semibold text-gray-900 dark:text-gray-100">
-              Patient notifications
-            </h2>
-            <p className="text-sm text-gray-500 dark:text-gray-400">
-              Choose how your clinic sends automated appointment and visit updates. WhatsApp and email
-              work independently, so you can enable either or both.
-            </p>
-          </div>
-
-          <div className="grid gap-3 2xl:grid-cols-2">
-            <fieldset className="min-w-0 rounded-xl border border-gray-200 p-3 dark:border-gray-800 sm:p-4">
-              <legend className="px-1">
-                <span className="flex items-center gap-2 text-sm font-semibold text-gray-900 dark:text-gray-100">
-                  <MessageCircle size={16} aria-hidden="true" />
-                  WhatsApp
-                </span>
-              </legend>
-              <label
-                htmlFor="whatsappEnabled"
-                className="flex items-start gap-3 text-sm font-medium text-gray-700 dark:text-gray-300"
-              >
-                <input
-                  id="whatsappEnabled"
-                  type="checkbox"
-                  className="mt-0.5 h-4 w-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500 dark:border-gray-700"
-                  {...register('whatsappEnabled')}
-                />
-                <span>
-                  Send appointment and queue updates to patients on WhatsApp
-                  <span className="mt-1 block font-normal text-gray-500 dark:text-gray-400">
-                    Sends booking confirmations, queue updates, day-before reminders, and
-                    &ldquo;your prescription/receipt is ready&rdquo; notices. Patients who reply STOP are
-                    opted out automatically and will not be messaged again.
-                  </span>
-                </span>
-              </label>
-
-              <p className="mt-4 rounded-lg bg-gray-50 p-3 text-xs text-gray-500 dark:bg-gray-800/60 dark:text-gray-400">
-                The WhatsApp Business number and Meta-approved message templates are managed centrally,
-                not by each clinic. If messages don&rsquo;t arrive while this is on, contact support;
-                template approval may still be pending.
-              </p>
-            </fieldset>
-
-            <fieldset className="min-w-0 rounded-xl border border-gray-200 p-3 dark:border-gray-800 sm:p-4">
-              <legend className="px-1">
-                <span className="flex items-center gap-2 text-sm font-semibold text-gray-900 dark:text-gray-100">
-                  <Mail size={16} aria-hidden="true" />
-                  Email
-                </span>
-              </legend>
-              <label
-                htmlFor="emailEnabled"
-                className="flex items-start gap-3 text-sm font-medium text-gray-700 dark:text-gray-300"
-              >
-                <input
-                  id="emailEnabled"
-                  type="checkbox"
-                  className="mt-0.5 h-4 w-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500 dark:border-gray-700"
-                  {...register('emailEnabled')}
-                />
-                <span>
-                  Send appointment and queue updates to patients by email
-                  <span className="mt-1 block font-normal text-gray-500 dark:text-gray-400">
-                    Sends the same updates to patients with an email address on file. Every email has an
-                    unsubscribe link; patients who unsubscribe won&rsquo;t be emailed again.
-                  </span>
-                </span>
-              </label>
-
-              <p className="mt-4 rounded-lg bg-gray-50 p-3 text-xs text-gray-500 dark:bg-gray-800/60 dark:text-gray-400">
-                Emails are sent in your clinic&rsquo;s name through clinOPD&rsquo;s email service. Replies go
-                to the contact email in Clinic details above. If messages don&rsquo;t arrive while this is
-                on, contact support.
-              </p>
-            </fieldset>
-          </div>
-        </section>
-
-        {/* Google Review Link - used for post-visit review automation */}
-        <section className="form-card p-4 sm:p-5 xl:col-span-6">
-          <h2 className="mb-3 flex items-center gap-2 text-base font-semibold text-gray-900 dark:text-gray-100">
-            <Star size={16} aria-hidden="true" />
-            Google Review link
-          </h2>
-          <FormField
-            name="googleReviewLink"
-            label="Google Review URL"
-            hint="Full link to your clinic's Google Maps review page (e.g. https://g.page/your-clinic/review). Used in automated post-visit WhatsApp messages asking for feedback."
-            error={errors.googleReviewLink}
+        {/* Row 2: Working hours (6 cols) + Notifications & Google Review link (6 cols) */}
+        <div className="grid grid-cols-1 gap-6 xl:grid-cols-12">
+          <SettingsCard
+            id="hours"
+            icon={Clock}
+            title="Working hours"
+            description="Set your weekly OPD schedule. Switching a day off keeps its previous times saved."
+            badge={
+              <span className="inline-flex items-center rounded-full bg-blue-50 px-2.5 py-1 text-xs font-medium text-blue-700 dark:bg-blue-950/60 dark:text-blue-300">
+                {openDaysCount} of 7 days open
+              </span>
+            }
+            className="xl:col-span-6"
           >
-            <input
-              type="url"
-              className={inputClass}
-              placeholder="https://g.page/your-clinic/review"
-              {...register('googleReviewLink')}
-            />
-          </FormField>
-          <p className="mt-2 text-xs text-gray-500 dark:text-gray-400">
-            This link will be included in automated post-visit WhatsApp messages asking patients
-            to share their experience. Get your link from Google Maps &rarr; Share &rarr; &ldquo;Get more reviews&rdquo;.
-          </p>
-        </section>
+            <div className="divide-y divide-gray-100 overflow-hidden rounded-xl border border-gray-200/80 dark:divide-gray-800/80 dark:border-gray-800">
+              {DAYS_OF_WEEK.map((day, index) => {
+                const isOpen = watch(`workingHours.${index}.isOpen`)
+                const closeTimeError = errors.workingHours?.[index]?.closeTime
+                return (
+                  <div
+                    key={day}
+                    className={clsx(
+                      'flex flex-wrap items-center justify-between gap-x-4 gap-y-2.5 px-3.5 py-3 transition-colors sm:px-4',
+                      isOpen
+                        ? 'bg-white dark:bg-gray-900'
+                        : 'bg-gray-50/70 dark:bg-gray-950/40',
+                    )}
+                  >
+                    <label className="flex flex-1 cursor-pointer items-center gap-3 py-1 text-sm font-medium text-gray-800 dark:text-gray-200 sm:w-40 sm:flex-none">
+                      <input
+                        type="checkbox"
+                        role="switch"
+                        className="peer sr-only"
+                        {...register(`workingHours.${index}.isOpen`)}
+                      />
+                      <span aria-hidden="true" className={switchTrackClass} />
+                      <span className={clsx(!isOpen && 'text-gray-500 dark:text-gray-400')}>
+                        {DAY_LABELS[day]}
+                      </span>
+                    </label>
 
-        <section className="form-card p-4 sm:p-5 xl:col-span-6">
-          <h2 className="mb-1 text-base font-semibold text-gray-900 dark:text-gray-100">Patient queue link</h2>
-          <p className="mb-3 text-sm text-gray-500 dark:text-gray-400">
-            Share this link with patients so they can check your live queue without signing in.
-          </p>
-          <div className="flex flex-col gap-2 sm:flex-row">
-            <input
-              aria-label="Patient queue link"
-              readOnly
-              value={publicQueueUrl}
-              className={`${inputClass} min-w-0 flex-1 bg-gray-50 dark:bg-gray-800/60`}
-            />
-            <Button type="button" variant="secondary" onClick={copyPublicQueueUrl} disabled={!publicQueueUrl}>
-              <Copy size={16} aria-hidden="true" />
-              {linkCopied ? 'Copied' : 'Copy link'}
-            </Button>
-            <a
-              href={publicQueueUrl}
-              target="_blank"
-              rel="noreferrer"
-              aria-label="Open patient queue link"
-              className="inline-flex items-center justify-center gap-2 rounded-lg px-3.5 py-2 text-sm font-medium text-gray-700 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-800"
+                    {/* Closed days unmount their time inputs; react-hook-form retains the stored times. */}
+                    {isOpen ? (
+                      <div className="flex w-full items-center gap-2 sm:w-auto">
+                        <input
+                          type="time"
+                          aria-label={`${DAY_LABELS[day]} opening time`}
+                          className={timeInputClass}
+                          {...register(`workingHours.${index}.openTime`)}
+                        />
+                        <span className="text-sm text-gray-400 dark:text-gray-500" aria-hidden="true">
+                          &ndash;
+                        </span>
+                        <input
+                          type="time"
+                          aria-label={`${DAY_LABELS[day]} closing time`}
+                          className={timeInputClass}
+                          {...register(`workingHours.${index}.closeTime`)}
+                        />
+                      </div>
+                    ) : (
+                      <span className="rounded-full bg-gray-100 px-2.5 py-0.5 text-xs font-medium text-gray-500 dark:bg-gray-800 dark:text-gray-400">
+                        Closed
+                      </span>
+                    )}
+
+                    {closeTimeError && (
+                      <p className="form-error w-full">{closeTimeError.message}</p>
+                    )}
+                  </div>
+                )
+              })}
+            </div>
+          </SettingsCard>
+
+          <div id="notifications" className="flex scroll-mt-4 flex-col gap-6 xl:col-span-6">
+            <SettingsCard
+              icon={Bell}
+              title="Patient notifications"
+              description="Choose how your clinic sends automated appointment and visit updates."
+              badge={
+                <span className="inline-flex items-center rounded-full bg-gray-100 px-2.5 py-1 text-xs font-medium text-gray-600 dark:bg-gray-800 dark:text-gray-300">
+                  {activeChannelsCount} of 2 active
+                </span>
+              }
             >
-              <ExternalLink size={16} aria-hidden="true" />
-              Open
-            </a>
-          </div>
-          {linkCopied && <p role="status" className="mt-2 text-xs text-green-600 dark:text-green-400">Link copied.</p>}
-        </section>
+              <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+                <NotificationChannelCard
+                  id="whatsappEnabled"
+                  headingId="whatsapp-channel-heading"
+                  name="whatsappEnabled"
+                  title="WhatsApp"
+                  icon={MessageCircle}
+                  accent="emerald"
+                  enabled={whatsappEnabled}
+                  toggleLabel="Send appointment and queue updates to patients on WhatsApp"
+                  description="Covers booking confirmations, queue updates, day-before reminders, and “your prescription/receipt is ready” notices. Patients who reply STOP are opted out automatically."
+                  footnote="The WhatsApp Business number and Meta-approved message templates are managed centrally, not by each clinic. If messages don’t arrive while this is on, contact support; template approval may still be pending."
+                  register={register}
+                />
 
-        <div className="flex justify-end xl:col-span-full">
-          <Button type="submit" loading={isSubmitting}>
-            <Save size={16} aria-hidden="true" />
-            Save Changes
-          </Button>
+                <NotificationChannelCard
+                  id="emailEnabled"
+                  headingId="email-channel-heading"
+                  name="emailEnabled"
+                  title="Email"
+                  icon={Mail}
+                  accent="blue"
+                  enabled={emailEnabled}
+                  toggleLabel="Send appointment and queue updates to patients by email"
+                  description="Sends the same updates to patients with an email address on file. Every email has an unsubscribe link; patients who unsubscribe won’t be emailed again."
+                  footnote="Emails are sent in your clinic’s name through clinOPD’s email service. Replies go to the contact email in Clinic details above. If messages don’t arrive while this is on, contact support."
+                  register={register}
+                />
+              </div>
+            </SettingsCard>
+
+            <SettingsCard
+              icon={Star}
+              title="Google Review link"
+              description="Included in automated post-visit WhatsApp messages asking patients to share their experience."
+              className="flex-1"
+            >
+              <FormField
+                name="googleReviewLink"
+                label="Google Review URL"
+                hint="Find it in Google Maps → Share → “Get more reviews” (e.g. https://g.page/your-clinic/review)."
+                error={errors.googleReviewLink}
+              >
+                <input
+                  type="url"
+                  className={inputClass}
+                  placeholder="https://g.page/your-clinic/review"
+                  {...register('googleReviewLink')}
+                />
+              </FormField>
+
+              {hasValidReviewUrl && (
+                <div className="mt-3 flex justify-end">
+                  <a
+                    href={reviewLinkValue.trim()}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex items-center gap-1.5 text-xs font-semibold text-blue-600 hover:underline dark:text-blue-400"
+                  >
+                    Test review link
+                    <ExternalLink size={13} aria-hidden="true" />
+                  </a>
+                </div>
+              )}
+            </SettingsCard>
+          </div>
+        </div>
+
+        {/* Full-width sticky action bar */}
+        <div className="sticky bottom-0 z-10 pt-1">
+          <div
+            className={clsx(
+              'flex flex-col gap-3 rounded-2xl border px-4 py-3 shadow-lg backdrop-blur-md transition-colors sm:flex-row sm:items-center sm:justify-between sm:px-5',
+              isDirty
+                ? 'border-blue-200 bg-white/95 shadow-blue-950/10 dark:border-blue-900/70 dark:bg-gray-900/95 dark:shadow-black/40'
+                : 'border-gray-200/80 bg-white/95 shadow-gray-900/5 dark:border-gray-800 dark:bg-gray-900/95 dark:shadow-black/30',
+            )}
+          >
+            <div className="flex items-center gap-2 text-sm">
+              <span
+                aria-hidden="true"
+                className={clsx(
+                  'h-2 w-2 shrink-0 rounded-full',
+                  isDirty ? 'bg-amber-500' : 'bg-emerald-500',
+                )}
+              />
+              <span className="text-gray-600 dark:text-gray-300">
+                {isDirty ? 'You have unsaved changes' : 'All settings are up to date'}
+              </span>
+            </div>
+
+            <div className="flex flex-col-reverse gap-2 sm:flex-row sm:items-center">
+              {isDirty && (
+                <Button
+                  type="button"
+                  variant="ghost"
+                  disabled={isSubmitting}
+                  onClick={() => {
+                    if (clinic) reset(fromClinic(clinic))
+                    setServerError(null)
+                    setSaved(false)
+                  }}
+                >
+                  <RotateCcw size={15} aria-hidden="true" />
+                  Discard
+                </Button>
+              )}
+              <Button type="submit" loading={isSubmitting} className="w-full sm:w-auto">
+                <Save size={16} aria-hidden="true" />
+                Save Changes
+              </Button>
+            </div>
+          </div>
         </div>
       </form>
     </div>
