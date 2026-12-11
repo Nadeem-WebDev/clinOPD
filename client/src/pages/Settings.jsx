@@ -478,7 +478,7 @@ export default function Settings() {
           </div>
         )}
 
-        {saved && (
+        {saved && !isDirty && (
           <div
             role="status"
             className="flex items-start gap-2.5 rounded-xl border border-emerald-200 bg-emerald-50 p-3.5 text-sm text-emerald-800 dark:border-emerald-900/60 dark:bg-emerald-950/40 dark:text-emerald-300"
@@ -690,7 +690,7 @@ export default function Settings() {
                 </span>
               }
             >
-              <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+              <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-1 2xl:grid-cols-2">
                 <NotificationChannelCard
                   id="whatsappEnabled"
                   headingId="whatsapp-channel-heading"
