@@ -64,3 +64,9 @@ export async function runAllAutomationRules() {
   const { data } = await apiClient.post('/whatsapp/crm/automation-rules/run-all')
   return data.data
 }
+
+// Message Delivery Log
+export async function listWhatsappMessages(params = {}) {
+  const { data } = await apiClient.get('/whatsapp/crm/messages', { params })
+  return data.data
+}

@@ -2,16 +2,21 @@
 // This is used when Meta Cloud API is not configured - the clinic can
 // click the link to open WhatsApp Web/App with the message ready to send.
 
-export function buildWaMeUrl({ phone, message, patientName, clinicName }) {
+export function buildWaMeUrl({ phone, message, patientName, clinicName, variables = {} }) {
   // Clean phone to E.164 without + for wa.me
   const cleanPhone = String(phone ?? '').replace(/[^\d]/g, '')
   if (!cleanPhone) return null
 
   // Resolve variables in the message template
-  let resolvedMessage = message ?? ''
-  resolvedMessage = resolvedMessage
-    .replace(/\{\{patientName\}\}/g, patientName ?? '')
-    .replace(/\{\{clinicName\}\}/g, clinicName ?? '')
+  let resolvedMessage = String(message ?? '')
+  const replacements = {
+    patientName: patientName ?? '',
+    clinicName: clinicName ?? '',
+    ...variables,
+  }
+  for (const [key, val] of Object.entries(replacements)) {
+    resolvedMessage = resolvedMessage.replace(new RegExp(`\\{\\{${key}\\}\\}`, 'g'), String(val ?? ''))
+  }
 
   // URL encode the message
   const encodedMessage = encodeURIComponent(resolvedMessage.trim())

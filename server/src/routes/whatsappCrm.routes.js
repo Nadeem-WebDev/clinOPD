@@ -7,6 +7,8 @@ import { createCampaignController, getCampaignController, listCampaignsControlle
 import { createCampaignSchema, updateCampaignSchema, sendCampaignSchema, previewSegmentSchema } from '../validators/whatsappCampaign.validators.js'
 import { createAutomationRuleController, getAutomationRuleController, listAutomationRulesController, updateAutomationRuleController, deleteAutomationRuleController, runAutomationRuleController, runAllAutomationsController } from '../controllers/whatsappAutomation.controller.js'
 import { createAutomationRuleSchema, updateAutomationRuleSchema, runAutomationRuleSchema } from '../validators/whatsappAutomation.validators.js'
+import { listWhatsappMessagesController } from '../controllers/whatsappMessage.controller.js'
+import { WHATSAPP_MESSAGE_STATUSES } from '../models/WhatsappMessage.js'
 
 const router = Router()
 
@@ -31,5 +33,22 @@ router.patch('/automation-rules/:id', authorize('owner', 'admin'), validateBody(
 router.delete('/automation-rules/:id', authorize('owner', 'admin'), deleteAutomationRuleController)
 router.post('/automation-rules/run', authorize('owner', 'admin'), validateBody(runAutomationRuleSchema), runAutomationRuleController)
 router.post('/automation-rules/run-all', authorize('owner', 'admin'), runAllAutomationsController)
+
+// WhatsApp Delivery / wa.me Log
+router.get(
+  '/messages',
+  authorize('owner', 'admin', 'doctor', 'receptionist'),
+  validateQuery(
+    z.object({
+      status: z.enum(WHATSAPP_MESSAGE_STATUSES).optional(),
+      relatedResourceType: z.string().trim().min(1).optional(),
+      relatedResourceId: z.string().trim().min(1).optional(),
+      search: z.string().trim().optional(),
+      page: z.coerce.number().int().min(1).optional(),
+      limit: z.coerce.number().int().min(1).max(100).optional(),
+    }),
+  ),
+  listWhatsappMessagesController,
+)
 
 export default router

@@ -4,22 +4,26 @@ import { Consultation } from '../models/Consultation.js'
 import { Appointment } from '../models/Appointment.js'
 import { Clinic } from '../models/Clinic.js'
 import { WhatsappMessage } from '../models/WhatsappMessage.js'
-import { sendTemplateMessage, flushWhatsappSends } from './whatsapp.service.js'
+import { sendTemplateMessage, flushWhatsappSends, formatMessageDate, formatMessageTime, clinicContact } from './whatsapp.service.js'
 import { buildWaMeUrl } from './waMeLink.service.js'
 import { env } from '../config/env.js'
-import { formatMessageDate, formatMessageTime, clinicContact } from './whatsapp.service.js'
 import { startOfDayInTz, endOfDayInTz, addDays } from '../utils/dateRange.js'
+import { ApiError } from '../utils/ApiError.js'
+import * as billing from './billing.service.js'
 
 // Resolve template variables for automation context.
 // Supports: {{patientName}}, {{clinicName}}, {{doctorName}}, {{date}}, {{time}}, {{reviewLink}}
 function resolveAutomationVariables(templateVariables, context) {
   const { patient, clinic, doctorName, date, time, reviewLink } = context
   const results = []
+  const entries = templateVariables instanceof Map
+    ? Array.from(templateVariables.entries())
+    : Object.entries(templateVariables ?? {})
 
-  const sortedKeys = Array.from(templateVariables.keys()).sort((a, b) => parseInt(a, 10) - parseInt(b, 10))
+  entries.sort(([a], [b]) => parseInt(a, 10) - parseInt(b, 10))
 
-  for (const key of sortedKeys) {
-    let value = templateVariables.get(key) ?? ''
+  for (const [, rawValue] of entries) {
+    let value = String(rawValue ?? '')
 
     value = value
       .replace(/\{\{patientName\}\}/g, patient?.fullName ?? '')
@@ -231,15 +235,18 @@ async function updatePatientCooldown(clinicId, patientId, ruleType) {
 // Execute a single automation rule
 export async function executeAutomationRule(ruleId) {
   const rule = await AutomationRule.findById(ruleId).populate('clinicId')
-  if (!rule) throw new Error('Automation rule not found')
-  if (rule.status !== 'ACTIVE') throw new Error('Rule is not active')
+  if (!rule) throw ApiError.notFound('Automation rule not found')
+  if (rule.status !== 'ACTIVE') throw ApiError.badRequest('Rule is not active')
 
   const clinic = rule.clinicId
   if (!clinic?.whatsappEnabled) {
-    throw new Error('WhatsApp is disabled for this clinic')
+    throw ApiError.forbidden('WhatsApp is disabled for this clinic')
   }
   if (!env.whatsapp.enabled) {
-    throw new Error('WhatsApp is disabled platform-wide')
+    throw ApiError.forbidden('WhatsApp is disabled platform-wide')
+  }
+  if (!(await billing.messagingAllowed(clinic._id))) {
+    throw ApiError.forbidden("WhatsApp isn't included in the clinic's plan, or the subscription has lapsed")
   }
 
   const patients = await getAutomationPatients(clinic._id, rule)
@@ -305,6 +312,13 @@ export async function executeAutomationRule(ruleId) {
         message: fallbackMsg,
         patientName: patient.fullName,
         clinicName: clinic.name,
+        variables: {
+          doctorName,
+          date: context.date,
+          time: context.time,
+          reviewLink: reviewLink ?? '',
+          clinicContact: clinicContact(clinic),
+        },
       })
 
       try {
@@ -373,6 +387,7 @@ export async function createAutomationRule(clinicId, userId, data) {
   const rule = await AutomationRule.create({
     clinicId,
     ...data,
+    templateName: data.templateName?.trim() || 'custom_message',
     createdBy: userId,
   })
   return rule
@@ -400,9 +415,13 @@ export async function listAutomationRules(clinicId, options = {}) {
 }
 
 export async function updateAutomationRule(clinicId, ruleId, data) {
+  const updates = { ...data }
+  if ('templateName' in updates && !updates.templateName?.trim()) {
+    updates.templateName = 'custom_message'
+  }
   const rule = await AutomationRule.findOneAndUpdate(
     { _id: ruleId, clinicId },
-    { $set: data },
+    { $set: updates },
     { new: true }
   )
   return rule

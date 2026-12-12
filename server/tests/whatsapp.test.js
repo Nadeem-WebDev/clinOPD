@@ -23,6 +23,7 @@ import {
   sendCampaign,
   updateCampaign,
   deleteCampaign,
+  previewCampaign,
 } from '../src/services/whatsappCampaign.service.js'
 
 const app = createApp()
@@ -500,6 +501,104 @@ describe('WhatsApp CRM campaign safety', () => {
     expect(firstAttempt.status).toBe('FAILED')
     expect(retry.status).toBe('SENT')
     expect(retry.sentCount).toBe(1)
+  })
+
+  it('reverts status back to DRAFT if preflight fails instead of getting stuck in SENDING', async () => {
+    env.whatsapp.enabled = false
+    const { clinic } = await setupClinic({ whatsappEnabled: true })
+    const owner = await User.findOne({ clinicId: clinic._id, role: 'owner' })
+    const campaign = await WhatsappCampaign.create({
+      clinicId: clinic._id,
+      name: 'Preflight revert',
+      segment: { type: 'ALL_ACTIVE' },
+      templateName: 'campaign_template',
+      createdBy: owner._id,
+    })
+
+    await expect(sendCampaign(clinic._id, campaign._id)).rejects.toMatchObject({ statusCode: 403 })
+    const reloaded = await WhatsappCampaign.findById(campaign._id)
+    expect(reloaded.status).toBe('DRAFT')
+    expect(reloaded.sentAt).toBeUndefined()
+  })
+
+  it('returns preview items with wa.me link when Meta credentials are unset', async () => {
+    env.whatsapp.accessToken = ''
+    env.whatsapp.phoneNumberId = ''
+    const { clinic } = await setupClinic({ whatsappEnabled: true })
+    const owner = await User.findOne({ clinicId: clinic._id, role: 'owner' })
+    const campaign = await WhatsappCampaign.create({
+      clinicId: clinic._id,
+      name: 'Fallback preview',
+      segment: { type: 'ALL_ACTIVE' },
+      templateName: 'campaign_template',
+      fallbackMessage: 'Hello {{patientName}} from {{clinicName}}',
+      createdBy: owner._id,
+    })
+
+    const res = await previewCampaign(clinic._id, campaign._id, 10)
+    expect(res.totalEstimated).toBe(1)
+    expect(res.preview).toHaveLength(1)
+    expect(res.preview[0].waMeUrl).toContain('https://wa.me/9876543210?text=')
+  })
+})
+
+describe('GET /api/v1/whatsapp/crm/messages', () => {
+  it('lists clinic-scoped message logs and extracts wa.me URLs', async () => {
+    const { adminAgent, clinic, patient } = await setupClinic({ whatsappEnabled: true })
+    await WhatsappMessage.create({
+      clinicId: clinic._id,
+      patientId: patient._id,
+      toPhone: '9876543210',
+      templateName: 'promo_msg',
+      relatedResourceType: 'WhatsappCampaign',
+      status: 'QUEUED',
+      errorMessage: 'wa.me link generated (Meta API not configured): https://wa.me/919876543210?text=Hi',
+    })
+
+    const res = await adminAgent.get('/api/v1/whatsapp/crm/messages')
+    expect(res.status).toBe(200)
+    expect(res.body.data.items).toHaveLength(1)
+    expect(res.body.data.items[0].patient.fullName).toBe('Priya Sharma')
+    expect(res.body.data.items[0].waMeUrl).toBe('https://wa.me/919876543210?text=Hi')
+  })
+})
+
+describe('Simplified CRM campaign & rule creation', () => {
+  it('allows creating a campaign or rule with only a wa.me message (defaulting templateName)', async () => {
+    const { adminAgent } = await setupClinic({ whatsappEnabled: true })
+
+    const campRes = await adminAgent.post('/api/v1/whatsapp/crm/campaigns').send({
+      name: 'Simple Check-in',
+      segment: { type: 'ALL_ACTIVE' },
+      fallbackMessage: 'Hi {{patientName}}, visit {{clinicName}}.',
+    })
+    expect(campRes.status).toBe(201)
+    expect(campRes.body.data.campaign.templateName).toBe('custom_message')
+
+    const ruleRes = await adminAgent.post('/api/v1/whatsapp/crm/automation-rules').send({
+      name: 'Simple Birthday',
+      type: 'BIRTHDAY_WISH',
+      status: 'ACTIVE',
+      fallbackMessage: 'Happy birthday {{patientName}}!',
+    })
+    expect(ruleRes.status).toBe(201)
+    expect(ruleRes.body.data.rule.templateName).toBe('custom_message')
+  })
+
+  it('rejects a campaign or rule that has neither a message nor a templateName', async () => {
+    const { adminAgent } = await setupClinic({ whatsappEnabled: true })
+
+    const campRes = await adminAgent.post('/api/v1/whatsapp/crm/campaigns').send({
+      name: 'Empty',
+      segment: { type: 'ALL_ACTIVE' },
+    })
+    expect(campRes.status).toBe(400)
+
+    const ruleRes = await adminAgent.post('/api/v1/whatsapp/crm/automation-rules').send({
+      name: 'Empty Rule',
+      type: 'BIRTHDAY_WISH',
+    })
+    expect(ruleRes.status).toBe(400)
   })
 })
 

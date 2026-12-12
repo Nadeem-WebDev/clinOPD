@@ -4,7 +4,7 @@
 Patients, appointments, the waiting-room queue, consultations, prescriptions,
 billing and reports – in one place, on a computer, tablet or phone.
 
-*Last updated: 8 December 2026 — Updated the Settings path for WhatsApp and email messages.*
+*Last updated: 12 December 2026 — Updated WhatsApp CRM with Message Log, draft sending, and segment options.*
 
 ---
 
@@ -121,7 +121,7 @@ dark themes.
 | **Clinic settings** (details, fee, hours, logo, WhatsApp, email) | ✅ | — | — | — | — |
 | **Subscription** – choose a plan, pay, cancel | ✅ | — | — | — | — |
 | **Audit log** | ✅ | ✅ | — | — | — |
-| **WhatsApp CRM** – view campaigns | ✅ | ✅ | ✅ | ✅ | — |
+| **WhatsApp CRM** – view campaigns and message log | ✅ | ✅ | ✅ | ✅ | — |
 | Create or send campaigns | ✅ | ✅ | ✅ | — | — |
 | Manage automation rules | ✅ | ✅ | 👁 | — | — |
 | Change own password | ✅ | ✅ | ✅ | ✅ | ✅ |
@@ -382,23 +382,14 @@ clinOPD support before it can be switched on.
   your front desk.)
 
 ### WhatsApp CRM *(optional)*
-The **WhatsApp CRM** page helps your clinic send follow-up and
-patient-retention messages:
+The **WhatsApp CRM** page has three tabs — **Campaigns**, **Automation Rules**, and **Message Log** — to help your clinic send follow-up and patient-retention messages:
 
-- Campaigns can target patients who have not visited recently, have a
-  follow-up or refill due, or visited recently.
-- Preview the recipients before sending. Only patients with WhatsApp
-  permission are eligible.
-- You can edit or delete a campaign before or after it runs, but not while it
-  is sending. Failed campaigns can be retried; successful or partially sent
-  campaigns cannot be sent again.
-- Automation rules can send win-back messages, follow-up reminders,
-  post-visit review requests, refill reminders and birthday wishes.
-- Owner and admin accounts can create, edit, delete, pause, activate and run
-  automation rules. These actions remain available after a rule has run.
-  Doctors can view rules; receptionists can view campaign history.
-- WhatsApp CRM uses approved Meta templates. clinOPD support must configure
-  the templates and clinic messaging settings before sends are available.
+- **Campaigns:** start from a quick-start preset or pick an audience (all active patients, inactive patients, follow-ups due, refills due, or recent visits), see the live count of matching patients, write a message with clickable patient/clinic name buttons, and either save a draft or create and send right away.
+- **Preview and send:** preview matching patients before sending, send draft campaigns, or retry failed ones. Only patients with WhatsApp permission are eligible.
+- You can edit or delete a campaign before or after it runs, but not while it is sending. Successful or partially sent campaigns cannot be sent again.
+- **Automation rules:** use a preset or set up win-back messages, follow-up reminders, post-visit review requests, refill reminders and birthday wishes with inline timing settings. Owner and admin accounts can create, edit, delete, pause, activate and run rules (these actions remain available after a rule has run); doctors can view rules.
+- **Message Log:** check delivery statuses or open click-to-chat WhatsApp links generated when automatic sending is not configured. Receptionists can view campaign history, previews and the message log.
+- WhatsApp CRM uses approved Meta templates. clinOPD support must configure the templates and clinic messaging settings before automatic sends are available.
 
 ### Email messages *(optional)*
 When switched on (*Settings → Patient notifications → Email*, Owner only), patients

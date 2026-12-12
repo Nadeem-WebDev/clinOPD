@@ -303,8 +303,8 @@ npm run dev:server      # server only
 ## Testing
 
 ```bash
-npm run test:server    # backend tests (Jest + Supertest) - 332 tests, 26 suites (~2-12 min: each suite starts an in-memory MongoDB)
-npm run test:client    # frontend tests (Vitest + React Testing Library) - 159 tests, 27 files
+npm run test:server    # backend tests (Jest + Supertest) - 348 tests, 27 suites (~2-12 min: each suite starts an in-memory MongoDB)
+npm run test:client    # frontend tests (Vitest + React Testing Library) - 179 tests, 30 files
 npm run test:e2e       # full acceptance-workflow E2E (see below)
 ```
 
@@ -1172,31 +1172,39 @@ matters as much as showing that they were.
 
 ## WhatsApp CRM
 
-The signed-in CRM page supports clinic-owned WhatsApp outreach:
+The signed-in CRM page (`/whatsapp`) has three tabs — **Campaigns**, **Automation Rules**, and **Message Log**:
 
 - Bulk campaigns can target all registered patients or predefined inactivity,
-  follow-up, refill, and recent-visit segments.
-- Campaign previews show the expected audience and a limited recipient sample.
+  follow-up (`followUpDaysAhead`), refill (`days`, `conditions`), and
+  recent-visit (`days`) segments. Both campaign and automation forms include
+  one-click quick-start presets, clickable variable chips, live message
+  previews, and a collapsible Meta template mapping section (optional when
+  using `wa.me` messages).
+- Campaign creation shows a live matching patient count and sample list as the
+  segment changes, and supports **Save draft** or **Create & Send** in one step.
 - Automation rules can send inactive-patient win-back, follow-up reminders,
   post-visit review requests, refill reminders, and birthday wishes.
 - Campaign sends and automation runs respect the platform WhatsApp kill
-  switch, the clinic WhatsApp setting, patient opt-out, clinic plan limits,
-  and Meta template configuration.
-- Without Meta Cloud API credentials, the system creates wa.me links instead
-  of claiming that a broadcast was delivered.
+  switch, the clinic WhatsApp setting, patient opt-out, clinic plan limits
+  (for both Meta API and `wa.me` fallback modes), and Meta template
+  configuration. If a preflight check rejects a send, the campaign reverts from
+  `SENDING` to its prior status instead of getting stuck.
+- Without Meta Cloud API credentials, the system creates `wa.me` links instead
+  of claiming that a broadcast was delivered, and surfaces clickable **Open
+  WhatsApp** links in **Message Log** (`GET /api/v1/whatsapp/crm/messages`).
 - Campaign delivery and automation counters are based on
   `WhatsappMessage` outcomes; unsupported or custom MongoDB audience filters
   are not accepted from the browser.
-- Campaigns can be edited or deleted after a run, except while a send is in
-  progress; sent recipient totals remain historical. A failed campaign may
-  be retried, while a successful or partial campaign cannot be sent again.
-  Concurrent repeated sends are rejected.
+- Campaigns can be edited or deleted before or after a run, except while a send
+  is in progress; sent recipient totals remain historical. `DRAFT` campaigns
+  can be sent and `FAILED` campaigns may be retried, while `SENT` or `PARTIAL`
+  campaigns cannot be sent again. Concurrent repeated sends are rejected.
 
 Role access:
 
-- Owner, admin, and doctor: create, preview, edit, and send campaigns.
-- Receptionist: view campaign history and previews.
-- Owner and admin: create, edit, run, pause, and delete automation rules.
+- Owner, admin, and doctor: create, preview, edit, and send campaigns; view Message Log.
+- Receptionist: view campaign history, previews, and Message Log.
+- Owner and admin: create, edit, activate/pause, run, and delete automation rules.
 - Doctor: view automation rules only.
 
 ## Email notifications
@@ -1870,6 +1878,12 @@ GET  /api/v1/public/clinics/:slug/queue   NO AUTH: masked live queue for the wai
 POST /api/v1/public/email/unsubscribe     NO AUTH: { p, t } from an email's unsubscribe link; HMAC-checked, rate-limited
 GET  /api/v1/whatsapp/webhook             NO AUTH: Meta's subscription handshake
 POST /api/v1/whatsapp/webhook             NO AUTH: delivery receipts + inbound replies, signature-verified
+GET  /api/v1/whatsapp/crm/campaigns       owner/admin/doctor/receptionist: list campaigns
+POST /api/v1/whatsapp/crm/campaigns       owner/admin/doctor: create draft campaign
+POST /api/v1/whatsapp/crm/campaigns/send  owner/admin/doctor: send DRAFT or retry FAILED campaign
+GET  /api/v1/whatsapp/crm/messages        owner/admin/doctor/receptionist: delivery & wa.me message log
+GET  /api/v1/whatsapp/crm/automation-rules   owner/admin/doctor: list automation rules
+POST /api/v1/whatsapp/crm/automation-rules/run   owner/admin: run one active rule manually
 
 POST /api/v1/razorpay/webhook             NO AUTH: Razorpay subscription events, signature-verified, each event id applied once
 
