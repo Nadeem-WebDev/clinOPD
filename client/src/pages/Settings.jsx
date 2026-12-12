@@ -66,21 +66,21 @@ const SECTIONS = [
 function SettingsCard({ id, icon: Icon, title, description, badge, className, children }) {
   return (
     <section id={id} className={clsx('form-card flex flex-col scroll-mt-4', className)}>
-      <div className="mb-5 flex flex-wrap items-start justify-between gap-3 border-b border-gray-100 pb-4 dark:border-gray-800/80">
-        <div className="flex min-w-0 items-start gap-3">
-          {Icon && (
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-blue-600 ring-1 ring-blue-100 dark:bg-blue-950/60 dark:text-blue-400 dark:ring-blue-900/60">
-              <Icon size={18} aria-hidden="true" />
-            </span>
-          )}
-          <div className="min-w-0">
+      <div className="mb-5 flex items-start gap-3 border-b border-gray-100 pb-4 dark:border-gray-800/80">
+        {Icon && (
+          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-blue-600 ring-1 ring-blue-100 dark:bg-blue-950/60 dark:text-blue-400 dark:ring-blue-900/60">
+            <Icon size={18} aria-hidden="true" />
+          </span>
+        )}
+        <div className="min-w-0 flex-1">
+          <div className="flex flex-wrap items-center justify-between gap-2">
             <h2 className="text-base font-semibold text-gray-900 dark:text-gray-100">{title}</h2>
-            {description && (
-              <p className="mt-0.5 text-sm text-gray-500 dark:text-gray-400">{description}</p>
-            )}
+            {badge && <div className="shrink-0">{badge}</div>}
           </div>
+          {description && (
+            <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">{description}</p>
+          )}
         </div>
-        {badge && <div className="shrink-0">{badge}</div>}
       </div>
       <div className="flex-1">{children}</div>
     </section>
@@ -129,61 +129,69 @@ function ClinicLogoSection({ clinic }) {
         </span>
       }
     >
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
-        <div
-          className={clsx(
-            'flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-2xl bg-white shadow-sm',
-            clinic?.logoUrl
-              ? 'border border-gray-200 dark:border-gray-700'
-              : 'border border-dashed border-gray-300 dark:border-gray-700',
-          )}
-        >
-          {clinic?.logoUrl ? (
-            <img src={clinic.logoUrl} alt={`${clinic.name} logo`} className="h-full w-full object-contain p-2" />
-          ) : (
-            <span aria-hidden="true" className="text-2xl font-semibold text-gray-300 dark:text-gray-500">
-              {(clinic?.name ?? '?').trim().charAt(0).toUpperCase()}
-            </span>
-          )}
+      <div className="space-y-3">
+        <div className="flex items-center gap-3.5 rounded-xl border border-gray-200/80 bg-gray-50/70 p-3.5 dark:border-gray-800 dark:bg-gray-950/40">
+          <div
+            className={clsx(
+              'flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-white shadow-sm sm:h-20 sm:w-20',
+              clinic?.logoUrl
+                ? 'border border-gray-200 dark:border-gray-700'
+                : 'border border-dashed border-gray-300 dark:border-gray-700',
+            )}
+          >
+            {clinic?.logoUrl ? (
+              <img src={clinic.logoUrl} alt={`${clinic.name} logo`} className="h-full w-full object-contain p-1.5" />
+            ) : (
+              <span aria-hidden="true" className="text-2xl font-semibold text-gray-300 dark:text-gray-500">
+                {(clinic?.name ?? '?').trim().charAt(0).toUpperCase()}
+              </span>
+            )}
+          </div>
+
+          <div className="min-w-0 flex-1 space-y-1">
+            <p className="text-sm font-medium text-gray-900 dark:text-gray-100">
+              {clinic?.logoUrl ? 'Current logo' : 'No logo uploaded'}
+            </p>
+            <p className="text-xs leading-relaxed text-gray-500 dark:text-gray-400">
+              PNG, JPG, or WebP up to 2MB. Square logo on a transparent or white background works best.
+            </p>
+          </div>
         </div>
 
-        <div className="min-w-0 flex-1 space-y-2.5">
-          <div className="flex flex-wrap items-center gap-2">
-            <input
-              ref={fileInputRef}
-              type="file"
-              accept={LOGO_TYPES.join(',')}
-              aria-label="Clinic logo file"
-              className="sr-only"
-              onChange={onFileChosen}
-            />
+        <input
+          ref={fileInputRef}
+          type="file"
+          accept={LOGO_TYPES.join(',')}
+          aria-label="Clinic logo file"
+          className="sr-only"
+          onChange={onFileChosen}
+        />
+
+        <div className="flex flex-wrap gap-2">
+          <Button
+            type="button"
+            variant="secondary"
+            onClick={() => fileInputRef.current?.click()}
+            loading={uploadMutation.isPending}
+            disabled={busy}
+            className="flex-1 whitespace-nowrap px-3"
+          >
+            <ImageUp size={16} aria-hidden="true" />
+            {clinic?.logoUrl ? 'Change logo' : 'Upload logo'}
+          </Button>
+          {clinic?.logoUrl && (
             <Button
               type="button"
               variant="secondary"
-              onClick={() => fileInputRef.current?.click()}
-              loading={uploadMutation.isPending}
+              onClick={() => removeMutation.mutate()}
+              loading={removeMutation.isPending}
               disabled={busy}
+              className="flex-1 whitespace-nowrap px-3 text-red-600 hover:border-red-200 hover:bg-red-50 hover:text-red-700 dark:text-red-400 dark:hover:border-red-900/60 dark:hover:bg-red-950/40 dark:hover:text-red-300"
             >
-              <ImageUp size={16} aria-hidden="true" />
-              {clinic?.logoUrl ? 'Change logo' : 'Upload logo'}
+              <Trash2 size={16} aria-hidden="true" />
+              Remove
             </Button>
-            {clinic?.logoUrl && (
-              <Button
-                type="button"
-                variant="ghost"
-                onClick={() => removeMutation.mutate()}
-                loading={removeMutation.isPending}
-                disabled={busy}
-                className="text-red-600 hover:bg-red-50 hover:text-red-700 dark:text-red-400 dark:hover:bg-red-950/40"
-              >
-                <Trash2 size={16} aria-hidden="true" />
-                Remove
-              </Button>
-            )}
-          </div>
-          <p className="text-xs text-gray-500 dark:text-gray-400">
-            PNG, JPG, or WebP up to 2MB. Square logo on a transparent or white background works best.
-          </p>
+          )}
         </div>
       </div>
 
@@ -683,7 +691,7 @@ export default function Settings() {
             <SettingsCard
               icon={Bell}
               title="Patient notifications"
-              description="Choose how your clinic sends automated appointment and visit updates."
+              description="Automated booking, day-before reminder, queue, and prescription/receipt updates."
               badge={
                 <span className="inline-flex items-center rounded-full bg-gray-100 px-2.5 py-1 text-xs font-medium text-gray-600 dark:bg-gray-800 dark:text-gray-300">
                   {activeChannelsCount} of 2 active
@@ -699,9 +707,9 @@ export default function Settings() {
                   icon={MessageCircle}
                   accent="emerald"
                   enabled={whatsappEnabled}
-                  toggleLabel="Send appointment and queue updates to patients on WhatsApp"
-                  description="Covers booking confirmations, queue updates, day-before reminders, and “your prescription/receipt is ready” notices. Patients who reply STOP are opted out automatically."
-                  footnote="The WhatsApp Business number and Meta-approved message templates are managed centrally, not by each clinic. If messages don’t arrive while this is on, contact support; template approval may still be pending."
+                  toggleLabel="Send updates to patients on WhatsApp"
+                  description="Patients who reply STOP are opted out automatically."
+                  footnote="Number and Meta templates are managed centrally. Contact support if messages don’t arrive."
                   register={register}
                 />
 
@@ -713,9 +721,9 @@ export default function Settings() {
                   icon={Mail}
                   accent="blue"
                   enabled={emailEnabled}
-                  toggleLabel="Send appointment and queue updates to patients by email"
-                  description="Sends the same updates to patients with an email address on file. Every email has an unsubscribe link; patients who unsubscribe won’t be emailed again."
-                  footnote="Emails are sent in your clinic’s name through clinOPD’s email service. Replies go to the contact email in Clinic details above. If messages don’t arrive while this is on, contact support."
+                  toggleLabel="Send updates to patients by email"
+                  description="Sent to patients with an email on file; includes an unsubscribe link."
+                  footnote="Sent in your clinic’s name; replies go to your Contact email. Contact support if messages don’t arrive."
                   register={register}
                 />
               </div>
