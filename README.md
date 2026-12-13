@@ -304,7 +304,7 @@ npm run dev:server      # server only
 
 ```bash
 npm run test:server    # backend tests (Jest + Supertest) - 348 tests, 27 suites (~2-12 min: each suite starts an in-memory MongoDB)
-npm run test:client    # frontend tests (Vitest + React Testing Library) - 179 tests, 30 files
+npm run test:client    # frontend tests (Vitest + React Testing Library) - 185 tests, 31 files
 npm run test:e2e       # full acceptance-workflow E2E (see below)
 ```
 
@@ -565,12 +565,13 @@ Open Graph / Twitter tags. Link previews need full URLs, so a build step
 (`siteMeta()` in `client/vite.config.js`) fills them in from
 `VITE_SITE_URL`, or from `RENDER_EXTERNAL_URL` on Render, and writes:
 
-- **`robots.txt`** - crawlers may index only `/`, `/login` and
-  `/register-clinic` (plus the scripts, styles and icons those pages need);
-  everything else is the signed-in app, a clinic's patient queue screen or
-  the platform panel.
-- **`sitemap.xml`** - the three public pages: the landing page `/`,
-  `/login` and `/register-clinic` (only when the site URL is known).
+- **`robots.txt`** - crawlers may index only `/`, `/login`,
+  `/register-clinic`, `/terms` and `/privacy` (plus the scripts, styles and
+  icons those pages need); everything else is the signed-in app, a clinic's
+  patient queue screen or the platform panel.
+- **`sitemap.xml`** - the five public pages: the landing page `/`,
+  `/login`, `/register-clinic`, `/terms` and `/privacy` (only when the site URL
+  is known).
 
 When the API server serves the app (Render), every other page also gets an
 `X-Robots-Tag: noindex, nofollow` header (`server/src/middleware/serveClient.js`).
@@ -597,7 +598,20 @@ straight to `/dashboard`, as on `/login`. The clinOPD logo on `/login` and
   `aria-hidden`).
 - **Features** (9), **A visit, start to finish** (4 steps), **roles** and
   **privacy**, **pricing**, an **FAQ** (native `<details>`), a **contact**
-  band and the footer.
+  band and the footer (including **Terms** `/terms` and **Privacy** `/privacy`
+  links).
+
+## Legal & policy pages
+
+- Public, no-login routes **`/terms`** (`client/src/pages/Terms.jsx`) and
+  **`/privacy`** (`client/src/pages/Privacy.jsx`) share
+  `client/src/components/PolicyPage.jsx` with a plain-language "At a glance —
+  what you are opting into" summary, clinical documentation disclaimer,
+  subscription/refund terms, clinic isolation & role-visibility details, patient
+  WhatsApp/email opt-out rights, and build-time `VITE_CONTACT_*` support links.
+- **`/register-clinic`** requires ticking `acceptedTerms` (Terms & Conditions
+  and Privacy Policy) before creating the clinic; **`/login`** displays a
+  pre-sign-in notice linking directly to `/terms` and `/privacy`.
 
 Motion (no animation library - CSS transitions, Tailwind keyframes
 `fade-up` / `fade-in` / `float` in `tailwind.config.js`, and

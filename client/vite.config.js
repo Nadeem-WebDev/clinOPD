@@ -10,7 +10,7 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url))
 // everything else is the signed-in app, a clinic's patient queue screen, or
 // the clinOPD admin panel. The server sends `X-Robots-Tag: noindex` for those
 // too (serveClient.js).
-const PUBLIC_PAGES = ['/login', '/register-clinic']
+const PUBLIC_PAGES = ['/login', '/register-clinic', '/terms', '/privacy']
 
 function robotsTxt(siteUrl) {
   return [

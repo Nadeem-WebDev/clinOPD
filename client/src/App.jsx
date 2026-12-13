@@ -45,6 +45,8 @@ const WhatsAppCrm = lazy(() => import('./pages/WhatsAppCrm.jsx'))
 const PublicQueue = lazy(() => import('./pages/PublicQueue.jsx'))
 const Landing = lazy(() => import('./pages/Landing.jsx'))
 const EmailUnsubscribe = lazy(() => import('./pages/EmailUnsubscribe.jsx'))
+const Terms = lazy(() => import('./pages/Terms.jsx'))
+const Privacy = lazy(() => import('./pages/Privacy.jsx'))
 
 // clinOPD's own admin panel (/platform) - separate login and session from
 // every clinic, and lazy: no clinic user ever downloads it.
@@ -63,6 +65,8 @@ export default function App() {
 
         {/* Outside ProtectedRoute and AppLayout on purpose: no session, no
             sidebar, and no redirect to /login when there's no cookie. */}
+        <Route path="/terms" element={<Terms />} />
+        <Route path="/privacy" element={<Privacy />} />
         <Route path="/q/:slug" element={<PublicQueue />} />
         <Route path="/email/unsubscribe" element={<EmailUnsubscribe />} />
 

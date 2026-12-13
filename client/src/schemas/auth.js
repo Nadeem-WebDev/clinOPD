@@ -25,4 +25,7 @@ export const registerClinicSchema = z.object({
   adminName: z.string().trim().min(2, 'Your name is required'),
   email: z.string().trim().toLowerCase().email('Enter a valid email address'),
   password: z.string().min(8, 'Password must be at least 8 characters'),
+  acceptedTerms: z.boolean().refine((val) => val === true, {
+    message: 'Please accept the Terms & Conditions and Privacy Policy to continue',
+  }),
 })

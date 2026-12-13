@@ -33,6 +33,7 @@ async function fillAndSubmit(user) {
   await user.type(screen.getByLabelText('Your name'), 'Asha Owner')
   await user.type(screen.getByLabelText('Email'), 'asha@clinic.test')
   await user.type(screen.getByLabelText('Password'), 'supersecret123')
+  await user.click(screen.getByRole('checkbox'))
   await user.click(screen.getByRole('button', { name: /create clinic/i }))
 }
 
@@ -135,5 +136,22 @@ describe('Register clinic page', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent(
       "couldn't send the verification email",
     )
+  })
+
+  it('requires accepting the Terms & Conditions and Privacy Policy before registering', async () => {
+    const user = userEvent.setup()
+    renderWithProviders(<RegisterClinic />, { route: '/register-clinic' })
+
+    expect(screen.getByRole('link', { name: /terms & conditions/i })).toHaveAttribute('href', '/terms')
+    expect(screen.getByRole('link', { name: /privacy policy/i })).toHaveAttribute('href', '/privacy')
+
+    await user.type(screen.getByLabelText('Clinic name'), 'Sunrise Clinic')
+    await user.type(screen.getByLabelText('Your name'), 'Asha Owner')
+    await user.type(screen.getByLabelText('Email'), 'asha@clinic.test')
+    await user.type(screen.getByLabelText('Password'), 'supersecret123')
+    await user.click(screen.getByRole('button', { name: /create clinic/i }))
+
+    expect(await screen.findByText(/please accept the terms/i)).toBeInTheDocument()
+    expect(apiClient.post).not.toHaveBeenCalled()
   })
 })

@@ -71,6 +71,13 @@ describe('Landing page', () => {
     expect(screen.getByText('Dashboard page')).toBeInTheDocument()
   })
 
+  it('links to Terms and Privacy policies in the footer', () => {
+    renderLanding()
+    const footer = screen.getByRole('contentinfo')
+    expect(within(footer).getByRole('link', { name: 'Terms' })).toHaveAttribute('href', '/terms')
+    expect(within(footer).getByRole('link', { name: 'Privacy' })).toHaveAttribute('href', '/privacy')
+  })
+
   describe('motion', () => {
     afterEach(() => {
       vi.useRealTimers()

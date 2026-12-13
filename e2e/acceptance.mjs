@@ -219,6 +219,7 @@ async function main() {
   await typeInto(page, '#adminName', 'Ada Admin')
   await typeInto(page, '#email', adminEmail)
   await typeInto(page, '#password', PASSWORD)
+  await page.click('#acceptedTerms')
   await Promise.all([
     page.waitForNavigation({ waitUntil: 'networkidle0' }),
     clickByText(page, 'button[type="submit"]', 'Create clinic'),

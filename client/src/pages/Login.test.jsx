@@ -93,4 +93,10 @@ describe('Login flow', () => {
     expect(await screen.findByText(/valid email/i)).toBeInTheDocument()
     expect(authApi.login).not.toHaveBeenCalled()
   })
+
+  it('shows links to Terms & Conditions and Privacy Policy before signing in', async () => {
+    renderLogin()
+    expect(await screen.findByRole('link', { name: /terms & conditions/i })).toHaveAttribute('href', '/terms')
+    expect(screen.getByRole('link', { name: /privacy policy/i })).toHaveAttribute('href', '/privacy')
+  })
 })

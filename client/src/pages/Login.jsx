@@ -73,6 +73,27 @@ export default function Login() {
             {...register('password')}
           />
         </FormField>
+        <p className="rounded-xl border border-gray-200 bg-gray-50 px-3.5 py-2.5 text-xs leading-relaxed text-gray-600 dark:border-gray-800 dark:bg-gray-900/70 dark:text-gray-400">
+          By signing in and using clinOPD, you agree to our{' '}
+          <Link
+            to="/terms"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="font-medium text-blue-600 hover:underline dark:text-blue-400"
+          >
+            Terms &amp; Conditions
+          </Link>{' '}
+          and{' '}
+          <Link
+            to="/privacy"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="font-medium text-blue-600 hover:underline dark:text-blue-400"
+          >
+            Privacy Policy
+          </Link>
+          , including clinical documentation responsibility and clinic data rules.
+        </p>
         <Button type="submit" className="w-full py-2.5" loading={isLoggingIn}>
           Sign in
           {!isLoggingIn && <ArrowRight size={16} aria-hidden="true" />}

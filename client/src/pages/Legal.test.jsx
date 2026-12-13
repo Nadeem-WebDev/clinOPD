@@ -1,0 +1,83 @@
+import { describe, it, expect, vi, afterEach } from 'vitest'
+import { screen, within } from '@testing-library/react'
+import { Route, Routes } from 'react-router-dom'
+import Terms from './Terms.jsx'
+import Privacy from './Privacy.jsx'
+import { renderWithProviders } from '../test/test-utils.jsx'
+
+function renderLegal(route = '/terms') {
+  return renderWithProviders(
+    <Routes>
+      <Route path="/terms" element={<Terms />} />
+      <Route path="/privacy" element={<Privacy />} />
+    </Routes>,
+    { route },
+  )
+}
+
+describe('Legal policy pages (/terms and /privacy)', () => {
+  afterEach(() => {
+    vi.unstubAllEnvs()
+  })
+
+  it('renders the Terms & Conditions with a plain-language summary and core clauses', () => {
+    renderLegal('/terms')
+
+    expect(
+      screen.getByRole('heading', { level: 1, name: 'Terms & Conditions' }),
+    ).toBeInTheDocument()
+    expect(
+      screen.getByText(/at a glance — what you are opting into/i),
+    ).toBeInTheDocument()
+    expect(
+      screen.getByRole('heading', { name: /medical documentation tool/i }),
+    ).toBeInTheDocument()
+    expect(
+      screen.getByRole('heading', {
+        name: /free trial, subscriptions, cancellation & refunds/i,
+      }),
+    ).toBeInTheDocument()
+
+    const docNav = screen.getByRole('navigation', { name: 'Policy documents' })
+    expect(
+      within(docNav).getByRole('link', { name: /terms & conditions/i }),
+    ).toHaveAttribute('aria-current', 'page')
+    expect(
+      within(docNav).getByRole('link', { name: /privacy policy/i }),
+    ).toHaveAttribute('href', '/privacy')
+  })
+
+  it('renders the Privacy & Data Policy with clinic isolation, security, and opt-out rules', () => {
+    renderLegal('/privacy')
+
+    expect(
+      screen.getByRole('heading', { level: 1, name: 'Privacy & Data Policy' }),
+    ).toBeInTheDocument()
+    expect(
+      screen.getByRole('heading', {
+        name: /clinic isolation & role-based visibility/i,
+      }),
+    ).toBeInTheDocument()
+    expect(
+      screen.getByRole('heading', { name: /patient opt-out rights/i }),
+    ).toBeInTheDocument()
+    expect(screen.getByText(/\/email\/unsubscribe/i)).toBeInTheDocument()
+  })
+
+  it('shows configured support email and WhatsApp contact buttons when present', () => {
+    vi.stubEnv('VITE_CONTACT_EMAIL', 'support@clinopd.test')
+    vi.stubEnv('VITE_CONTACT_WHATSAPP', '+91 98220 12345')
+    renderLegal('/terms')
+
+    expect(
+      screen
+        .getByRole('link', { name: /chat on whatsapp/i })
+        .getAttribute('href'),
+    ).toMatch(/^https:\/\/wa\.me\/919822012345\?text=/)
+    expect(
+      screen
+        .getByRole('link', { name: /support@clinopd\.test/i })
+        .getAttribute('href'),
+    ).toMatch(/^mailto:support@clinopd\.test\?subject=/)
+  })
+})

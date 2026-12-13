@@ -26,7 +26,7 @@ export function readClientIndex(distDir) {
 }
 
 // Keep in step with PUBLIC_PAGES in client/vite.config.js (plus the root).
-const INDEXABLE_PATHS = new Set(['/', '/login', '/register-clinic'])
+const INDEXABLE_PATHS = new Set(['/', '/login', '/register-clinic', '/terms', '/privacy'])
 
 // Serves the built React app from the same origin as the API. Mounted after
 // /api/v1, so API routes always win, and an unknown /api or /assets path

@@ -4,7 +4,7 @@ import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useQueryClient } from '@tanstack/react-query'
 import clsx from 'clsx'
-import { AlertTriangle, ArrowRight, Building2, Check, Mail, UserRound } from 'lucide-react'
+import { AlertCircle, AlertTriangle, ArrowRight, Building2, Check, Mail, UserRound } from 'lucide-react'
 import AuthLayout, { AuthAlert, AuthHeading, IconInput } from '../components/AuthLayout.jsx'
 import Button from '../components/Button.jsx'
 import FormField from '../components/FormField.jsx'
@@ -117,7 +117,10 @@ export default function RegisterClinic() {
     watch,
     formState: { errors, isSubmitting },
     setError,
-  } = useForm({ resolver: zodResolver(registerClinicSchema) })
+  } = useForm({
+    resolver: zodResolver(registerClinicSchema),
+    defaultValues: { acceptedTerms: false },
+  })
 
   // Set when the server emailed a code instead of creating the clinic
   // (202): { email, resendCooldownSeconds, codeExpiresInMinutes }.
@@ -132,9 +135,9 @@ export default function RegisterClinic() {
     navigate('/dashboard', { replace: true })
   }
 
-  const onSubmit = async (values) => {
+  const onSubmit = async ({ clinicName, adminName, email, password }) => {
     try {
-      const { data } = await apiClient.post('/auth/register-clinic', values)
+      const { data } = await apiClient.post('/auth/register-clinic', { clinicName, adminName, email, password })
       if (data.data.verificationRequired) {
         setPending(data.data)
       } else {
@@ -207,6 +210,58 @@ export default function RegisterClinic() {
                 />
               </FormField>
               {!errors.password && <PasswordStrength password={watch('password') ?? ''} />}
+            </div>
+            <div>
+              <label
+                htmlFor="acceptedTerms"
+                className={clsx(
+                  'flex cursor-pointer items-start gap-3 rounded-xl border p-3.5 text-xs leading-relaxed transition-colors',
+                  errors.acceptedTerms
+                    ? 'border-red-300 bg-red-50/60 text-gray-700 dark:border-red-900/70 dark:bg-red-950/30 dark:text-gray-300'
+                    : 'border-gray-200 bg-gray-50 text-gray-600 hover:border-gray-300 dark:border-gray-800 dark:bg-gray-900/70 dark:text-gray-400 dark:hover:border-gray-700',
+                )}
+              >
+                <input
+                  id="acceptedTerms"
+                  type="checkbox"
+                  aria-describedby={errors.acceptedTerms ? 'acceptedTerms-error' : 'acceptedTerms-hint'}
+                  aria-invalid={errors.acceptedTerms ? true : undefined}
+                  className="mt-0.5 h-4 w-4 shrink-0 rounded border-gray-300 text-blue-600 focus:ring-blue-500 dark:border-gray-700 dark:bg-gray-950"
+                  {...register('acceptedTerms')}
+                />
+                <span>
+                  <span className="font-medium text-gray-900 dark:text-gray-100">
+                    I agree to the{' '}
+                    <Link
+                      to="/terms"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-blue-600 hover:underline dark:text-blue-400"
+                    >
+                      Terms &amp; Conditions
+                    </Link>{' '}
+                    and{' '}
+                    <Link
+                      to="/privacy"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-blue-600 hover:underline dark:text-blue-400"
+                    >
+                      Privacy Policy
+                    </Link>
+                    .
+                  </span>
+                  <span id="acceptedTerms-hint" className="mt-1 block text-gray-500 dark:text-gray-400">
+                    14-day free trial, documentation tool only (not medical advice), and clinic-isolated patient records.
+                  </span>
+                </span>
+              </label>
+              {errors.acceptedTerms && (
+                <p id="acceptedTerms-error" className="form-error mt-1.5" role="alert">
+                  <AlertCircle size={14} className="mt-px shrink-0" aria-hidden="true" />
+                  {errors.acceptedTerms.message}
+                </p>
+              )}
             </div>
             <Button type="submit" className="w-full py-2.5" loading={isSubmitting}>
               Create clinic

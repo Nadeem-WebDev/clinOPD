@@ -30,7 +30,7 @@ afterAll(() => {
 
 describe('serving the built client from the API server', () => {
   it('lets search engines index only the public pages', async () => {
-    for (const page of ['/', '/login', '/register-clinic']) {
+    for (const page of ['/', '/login', '/register-clinic', '/terms', '/privacy']) {
       const res = await request(app).get(page)
       expect(res.headers['x-robots-tag']).toBeUndefined()
     }

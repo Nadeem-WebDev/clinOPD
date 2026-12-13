@@ -441,6 +441,8 @@ export default function Landing() {
           <nav aria-label="Footer" className="flex flex-wrap justify-center gap-x-5 gap-y-2">
             <a href="#features" className="py-1 hover:text-gray-900 dark:hover:text-white">Features</a>
             <a href="#pricing" className="py-1 hover:text-gray-900 dark:hover:text-white">Pricing</a>
+            <Link to="/terms" className="py-1 hover:text-gray-900 dark:hover:text-white">Terms</Link>
+            <Link to="/privacy" className="py-1 hover:text-gray-900 dark:hover:text-white">Privacy</Link>
             <Link to="/login" className="py-1 hover:text-gray-900 dark:hover:text-white">Sign in</Link>
             <Link to="/register-clinic" className="py-1 hover:text-gray-900 dark:hover:text-white">Create your clinic</Link>
           </nav>

@@ -4,7 +4,7 @@
 Patients, appointments, the waiting-room queue, consultations, prescriptions,
 billing and reports – in one place, on a computer, tablet or phone.
 
-*Last updated: 12 December 2026 — Updated WhatsApp CRM with Message Log, draft sending, and segment options.*
+*Last updated: 13 December 2026 — Added Terms & Conditions and Privacy Policy pages plus pre-signin/signup policy consent.*
 
 ---
 
@@ -51,7 +51,10 @@ dark themes.
 1. **Create your clinic.** On the sign-in page choose *Create your clinic*,
    then enter the clinic's details and your own. Your password needs at
    least 8 characters; the bar under it shows how strong it is, and the
-   eye button shows what you typed.
+   eye button shows what you typed. Review the **Terms & Conditions** and
+   **Privacy Policy** links and tick the agreement box before continuing
+   (staff signing in on the login page also see these policy links before
+   entering the app).
 2. **Confirm your email address.** clinOPD emails you a **6-digit code** –
    type it on the screen that appears. Your clinic is created only once the
    code is entered: you become the clinic's **Owner**, and the clinic
@@ -449,6 +452,9 @@ support, who will give you a temporary password.
 - Everything important is recorded in the audit log.
 - clinOPD support never sees your patients' names or medical records – only
   counts (how many patients, appointments and so on).
+- You can read the full **Terms & Conditions** (`/terms`) and **Privacy Policy**
+  (`/privacy`) at any time from the home page footer, the sign-in screen, or
+  the clinic sign-up screen.
 
 ---
 
