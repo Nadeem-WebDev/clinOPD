@@ -27,7 +27,7 @@ import PatientAvatar from '../components/PatientAvatar.jsx'
 import LoadingState from '../components/LoadingState.jsx'
 import EmptyState from '../components/EmptyState.jsx'
 import ErrorState from '../components/ErrorState.jsx'
-import { formatDate, formatDateTime } from '../utils/date.js'
+import { formatDate } from '../utils/date.js'
 
 function money(n) {
   return `₹${(Number(n) || 0).toLocaleString(undefined, { maximumFractionDigits: 0 })}`
@@ -138,7 +138,7 @@ function AdminDashboard({ dash }) {
                 >
                   <span className="text-gray-900 dark:text-gray-100">{a.patientId?.fullName}</span>
                   <span className="text-gray-400 dark:text-gray-500">
-                    {formatDateTime(a.scheduledAt)}
+                    {new Date(a.scheduledAt).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' })}
                   </span>
                 </li>
               ))}

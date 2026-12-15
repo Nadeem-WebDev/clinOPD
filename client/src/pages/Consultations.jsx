@@ -11,7 +11,6 @@ import EmptyState from '../components/EmptyState.jsx'
 import ErrorState from '../components/ErrorState.jsx'
 import PatientAvatar from '../components/PatientAvatar.jsx'
 import MobileRecordCard from '../components/MobileRecordCard.jsx'
-import { formatDateTime } from '../utils/date.js'
 
 export default function Consultations() {
   const [doctorId, setDoctorId] = useState('')
@@ -74,7 +73,10 @@ export default function Consultations() {
           {/* Modern card stack on mobile */}
           <div className="space-y-3 lg:hidden">
             {data.consultations.map((c) => {
-              const formattedDate = formatDateTime(c.createdAt)
+              const formattedDate = new Date(c.createdAt).toLocaleString('en-IN', {
+                dateStyle: 'medium',
+                timeStyle: 'short',
+              })
               const summaryText = c.diagnosis || c.chiefComplaint
               const summaryLabel = c.diagnosis ? 'Diagnosis' : 'Complaint'
               return (
@@ -129,7 +131,7 @@ export default function Consultations() {
                   {data.consultations.map((c) => (
                     <tr key={c._id} className="relative cursor-pointer hover:bg-gray-50/80 dark:hover:bg-gray-800/40">
                       <td className="px-4 py-3 text-gray-500 dark:text-gray-400">
-                        {formatDateTime(c.createdAt)}
+                        {new Date(c.createdAt).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' })}
                       </td>
                       <td className="px-4 py-3 font-medium">
                         <Link

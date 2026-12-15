@@ -2,7 +2,6 @@ import { describe, it, expect, beforeAll, afterAll } from 'vitest'
 import {
   formatDate,
   formatDateTime,
-  formatDateTimeInZone,
   formatRelativeTime,
   localDateStr,
   localDaysAgo,
@@ -44,9 +43,8 @@ describe('DD/MM/YYYY date formatting', () => {
     expect(formatDate('not-a-date')).toBe('')
   })
 
-  it('formats date + time in local and explicit timezones', () => {
+  it('formats date + time in local calendar', () => {
     expect(formatDateTime('2026-12-20T08:00:00.000Z')).toBe('20/12/2026, 1:30 pm')
-    expect(formatDateTimeInZone('2026-12-20T08:00:00.000Z', 'UTC')).toBe('20/12/2026, 8:00 am')
     expect(formatRelativeTime('2020-01-05T10:00:00.000Z')).toBe('05/01/2020')
   })
 })

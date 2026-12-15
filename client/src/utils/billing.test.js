@@ -61,7 +61,7 @@ describe('subscription banner', () => {
       NOW,
     )
     expect(banner.tone).toBe('warning')
-    expect(banner.text).toMatch(/payment failed.*25\/10\/2026/)
+    expect(banner.text).toMatch(/payment failed.*25 Oct 2026/)
   })
 
   it('says the trial ended, or the subscription ended', () => {
@@ -123,7 +123,7 @@ describe('subscription summary line', () => {
         },
         NOW,
       ),
-    ).toBe('Clinic plan, renews 05/11/2026')
+    ).toBe('Clinic plan, renews 5 Nov 2026')
     expect(
       billingSummaryLine(
         {

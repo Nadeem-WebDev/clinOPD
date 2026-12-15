@@ -20,7 +20,7 @@ import DocumentList from '../components/DocumentList.jsx'
 import LoadingState from '../components/LoadingState.jsx'
 import ErrorState from '../components/ErrorState.jsx'
 import EmptyState from '../components/EmptyState.jsx'
-import { formatDate, formatDateTime, localDateStr } from '../utils/date.js'
+import { formatDate, localDateStr } from '../utils/date.js'
 
 const CAN_EDIT = ['owner', 'admin', 'receptionist', 'nurse']
 // Gated to owner/admin/doctor - the spec's "don't expose medical notes to
@@ -77,6 +77,7 @@ function RecordLink({ to, title, meta }) {
   )
 }
 
+const formatMediumDate = (value) => new Date(value).toLocaleDateString([], { dateStyle: 'medium' })
 const chipClass =
   'inline-flex items-center gap-1.5 rounded-md border border-gray-200 px-2 py-1 text-xs text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:text-gray-300 dark:hover:bg-gray-800'
 
@@ -90,7 +91,7 @@ function VisitItem({ visit }) {
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
           <p className="font-medium text-gray-900 dark:text-gray-100">
-            {formatDateTime(visit.date)}
+            {new Date(visit.date).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' })}
             {visit.isWalkIn && <WalkInTag />}
           </p>
           <p className="text-xs text-gray-500 dark:text-gray-400">
@@ -153,9 +154,9 @@ function FollowUpItem({ followUp }) {
     <>
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <p className="font-medium text-gray-900 dark:text-gray-100">{formatDate(followUp.followUpDate)}</p>
+          <p className="font-medium text-gray-900 dark:text-gray-100">{formatMediumDate(followUp.followUpDate)}</p>
           <p className="text-xs text-gray-500 dark:text-gray-400">
-            Set by {followUp.doctor ? `Dr. ${followUp.doctor.name}` : 'the doctor'} on {formatDate(followUp.setOn)}
+            Set by {followUp.doctor ? `Dr. ${followUp.doctor.name}` : 'the doctor'} on {formatMediumDate(followUp.setOn)}
           </p>
         </div>
         <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${status.className}`}>{status.label}</span>
@@ -394,7 +395,10 @@ export default function PatientProfile() {
               <RecordLink
                 key={appointment._id}
                 to={`/appointments?date=${localDateStr(appointment.scheduledAt)}`}
-                title={formatDateTime(appointment.scheduledAt)}
+                title={new Date(appointment.scheduledAt).toLocaleString([], {
+                  dateStyle: 'medium',
+                  timeStyle: 'short',
+                })}
                 meta={`Dr. ${appointment.doctorId?.name} · ${appointment.status}`}
               />
             )}

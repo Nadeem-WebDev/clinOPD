@@ -2,11 +2,17 @@
 // server/src/services/billing.service.js resolveBilling), shared by the
 // Subscription page and the banner across the app.
 
-import { formatDate } from './date.js'
-
-export { formatDate }
-
 const DAY_MS = 24 * 60 * 60 * 1000
+
+export function formatDate(value) {
+  return value
+    ? new Date(value).toLocaleDateString('en-IN', {
+        day: 'numeric',
+        month: 'short',
+        year: 'numeric',
+      })
+    : ''
+}
 
 export function rupees(paise) {
   return `₹${(paise / 100).toLocaleString('en-IN')}`

@@ -12,7 +12,6 @@ import EmptyState from '../components/EmptyState.jsx'
 import ErrorState from '../components/ErrorState.jsx'
 import ReadyToBill from '../components/ReadyToBill.jsx'
 import MobileRecordCard from '../components/MobileRecordCard.jsx'
-import { formatDate } from '../utils/date.js'
 
 const STATUS_OPTIONS = [
   { value: 'PENDING', label: 'Pending' },
@@ -106,7 +105,11 @@ export default function Billing() {
           {/* Modern card stack on mobile */}
           <div className="space-y-3 lg:hidden">
             {data.invoices.map((inv) => {
-              const formattedDate = formatDate(inv.createdAt)
+              const formattedDate = new Date(inv.createdAt).toLocaleDateString('en-IN', {
+                day: 'numeric',
+                month: 'short',
+                year: 'numeric',
+              })
               return (
                 <MobileRecordCard
                   key={inv._id}
@@ -177,7 +180,11 @@ export default function Billing() {
                         {inv.patientId?.fullName || '—'}
                       </td>
                       <td className="px-4 py-3 text-gray-500 dark:text-gray-400">
-                        {formatDate(inv.createdAt)}
+                        {new Date(inv.createdAt).toLocaleDateString('en-IN', {
+                          day: 'numeric',
+                          month: 'short',
+                          year: 'numeric',
+                        })}
                       </td>
                       <td className="px-4 py-3 text-right font-semibold tabular-nums text-gray-900 dark:text-gray-100">
                         ₹{money(inv.total)}

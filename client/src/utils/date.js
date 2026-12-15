@@ -38,26 +38,6 @@ export function formatDateTime(value, options) {
   return `${formatDate(d)}, ${formatTime(d, options)}`
 }
 
-// Formats a date and time as "DD/MM/YYYY, 1:30 pm" in an explicit IANA zone.
-export function formatDateTimeInZone(value, timeZone) {
-  const d = toValidDate(value)
-  if (!d) return ''
-  const parts = new Intl.DateTimeFormat('en-GB', {
-    timeZone,
-    day: '2-digit',
-    month: '2-digit',
-    year: 'numeric',
-  }).formatToParts(d)
-  const byType = Object.fromEntries(parts.map((p) => [p.type, p.value]))
-  const time = d.toLocaleTimeString('en-IN', {
-    timeZone,
-    hour: 'numeric',
-    minute: '2-digit',
-    hour12: true,
-  })
-  return `${byType.day}/${byType.month}/${byType.year}, ${time}`
-}
-
 export function localDateStr(date = new Date()) {
   const d = new Date(date)
   return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`

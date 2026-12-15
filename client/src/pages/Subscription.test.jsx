@@ -130,14 +130,14 @@ describe('Subscription page', () => {
       expect(billingApi.confirmCheckout).toHaveBeenCalledWith(paid),
     )
     expect(await screen.findByRole('status')).toHaveTextContent(
-      "You're subscribed to the Clinic plan. The first charge is on 27/10/2026.",
+      "You're subscribed to the Clinic plan. The first charge is on 27 Oct 2026.",
     )
     expect(
       screen.getByRole('heading', { name: /free trial/i }).nextSibling,
-    ).toHaveTextContent('The Clinic plan starts on 27/10/2026.')
+    ).toHaveTextContent('The Clinic plan starts on 27 Oct 2026.')
     expect(
       within(card('Clinic')).getByRole('button', {
-        name: 'Starts 27/10/2026',
+        name: 'Starts 27 Oct 2026',
       }),
     ).toBeDisabled()
   })
@@ -235,7 +235,7 @@ describe('Subscription page', () => {
       screen.getByRole('button', { name: 'Cancel subscription' }),
     )
     const dialog = screen.getByRole('dialog', { name: 'Cancel subscription?' })
-    expect(dialog).toHaveTextContent('You keep full access until 05/11/2026')
+    expect(dialog).toHaveTextContent('You keep full access until 5 Nov 2026')
     await user.click(
       within(dialog).getByRole('button', { name: 'Cancel subscription' }),
     )

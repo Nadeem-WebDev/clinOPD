@@ -6,7 +6,7 @@ import Pagination from '../components/Pagination.jsx'
 import LoadingState from '../components/LoadingState.jsx'
 import EmptyState from '../components/EmptyState.jsx'
 import ErrorState from '../components/ErrorState.jsx'
-import { formatDateTime, localDateStr, localDaysAgo } from '../utils/date.js'
+import { localDateStr, localDaysAgo } from '../utils/date.js'
 
 // Every action string the app currently writes to the audit log, across
 // all modules - kept here as the filter's option list. Add to this
@@ -120,7 +120,7 @@ export default function AuditLogs() {
               {data.logs.map((log) => (
                 <tr key={log._id}>
                   <td data-label="Time" className="px-4 py-2.5 text-gray-500 dark:text-gray-400">
-                    {formatDateTime(log.createdAt, { seconds: true })}
+                    {new Date(log.createdAt).toLocaleString([], { dateStyle: 'medium', timeStyle: 'medium' })}
                   </td>
                   <td data-label="User" className="px-4 py-2.5 text-gray-900 dark:text-gray-100">
                     {log.userId?.name ?? log.metadata?.by ?? '—'}

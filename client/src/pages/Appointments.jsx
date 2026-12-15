@@ -21,7 +21,7 @@ import LoadingState from '../components/LoadingState.jsx'
 import EmptyState from '../components/EmptyState.jsx'
 import ErrorState from '../components/ErrorState.jsx'
 import WalkInModal from '../components/WalkInModal.jsx'
-import { formatDateTime, localDateStr, addLocalDays } from '../utils/date.js'
+import { localDateStr, addLocalDays } from '../utils/date.js'
 import { DAY_LABELS, formatSessions, sessionsOn, weekdayOf } from '../utils/doctorHours.js'
 
 const CAN_MANAGE = ['owner', 'admin', 'receptionist']
@@ -274,7 +274,10 @@ export default function Appointments() {
           <div className="space-y-3 md:hidden">
             {data.appointments.map((appt) => {
               const isCancelable = ['BOOKED', 'ARRIVED', 'WAITING'].includes(appt.status)
-              const formattedTime = formatDateTime(appt.scheduledAt)
+              const formattedTime = new Date(appt.scheduledAt).toLocaleString('en-IN', {
+                dateStyle: 'medium',
+                timeStyle: 'short',
+              })
               return (
                 <article
                   key={appt._id}
@@ -351,7 +354,10 @@ export default function Appointments() {
                   {data.appointments.map((appt) => (
                     <tr key={appt._id} className="hover:bg-gray-50/80 dark:hover:bg-gray-800/40">
                       <td className="px-4 py-3 text-gray-900 dark:text-gray-100">
-                        {formatDateTime(appt.scheduledAt)}
+                        {new Date(appt.scheduledAt).toLocaleString('en-IN', {
+                          dateStyle: 'medium',
+                          timeStyle: 'short',
+                        })}
                       </td>
                       <td className="px-4 py-3 font-medium">
                         <Link to={`/patients/${appt.patientId?._id}`} className="text-gray-900 hover:underline dark:text-gray-100">

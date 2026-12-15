@@ -19,4 +19,20 @@ export function timeAgo(date) {
   return 'just now'
 }
 
-export { formatDate, formatDateTime } from '../../utils/date.js'
+export function formatDate(date) {
+  return new Date(date).toLocaleDateString(undefined, {
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+  })
+}
+
+export function formatDateTime(date) {
+  return new Date(date).toLocaleString(undefined, {
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+  })
+}
