@@ -1,13 +1,14 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
-import { Plus } from 'lucide-react'
+import { ChevronRight, Phone, Plus } from 'lucide-react'
 import { listPatients } from '../api/patients.js'
 import { useAuth } from '../context/AuthContext.jsx'
 import { useDebouncedValue } from '../hooks/useDebouncedValue.js'
 import SearchInput from '../components/SearchInput.jsx'
 import Pagination from '../components/Pagination.jsx'
 import PatientAvatar from '../components/PatientAvatar.jsx'
+import MobileRecordCard from '../components/MobileRecordCard.jsx'
 import Button from '../components/Button.jsx'
 import LoadingState from '../components/LoadingState.jsx'
 import EmptyState from '../components/EmptyState.jsx'
@@ -53,15 +54,22 @@ export default function Patients() {
         )}
       </div>
 
-      <div className="mb-4 max-w-sm">
-        <SearchInput
-          value={search}
-          onChange={(value) => {
-            setSearch(value)
-            setPage(1)
-          }}
-          placeholder="Search patients…"
-        />
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+        <div className="w-full max-w-sm">
+          <SearchInput
+            value={search}
+            onChange={(value) => {
+              setSearch(value)
+              setPage(1)
+            }}
+            placeholder="Search patients…"
+          />
+        </div>
+        {!isLoading && !isError && data?.pagination?.total > 0 && (
+          <span className="text-xs font-medium text-gray-500 dark:text-gray-400">
+            {data.pagination.total} {data.pagination.total === 1 ? 'patient' : 'patients'}
+          </span>
+        )}
       </div>
 
       {isLoading && <LoadingState label="Loading patients…" />}
@@ -91,51 +99,92 @@ export default function Patients() {
       )}
 
       {!isLoading && !isError && data.patients.length > 0 && (
-        <div className="overflow-x-auto rounded-xl border border-gray-200 dark:border-gray-800">
-          <table className="stack-table w-full text-left text-sm">
-            <thead className="bg-gray-50 text-xs uppercase tracking-wide text-gray-500 dark:bg-gray-900 dark:text-gray-400">
-              <tr>
-                <th className="px-4 py-2 font-medium">Patient</th>
-                <th className="px-4 py-2 font-medium">ID</th>
-                <th className="px-4 py-2 font-medium">Age / Gender</th>
-                <th className="px-4 py-2 font-medium">Phone</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-gray-100 dark:divide-gray-800">
-              {data.patients.map((patient) => (
-                <tr
+        <>
+          {/* Modern card stack on mobile */}
+          <div className="space-y-3 md:hidden">
+            {data.patients.map((patient) => {
+              const age = calculateAge(patient)
+              const meta = [age != null ? `${age} yrs` : null, patient.gender].filter(Boolean).join(' · ')
+              return (
+                <MobileRecordCard
                   key={patient._id}
-                  className="cursor-pointer hover:bg-gray-50 dark:hover:bg-gray-900"
-                >
-                  <td data-cell="title" className="px-4 py-2.5">
-                    <Link
-                      to={`/patients/${patient._id}`}
-                      className="flex items-center gap-3 text-gray-900 dark:text-gray-100"
+                  to={`/patients/${patient._id}`}
+                  leading={<PatientAvatar name={patient.fullName} size={42} />}
+                  title={patient.fullName}
+                  subtitle={<span className="capitalize">{meta || '—'}</span>}
+                  trailing={
+                    <span className="inline-flex rounded-lg bg-blue-50 px-2.5 py-1 font-mono text-xs font-semibold text-blue-700 dark:bg-blue-950/60 dark:text-blue-300">
+                      {patient.patientId}
+                    </span>
+                  }
+                  footerIcon={Phone}
+                  footerLeft={patient.phone || 'No phone'}
+                  footerRight="View profile"
+                />
+              )
+            })}
+            <Pagination
+              page={data.pagination.page}
+              pages={data.pagination.pages}
+              total={data.pagination.total}
+              onPageChange={setPage}
+              className="rounded-2xl border border-t border-gray-200 bg-white dark:border-gray-800 dark:bg-gray-900/90"
+            />
+          </div>
+
+          {/* Desktop table */}
+          <div className="hidden overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm md:block dark:border-gray-800 dark:bg-gray-900/70">
+            <div className="overflow-x-auto">
+              <table className="w-full text-left text-sm">
+                <thead className="border-b border-gray-200 bg-gray-50/80 text-xs uppercase tracking-wide text-gray-500 dark:border-gray-800 dark:bg-gray-900 dark:text-gray-400">
+                  <tr>
+                    <th className="px-4 py-3 font-medium">Patient</th>
+                    <th className="px-4 py-3 font-medium">ID</th>
+                    <th className="px-4 py-3 font-medium">Age / Gender</th>
+                    <th className="px-4 py-3 font-medium">Phone</th>
+                    <th className="w-8 px-3 py-3" aria-hidden="true" />
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-gray-100 dark:divide-gray-800">
+                  {data.patients.map((patient) => (
+                    <tr
+                      key={patient._id}
+                      className="relative cursor-pointer hover:bg-gray-50/80 dark:hover:bg-gray-800/40"
                     >
-                      <PatientAvatar name={patient.fullName} size={28} />
-                      <span className="font-medium">{patient.fullName}</span>
-                    </Link>
-                  </td>
-                  <td data-label="ID" className="px-4 py-2.5 text-gray-500 dark:text-gray-400">
-                    {patient.patientId}
-                  </td>
-                  <td data-label="Age / Gender" className="px-4 py-2.5 text-gray-500 dark:text-gray-400">
-                    {calculateAge(patient) ?? '—'} · {patient.gender}
-                  </td>
-                  <td data-label="Phone" className="px-4 py-2.5 text-gray-500 dark:text-gray-400">
-                    {patient.phone}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-          <Pagination
-            page={data.pagination.page}
-            pages={data.pagination.pages}
-            total={data.pagination.total}
-            onPageChange={setPage}
-          />
-        </div>
+                      <td className="px-4 py-3">
+                        <Link
+                          to={`/patients/${patient._id}`}
+                          className="flex items-center gap-3 text-gray-900 after:absolute after:inset-0 dark:text-gray-100"
+                        >
+                          <PatientAvatar name={patient.fullName} size={28} />
+                          <span className="font-medium">{patient.fullName}</span>
+                        </Link>
+                      </td>
+                      <td className="px-4 py-3 text-gray-500 dark:text-gray-400">
+                        {patient.patientId}
+                      </td>
+                      <td className="px-4 py-3 capitalize text-gray-500 dark:text-gray-400">
+                        {calculateAge(patient) ?? '—'} · {patient.gender}
+                      </td>
+                      <td className="px-4 py-3 text-gray-500 dark:text-gray-400">
+                        {patient.phone}
+                      </td>
+                      <td className="px-3 py-3 text-right text-gray-400" aria-hidden="true">
+                        <ChevronRight size={16} className="inline-block" />
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            <Pagination
+              page={data.pagination.page}
+              pages={data.pagination.pages}
+              total={data.pagination.total}
+              onPageChange={setPage}
+            />
+          </div>
+        </>
       )}
     </div>
   )

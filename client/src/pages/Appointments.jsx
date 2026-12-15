@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { Plus, UserPlus, Pencil } from 'lucide-react'
+import { Clock, Loader2, Pencil, Plus, UserCheck, UserPlus, UserX, X } from 'lucide-react'
 import {
   listAppointments,
   markArrived,
@@ -16,6 +16,7 @@ import StatusBadge, { WalkInTag } from '../components/StatusBadge.jsx'
 import ConfirmDialog from '../components/ConfirmDialog.jsx'
 import Modal from '../components/Modal.jsx'
 import Pagination from '../components/Pagination.jsx'
+import PatientAvatar from '../components/PatientAvatar.jsx'
 import LoadingState from '../components/LoadingState.jsx'
 import EmptyState from '../components/EmptyState.jsx'
 import ErrorState from '../components/ErrorState.jsx'
@@ -27,6 +28,16 @@ const CAN_MANAGE = ['owner', 'admin', 'receptionist']
 
 
 const VIEWS = ['today', 'tomorrow', 'upcoming']
+
+const STATUS_OPTIONS = [
+  { value: 'BOOKED', label: 'Booked' },
+  { value: 'ARRIVED', label: 'Arrived' },
+  { value: 'WAITING', label: 'Waiting' },
+  { value: 'IN_CONSULTATION', label: 'In Consultation' },
+  { value: 'COMPLETED', label: 'Completed' },
+  { value: 'CANCELLED', label: 'Cancelled' },
+  { value: 'NO_SHOW', label: 'No-show' },
+]
 
 export default function Appointments() {
   const { user } = useAuth()
@@ -161,6 +172,7 @@ export default function Appointments() {
         </select>
 
         <select
+          aria-label="Filter by status"
           value={status}
           onChange={(e) => {
             setStatus(e.target.value)
@@ -169,9 +181,9 @@ export default function Appointments() {
           className="form-input form-input-sm w-auto"
         >
           <option value="">Any status</option>
-          {['BOOKED', 'ARRIVED', 'WAITING', 'IN_CONSULTATION', 'COMPLETED', 'CANCELLED', 'NO_SHOW'].map((s) => (
-            <option key={s} value={s}>
-              {s}
+          {STATUS_OPTIONS.map((s) => (
+            <option key={s.value} value={s.value}>
+              {s.label}
             </option>
           ))}
         </select>
@@ -198,86 +210,133 @@ export default function Appointments() {
       )}
 
       {!isLoading && !isError && data.appointments.length > 0 && (
-        <div className="overflow-x-auto rounded-xl border border-gray-200 dark:border-gray-800">
-          <table className="stack-table w-full text-left text-sm">
-            <thead className="bg-gray-50 text-xs uppercase tracking-wide text-gray-500 dark:bg-gray-900 dark:text-gray-400">
-              <tr>
-                <th className="px-4 py-2 font-medium">Time</th>
-                <th className="px-4 py-2 font-medium">Patient</th>
-                <th className="px-4 py-2 font-medium">Doctor</th>
-                <th className="px-4 py-2 font-medium">Status</th>
-                {canManage && <th className="px-4 py-2 font-medium">Actions</th>}
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-gray-100 dark:divide-gray-800">
-              {data.appointments.map((appt) => (
-                <tr key={appt._id}>
-                  <td data-label="Time" className="px-4 py-2.5 text-gray-900 dark:text-gray-100">
-                    {new Date(appt.scheduledAt).toLocaleString([], {
-                      dateStyle: 'medium',
-                      timeStyle: 'short',
-                    })}
-                  </td>
-                  <td data-cell="title" className="px-4 py-2.5">
-                    <Link to={`/patients/${appt.patientId?._id}`} className="text-gray-900 hover:underline dark:text-gray-100">
-                      {appt.patientId?.fullName}
-                    </Link>
-                    <span className="ml-1 text-xs text-gray-400">#{appt.tokenNumber}</span>
-                    {appt.isWalkIn && <WalkInTag />}
-                  </td>
-                  <td data-label="Doctor" className="px-4 py-2.5 text-gray-500 dark:text-gray-400">
-                    Dr. {appt.doctorId?.name}
-                  </td>
-                  <td data-cell="badge" className="px-4 py-2.5">
-                    <StatusBadge status={appt.status} />
-                  </td>
-                  {canManage && (
-                    <td data-cell="actions" className="px-4 py-2.5">
-                      <div className="flex flex-wrap gap-1.5">
-                        {appt.status === 'BOOKED' && (
-                          <>
-                            <Button
-                              variant="secondary"
-                              onClick={() => arriveMutation.mutate(appt._id)}
-                              loading={arriveMutation.isPending && arriveMutation.variables === appt._id}
-                            >
-                              Mark Arrived
-                            </Button>
-                            <Button variant="ghost" onClick={() => setRescheduleTarget(appt)} aria-label="Reschedule">
-                              <Pencil size={14} aria-hidden="true" />
-                            </Button>
-                          </>
-                        )}
-                        {['BOOKED', 'ARRIVED', 'WAITING'].includes(appt.status) && (
-                          <>
-                            <Button
-                              variant="ghost"
-                              onClick={() => setConfirmAction({ type: 'no-show', appointment: appt })}
-                            >
-                              No-show
-                            </Button>
-                            <Button
-                              variant="ghost"
-                              onClick={() => setConfirmAction({ type: 'cancel', appointment: appt })}
-                            >
-                              Cancel
-                            </Button>
-                          </>
-                        )}
+        <>
+          {/* Modern card stack on mobile */}
+          <div className="space-y-3 md:hidden">
+            {data.appointments.map((appt) => {
+              const isCancelable = ['BOOKED', 'ARRIVED', 'WAITING'].includes(appt.status)
+              const formattedTime = new Date(appt.scheduledAt).toLocaleString('en-IN', {
+                dateStyle: 'medium',
+                timeStyle: 'short',
+              })
+              return (
+                <article
+                  key={appt._id}
+                  className="rounded-2xl border border-gray-200/90 bg-white p-4 shadow-sm dark:border-gray-800 dark:bg-gray-900/90"
+                >
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="flex min-w-0 items-center gap-3">
+                      <PatientAvatar name={appt.patientId?.fullName} size={40} />
+                      <div className="min-w-0">
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          <Link
+                            to={`/patients/${appt.patientId?._id}`}
+                            className="truncate text-[0.9375rem] font-semibold text-gray-900 hover:underline dark:text-gray-100"
+                          >
+                            {appt.patientId?.fullName}
+                          </Link>
+                          <span className="rounded-md bg-gray-100 px-1.5 py-0.5 text-[11px] font-semibold text-gray-600 dark:bg-gray-800 dark:text-gray-300">
+                            #{appt.tokenNumber}
+                          </span>
+                          {appt.isWalkIn && <WalkInTag />}
+                        </div>
+                        <p className="mt-0.5 truncate text-xs text-gray-500 dark:text-gray-400">
+                          Dr. {appt.doctorId?.name}
+                        </p>
                       </div>
-                    </td>
+                    </div>
+                    <div className="shrink-0">
+                      <StatusBadge status={appt.status} />
+                    </div>
+                  </div>
+
+                  <div className="mt-3 flex items-center gap-2 rounded-xl bg-gray-50 px-3 py-2 text-xs text-gray-700 dark:bg-gray-800/60 dark:text-gray-300">
+                    <Clock size={14} className="shrink-0 text-blue-600 dark:text-blue-400" aria-hidden="true" />
+                    <span className="font-medium">{formattedTime}</span>
+                  </div>
+
+                  {canManage && isCancelable && (
+                    <div className="mt-3 border-t border-gray-100 pt-3 dark:border-gray-800/80">
+                      <AppointmentActions
+                        appt={appt}
+                        variant="mobile"
+                        arriveMutation={arriveMutation}
+                        onReschedule={setRescheduleTarget}
+                        onConfirm={setConfirmAction}
+                      />
+                    </div>
                   )}
-                </tr>
-              ))}
-            </tbody>
-          </table>
-          <Pagination
-            page={data.pagination.page}
-            pages={data.pagination.pages}
-            total={data.pagination.total}
-            onPageChange={setPage}
-          />
-        </div>
+                </article>
+              )
+            })}
+            <Pagination
+              page={data.pagination.page}
+              pages={data.pagination.pages}
+              total={data.pagination.total}
+              onPageChange={setPage}
+              className="rounded-2xl border border-t border-gray-200 bg-white dark:border-gray-800 dark:bg-gray-900/90"
+            />
+          </div>
+
+          {/* Desktop table */}
+          <div className="hidden overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm md:block dark:border-gray-800 dark:bg-gray-900/70">
+            <div className="overflow-x-auto">
+              <table className="w-full text-left text-sm">
+                <thead className="border-b border-gray-200 bg-gray-50/80 text-xs uppercase tracking-wide text-gray-500 dark:border-gray-800 dark:bg-gray-900 dark:text-gray-400">
+                  <tr>
+                    <th className="px-4 py-3 font-medium">Time</th>
+                    <th className="px-4 py-3 font-medium">Patient</th>
+                    <th className="px-4 py-3 font-medium">Doctor</th>
+                    <th className="px-4 py-3 font-medium">Status</th>
+                    {canManage && <th className="px-4 py-3 font-medium">Actions</th>}
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-gray-100 dark:divide-gray-800">
+                  {data.appointments.map((appt) => (
+                    <tr key={appt._id} className="hover:bg-gray-50/80 dark:hover:bg-gray-800/40">
+                      <td className="px-4 py-3 text-gray-900 dark:text-gray-100">
+                        {new Date(appt.scheduledAt).toLocaleString('en-IN', {
+                          dateStyle: 'medium',
+                          timeStyle: 'short',
+                        })}
+                      </td>
+                      <td className="px-4 py-3 font-medium">
+                        <Link to={`/patients/${appt.patientId?._id}`} className="text-gray-900 hover:underline dark:text-gray-100">
+                          {appt.patientId?.fullName}
+                        </Link>
+                        <span className="ml-1 text-xs text-gray-400">#{appt.tokenNumber}</span>
+                        {appt.isWalkIn && <WalkInTag />}
+                      </td>
+                      <td className="px-4 py-3 text-gray-500 dark:text-gray-400">
+                        Dr. {appt.doctorId?.name}
+                      </td>
+                      <td className="px-4 py-3">
+                        <StatusBadge status={appt.status} />
+                      </td>
+                      {canManage && (
+                        <td className="px-4 py-3">
+                          <AppointmentActions
+                            appt={appt}
+                            variant="desktop"
+                            arriveMutation={arriveMutation}
+                            onReschedule={setRescheduleTarget}
+                            onConfirm={setConfirmAction}
+                          />
+                        </td>
+                      )}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            <Pagination
+              page={data.pagination.page}
+              pages={data.pagination.pages}
+              total={data.pagination.total}
+              onPageChange={setPage}
+            />
+          </div>
+        </>
       )}
 
       <WalkInModal open={walkInOpen} onClose={() => setWalkInOpen(false)} />
@@ -325,6 +384,66 @@ export default function Appointments() {
         }
         onCancel={() => setRescheduleOutside(null)}
       />
+    </div>
+  )
+}
+
+function AppointmentActions({ appt, variant, arriveMutation, onReschedule, onConfirm }) {
+  const isBooked = appt.status === 'BOOKED'
+  const isCancelable = ['BOOKED', 'ARRIVED', 'WAITING'].includes(appt.status)
+  if (!isCancelable) return null
+
+  const isMobile = variant === 'mobile'
+  const arriving = arriveMutation.isPending && arriveMutation.variables === appt._id
+  const iconSize = isMobile ? 14 : 13
+  const baseBtn = `inline-flex items-center justify-center gap-1.5 rounded-lg border text-xs font-medium transition active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60 ${
+    isMobile ? 'h-9 w-full px-3' : 'h-8 whitespace-nowrap px-2.5'
+  }`
+
+  return (
+    <div className={isMobile ? 'grid grid-cols-2 gap-2' : 'flex items-center gap-1.5'}>
+      {isBooked && (
+        <>
+          <button
+            type="button"
+            disabled={arriving}
+            onClick={() => arriveMutation.mutate(appt._id)}
+            className={`${baseBtn} border-emerald-200 bg-emerald-50 font-semibold text-emerald-700 hover:bg-emerald-100 dark:border-emerald-500/30 dark:bg-emerald-500/15 dark:text-emerald-300 dark:hover:bg-emerald-500/25`}
+          >
+            {arriving ? (
+              <Loader2 size={iconSize} className="animate-spin" aria-hidden="true" />
+            ) : (
+              <UserCheck size={iconSize} aria-hidden="true" />
+            )}
+            Mark Arrived
+          </button>
+          <button
+            type="button"
+            onClick={() => onReschedule(appt)}
+            aria-label="Reschedule"
+            className={`${baseBtn} border-gray-200 bg-white text-gray-700 hover:bg-gray-50 dark:border-gray-700/80 dark:bg-gray-800/70 dark:text-gray-200 dark:hover:bg-gray-800`}
+          >
+            <Pencil size={iconSize} aria-hidden="true" />
+            Reschedule
+          </button>
+        </>
+      )}
+      <button
+        type="button"
+        onClick={() => onConfirm({ type: 'no-show', appointment: appt })}
+        className={`${baseBtn} border-gray-200 bg-white text-gray-700 hover:border-amber-200 hover:bg-amber-50 hover:text-amber-700 dark:border-gray-700/80 dark:bg-gray-800/70 dark:text-gray-200 dark:hover:border-amber-500/30 dark:hover:bg-amber-500/15 dark:hover:text-amber-300`}
+      >
+        <UserX size={iconSize} aria-hidden="true" />
+        No-show
+      </button>
+      <button
+        type="button"
+        onClick={() => onConfirm({ type: 'cancel', appointment: appt })}
+        className={`${baseBtn} border-red-200/80 bg-red-50/70 text-red-600 hover:bg-red-100/80 dark:border-red-500/25 dark:bg-red-500/10 dark:text-red-400 dark:hover:bg-red-500/20`}
+      >
+        <X size={iconSize} aria-hidden="true" />
+        Cancel
+      </button>
     </div>
   )
 }

@@ -11,6 +11,7 @@ export default function MobileRecordCard({
   title,
   subtitle,
   trailing,
+  footerIcon: FooterIcon = Calendar,
   footerLeft,
   footerRight = 'Open',
   children,
@@ -41,7 +42,7 @@ export default function MobileRecordCard({
 
       <div className="mt-3.5 flex items-center justify-between gap-2 border-t border-gray-100 pt-2.5 text-xs text-gray-500 dark:border-gray-800/80 dark:text-gray-400">
         <span className="inline-flex min-w-0 items-center gap-1.5 truncate">
-          <Calendar
+          <FooterIcon
             size={13}
             className="shrink-0 text-gray-400 dark:text-gray-500"
             aria-hidden="true"
