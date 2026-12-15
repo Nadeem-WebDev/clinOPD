@@ -199,4 +199,35 @@ describe('SharePdfActions', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent(/Use Download PDF below/i)
     expect(screen.getByRole('button', { name: /download pdf/i })).toBeInTheDocument()
   })
+
+  it('strips /api/v1 when pdfUrl is a production relative path so apiClient baseURL is not duplicated', async () => {
+    const shareMock = vi.fn().mockResolvedValue()
+    Object.defineProperty(navigator, 'share', { value: shareMock, configurable: true })
+    Object.defineProperty(navigator, 'canShare', { value: () => true, configurable: true })
+    apiClient.get.mockResolvedValue({
+      data: new Blob(['%PDF-1.4'], { type: 'application/pdf' }),
+    })
+
+    function ProdPathHarness() {
+      const share = usePdfShare({
+        onCreateShareLink: vi.fn(),
+        pdfUrl: '/api/v1/consultations/c1/pdf',
+        fileName: 'consultation-c1.pdf',
+        shareTitle: 'Consultation Summary',
+      })
+      return <SharePdfButtons share={share} />
+    }
+
+    const user = userEvent.setup()
+    renderWithProviders(<ProdPathHarness />)
+
+    await user.click(screen.getByRole('button', { name: /share pdf file/i }))
+
+    await waitFor(() =>
+      expect(apiClient.get).toHaveBeenCalledWith('/consultations/c1/pdf', {
+        responseType: 'blob',
+      }),
+    )
+    expect(shareMock).toHaveBeenCalled()
+  })
 })

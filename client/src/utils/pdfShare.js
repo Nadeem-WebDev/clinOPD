@@ -1,5 +1,20 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import apiClient from '../api/client.js'
+import apiClient, { API_BASE_URL } from '../api/client.js'
+
+function toApiRequestUrl(pdfUrl) {
+  // *PdfUrl helpers prepend API_BASE_URL so <a href> works directly; in prod
+  // API_BASE_URL is '/api/v1', which apiClient.defaults.baseURL would duplicate.
+  if (pdfUrl.startsWith('/')) {
+    const base = API_BASE_URL.replace(/\/+$/, '')
+    if (base.startsWith('/') && pdfUrl.startsWith(`${base}/`)) {
+      return pdfUrl.slice(base.length)
+    }
+    if (pdfUrl.startsWith('/api/v1/')) {
+      return pdfUrl.slice('/api/v1'.length)
+    }
+  }
+  return pdfUrl
+}
 
 /**
  * Returns true when the current browser supports sharing a real PDF File
@@ -39,7 +54,7 @@ async function extractErrorMessage(err) {
 }
 
 async function fetchPdfAsFile(pdfUrl, fileName) {
-  const response = await apiClient.get(pdfUrl, { responseType: 'blob' })
+  const response = await apiClient.get(toApiRequestUrl(pdfUrl), { responseType: 'blob' })
   const raw = response.data
   if (raw instanceof Blob && raw.type && raw.type.includes('application/json')) {
     const parsed = JSON.parse(await raw.text())
