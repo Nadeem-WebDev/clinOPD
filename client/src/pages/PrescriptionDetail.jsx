@@ -17,6 +17,7 @@ import { usePdfShare } from '../utils/pdfShare.js'
 import LoadingState from '../components/LoadingState.jsx'
 import ErrorState from '../components/ErrorState.jsx'
 import BackButton from '../components/BackButton.jsx'
+import { formatDateTime } from '../utils/date.js'
 
 export default function PrescriptionDetail() {
   const { id } = useParams()
@@ -73,7 +74,7 @@ export default function PrescriptionDetail() {
             Prescription — {prescription.patientId?.fullName}
           </h1>
           <p className="mt-0.5 text-sm text-gray-500 dark:text-gray-400">
-            Dr. {prescription.doctorId?.name} · {new Date(prescription.createdAt).toLocaleString()}
+            Dr. {prescription.doctorId?.name} · {formatDateTime(prescription.createdAt)}
           </p>
         </div>
         <div className="grid w-full grid-cols-1 gap-2 min-[360px]:grid-cols-2 sm:flex sm:flex-wrap sm:items-center sm:justify-between">

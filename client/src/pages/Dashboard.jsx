@@ -27,6 +27,7 @@ import PatientAvatar from '../components/PatientAvatar.jsx'
 import LoadingState from '../components/LoadingState.jsx'
 import EmptyState from '../components/EmptyState.jsx'
 import ErrorState from '../components/ErrorState.jsx'
+import { formatDate, formatDateTime } from '../utils/date.js'
 
 function money(n) {
   return `₹${(Number(n) || 0).toLocaleString(undefined, { maximumFractionDigits: 0 })}`
@@ -89,7 +90,7 @@ function FollowUpsDueCard() {
                 </div>
                 <span className="flex shrink-0 items-center gap-1 text-xs text-gray-400 dark:text-gray-500">
                   <CalendarClock size={12} aria-hidden="true" />
-                  {new Date(c.followUpDate).toLocaleDateString()}
+                  {formatDate(c.followUpDate)}
                 </span>
               </li>
             ))}
@@ -137,7 +138,7 @@ function AdminDashboard({ dash }) {
                 >
                   <span className="text-gray-900 dark:text-gray-100">{a.patientId?.fullName}</span>
                   <span className="text-gray-400 dark:text-gray-500">
-                    {new Date(a.scheduledAt).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' })}
+                    {formatDateTime(a.scheduledAt)}
                   </span>
                 </li>
               ))}

@@ -21,6 +21,7 @@ import { useAuth } from '../context/AuthContext.jsx'
 import LoadingState from '../components/LoadingState.jsx'
 import ErrorState from '../components/ErrorState.jsx'
 import BackButton from '../components/BackButton.jsx'
+import { formatDateTime } from '../utils/date.js'
 
 // Only owner/admin can actually create invoices (see invoice.routes.js) -
 // a doctor can view this page but would just hit a 403, so the button
@@ -81,7 +82,7 @@ export default function ConsultationDetail() {
             Consultation — {consultation.patientId?.fullName}
           </h1>
           <p className="mt-0.5 text-sm text-gray-500 dark:text-gray-400">
-            Dr. {consultation.doctorId?.name} · {new Date(consultation.createdAt).toLocaleString()}
+            Dr. {consultation.doctorId?.name} · {formatDateTime(consultation.createdAt)}
           </p>
         </div>
         <div className="grid w-full grid-cols-1 gap-2 min-[360px]:grid-cols-2 sm:flex sm:flex-wrap sm:items-center sm:justify-between">

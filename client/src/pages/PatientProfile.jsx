@@ -20,7 +20,7 @@ import DocumentList from '../components/DocumentList.jsx'
 import LoadingState from '../components/LoadingState.jsx'
 import ErrorState from '../components/ErrorState.jsx'
 import EmptyState from '../components/EmptyState.jsx'
-import { localDateStr } from '../utils/date.js'
+import { formatDate, formatDateTime, localDateStr } from '../utils/date.js'
 
 const CAN_EDIT = ['owner', 'admin', 'receptionist', 'nurse']
 // Gated to owner/admin/doctor - the spec's "don't expose medical notes to
@@ -77,7 +77,6 @@ function RecordLink({ to, title, meta }) {
   )
 }
 
-const formatDate = (value) => new Date(value).toLocaleDateString([], { dateStyle: 'medium' })
 const chipClass =
   'inline-flex items-center gap-1.5 rounded-md border border-gray-200 px-2 py-1 text-xs text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:text-gray-300 dark:hover:bg-gray-800'
 
@@ -91,7 +90,7 @@ function VisitItem({ visit }) {
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
           <p className="font-medium text-gray-900 dark:text-gray-100">
-            {new Date(visit.date).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' })}
+            {formatDateTime(visit.date)}
             {visit.isWalkIn && <WalkInTag />}
           </p>
           <p className="text-xs text-gray-500 dark:text-gray-400">
@@ -305,7 +304,7 @@ export default function PatientProfile() {
                 key={c._id}
                 to={`/consultations/${c._id}`}
                 title={c.diagnosis || 'No diagnosis recorded'}
-                meta={`${new Date(c.createdAt).toLocaleDateString()} · Dr. ${c.doctorId?.name}`}
+                meta={`${formatDate(c.createdAt)} · Dr. ${c.doctorId?.name}`}
               />
             )}
           />
@@ -324,7 +323,7 @@ export default function PatientProfile() {
                 key={p._id}
                 to={`/prescriptions/${p._id}`}
                 title={p.medicines.map((m) => m.name).join(', ')}
-                meta={`${new Date(p.createdAt).toLocaleDateString()} · ${p.finalized ? 'Finalized' : 'Draft'}`}
+                meta={`${formatDate(p.createdAt)} · ${p.finalized ? 'Finalized' : 'Draft'}`}
               />
             )}
           />
@@ -348,7 +347,7 @@ export default function PatientProfile() {
                     {inv.invoiceNumber} · {inv.total.toFixed(2)}
                   </span>
                   <span className="flex items-center gap-2 text-gray-400 dark:text-gray-500">
-                    {new Date(inv.createdAt).toLocaleDateString()}
+                    {formatDate(inv.createdAt)}
                     <StatusBadge status={inv.paymentStatus} />
                   </span>
                 </Link>
@@ -395,10 +394,7 @@ export default function PatientProfile() {
               <RecordLink
                 key={appointment._id}
                 to={`/appointments?date=${localDateStr(appointment.scheduledAt)}`}
-                title={new Date(appointment.scheduledAt).toLocaleString([], {
-                  dateStyle: 'medium',
-                  timeStyle: 'short',
-                })}
+                title={formatDateTime(appointment.scheduledAt)}
                 meta={`Dr. ${appointment.doctorId?.name} · ${appointment.status}`}
               />
             )}

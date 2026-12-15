@@ -23,6 +23,7 @@ import { SharePdfButtons, SharePdfStatus } from '../components/SharePdfActions.j
 import { usePdfShare } from '../utils/pdfShare.js'
 import { fromInvoice, toInvoicePayload, paymentFormSchema, PAYMENT_METHODS } from '../schemas/invoice.js'
 import LoadingState from '../components/LoadingState.jsx'
+import { formatDate } from '../utils/date.js'
 import ErrorState from '../components/ErrorState.jsx'
 import BackButton from '../components/BackButton.jsx'
 
@@ -189,7 +190,7 @@ export default function InvoiceDetail() {
           <p className="mt-0.5 text-sm text-gray-500 dark:text-gray-400">
             {invoice.patientId?.fullName}
             {invoice.doctorId?.name ? ` · Dr. ${invoice.doctorId.name}` : ''} ·{' '}
-            {new Date(invoice.createdAt).toLocaleDateString()}
+            {formatDate(invoice.createdAt)}
           </p>
         </div>
         <div className="grid w-full grid-cols-1 gap-2 min-[360px]:grid-cols-2 sm:flex sm:flex-wrap sm:items-center sm:justify-between">
@@ -250,7 +251,7 @@ export default function InvoiceDetail() {
             {payments.map((p) => (
               <li key={p._id} className="flex justify-between px-3 py-2 text-sm">
                 <span className="text-gray-700 dark:text-gray-300">
-                  {new Date(p.paidAt).toLocaleDateString()} · {p.method}
+                  {formatDate(p.paidAt)} · {p.method}
                 </span>
                 <span className="font-medium text-gray-900 dark:text-gray-100">{money(p.amount)}</span>
               </li>
@@ -259,7 +260,7 @@ export default function InvoiceDetail() {
             {invoice.paymentStatus === 'REFUNDED' && invoice.refundedAt && (
               <li className="flex justify-between gap-3 px-3 py-2 text-sm">
                 <span className="text-red-700 dark:text-red-400">
-                  {new Date(invoice.refundedAt).toLocaleDateString()} · Refunded
+                  {formatDate(invoice.refundedAt)} · Refunded
                 </span>
                 <span className="font-medium text-red-700 dark:text-red-400">
                   −{money(invoice.refundedAmount)}

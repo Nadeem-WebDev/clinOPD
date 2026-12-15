@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { FileText, Image as ImageIcon, ExternalLink, Trash2 } from 'lucide-react'
 import Button from './Button.jsx'
 import ConfirmDialog from './ConfirmDialog.jsx'
+import { formatDate } from '../utils/date.js'
 
 function icon(mimeType) {
   return mimeType === 'application/pdf' ? FileText : ImageIcon
@@ -50,7 +51,7 @@ export default function DocumentList({ documents, onView, onDelete, showPatient 
                 </p>
                 <p className="truncate text-xs text-gray-400 dark:text-gray-500">
                   {doc.originalFilename} · {formatSize(doc.fileSize)} · {doc.uploadedBy?.name} ·{' '}
-                  {new Date(doc.createdAt).toLocaleDateString()}
+                  {formatDate(doc.createdAt)}
                 </p>
               </div>
               <Button variant="ghost" onClick={() => onView(doc._id)} aria-label="View">

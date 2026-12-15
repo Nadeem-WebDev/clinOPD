@@ -3,6 +3,7 @@ import { AlertTriangle } from 'lucide-react'
 import { getPatient } from '../api/patients.js'
 import { listConsultations } from '../api/consultations.js'
 import PatientAvatar from './PatientAvatar.jsx'
+import { formatDate } from '../utils/date.js'
 
 // Gives the doctor the context the spec calls for at the top of the
 // consultation screen: patient info, allergies, medical history, and
@@ -73,7 +74,7 @@ export default function PatientContextPanel({ patientId }) {
           {history?.consultations.map((c) => (
             <li key={c._id} className="text-sm text-gray-700 dark:text-gray-300">
               <span className="text-gray-400 dark:text-gray-500">
-                {new Date(c.createdAt).toLocaleDateString()}
+                {formatDate(c.createdAt)}
               </span>{' '}
               — {c.diagnosis || 'No diagnosis recorded'}
             </li>

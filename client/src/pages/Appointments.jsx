@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Clock, Loader2, Pencil, Plus, UserCheck, UserPlus, UserX, X } from 'lucide-react'
 import {
@@ -21,13 +21,13 @@ import LoadingState from '../components/LoadingState.jsx'
 import EmptyState from '../components/EmptyState.jsx'
 import ErrorState from '../components/ErrorState.jsx'
 import WalkInModal from '../components/WalkInModal.jsx'
-import { localDateStr, addLocalDays } from '../utils/date.js'
+import { formatDateTime, localDateStr, addLocalDays } from '../utils/date.js'
 import { DAY_LABELS, formatSessions, sessionsOn, weekdayOf } from '../utils/doctorHours.js'
 
 const CAN_MANAGE = ['owner', 'admin', 'receptionist']
 
 
-const VIEWS = ['today', 'tomorrow', 'upcoming']
+const VIEWS = ['today', 'tomorrow', 'upcoming', 'custom']
 
 const STATUS_OPTIONS = [
   { value: 'BOOKED', label: 'Booked' },
@@ -42,7 +42,11 @@ const STATUS_OPTIONS = [
 export default function Appointments() {
   const { user } = useAuth()
   const queryClient = useQueryClient()
-  const [view, setView] = useState('today')
+  const [searchParams] = useSearchParams()
+  const initialDateParam = searchParams.get('date') || ''
+  const [view, setView] = useState(initialDateParam ? 'custom' : 'today')
+  const [customFrom, setCustomFrom] = useState(() => initialDateParam || localDateStr())
+  const [customTo, setCustomTo] = useState(() => initialDateParam || localDateStr())
   const [doctorId, setDoctorId] = useState('')
   const [status, setStatus] = useState('')
   const [page, setPage] = useState(1)
@@ -57,8 +61,12 @@ export default function Appointments() {
     const today = new Date()
     if (view === 'today') return { date: localDateStr(today) }
     if (view === 'tomorrow') return { date: localDateStr(addLocalDays(today, 1)) }
+    if (view === 'custom') {
+      if (customFrom && customTo && customFrom === customTo) return { date: customFrom }
+      return { from: customFrom || undefined, to: customTo || undefined }
+    }
     return { from: localDateStr(today) } // upcoming
-  }, [view])
+  }, [view, customFrom, customTo])
 
   const queryParams = { ...dateParams, doctorId: doctorId || undefined, status: status || undefined, page, limit: 20 }
 
@@ -116,17 +124,21 @@ export default function Appointments() {
 
   return (
     <div>
-      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+      <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <h1 className="text-xl font-semibold text-gray-900 dark:text-gray-100">Appointments</h1>
         {canManage && (
-          <div className="flex gap-2">
-            <Button variant="secondary" onClick={() => setWalkInOpen(true)}>
-              <UserPlus size={16} aria-hidden="true" />
+          <div className="grid w-full grid-cols-2 gap-2 sm:flex sm:w-auto">
+            <Button
+              variant="secondary"
+              onClick={() => setWalkInOpen(true)}
+              className="w-full whitespace-nowrap px-3 text-xs sm:w-auto sm:px-4 sm:text-sm"
+            >
+              <UserPlus size={15} aria-hidden="true" />
               Walk-in
             </Button>
-            <Link to="/appointments/new">
-              <Button>
-                <Plus size={16} aria-hidden="true" />
+            <Link to="/appointments/new" className="block w-full sm:w-auto">
+              <Button className="w-full whitespace-nowrap px-3 text-xs sm:w-auto sm:px-4 sm:text-sm">
+                <Plus size={15} aria-hidden="true" />
                 Book Appointment
               </Button>
             </Link>
@@ -134,8 +146,8 @@ export default function Appointments() {
         )}
       </div>
 
-      <div className="mb-4 flex flex-wrap items-center gap-3">
-        <div className="flex rounded-lg border border-gray-200 p-1 dark:border-gray-800">
+      <div className="mb-4 flex flex-col gap-2.5 sm:flex-row sm:flex-wrap sm:items-center sm:gap-3">
+        <div className="grid w-full grid-cols-4 gap-1 rounded-xl border border-gray-200/90 bg-gray-100/70 p-1 sm:flex sm:w-auto dark:border-gray-800 dark:bg-gray-900/90">
           {VIEWS.map((v) => (
             <button
               key={v}
@@ -144,10 +156,10 @@ export default function Appointments() {
                 setView(v)
                 setPage(1)
               }}
-              className={`rounded-md px-3 py-1.5 text-sm font-medium capitalize transition-colors ${
+              className={`rounded-lg px-2 py-2 text-xs font-medium capitalize transition-colors sm:px-3.5 sm:py-1.5 sm:text-sm ${
                 view === v
-                  ? 'bg-blue-600 text-white'
-                  : 'text-gray-600 hover:bg-gray-100 dark:text-gray-400 dark:hover:bg-gray-800'
+                  ? 'bg-blue-600 text-white shadow-sm'
+                  : 'text-gray-600 hover:bg-white/70 hover:text-gray-900 dark:text-gray-400 dark:hover:bg-gray-800/80 dark:hover:text-gray-200'
               }`}
             >
               {v}
@@ -155,38 +167,85 @@ export default function Appointments() {
           ))}
         </div>
 
-        <select
-          value={doctorId}
-          onChange={(e) => {
-            setDoctorId(e.target.value)
-            setPage(1)
-          }}
-          className="form-input form-input-sm w-auto"
-        >
-          <option value="">All doctors</option>
-          {doctors.map((d) => (
-            <option key={d._id} value={d._id}>
-              Dr. {d.name}
-            </option>
-          ))}
-        </select>
+        {view === 'custom' && (
+          <div className="grid w-full grid-cols-2 gap-2 text-sm sm:flex sm:w-auto sm:items-center">
+            <div className="min-w-0">
+              <span className="mb-1 block text-[11px] font-medium uppercase tracking-wide text-gray-500 sm:hidden dark:text-gray-400">
+                From
+              </span>
+              <input
+                type="date"
+                aria-label="From date"
+                value={customFrom}
+                onChange={(e) => {
+                  const next = e.target.value
+                  setCustomFrom(next)
+                  if (next && (customTo === customFrom || customTo < next)) {
+                    setCustomTo(next)
+                  }
+                  setPage(1)
+                }}
+                className="form-input form-input-sm h-9 w-full min-w-0 rounded-xl sm:h-auto sm:w-auto sm:rounded-lg"
+              />
+            </div>
+            <span className="hidden text-gray-400 sm:inline">to</span>
+            <div className="min-w-0">
+              <span className="mb-1 block text-[11px] font-medium uppercase tracking-wide text-gray-500 sm:hidden dark:text-gray-400">
+                To
+              </span>
+              <input
+                type="date"
+                aria-label="To date"
+                min={customFrom || undefined}
+                value={customTo}
+                onChange={(e) => {
+                  const next = e.target.value
+                  setCustomTo(next)
+                  if (next && customFrom && next < customFrom) {
+                    setCustomFrom(next)
+                  }
+                  setPage(1)
+                }}
+                className="form-input form-input-sm h-9 w-full min-w-0 rounded-xl sm:h-auto sm:w-auto sm:rounded-lg"
+              />
+            </div>
+          </div>
+        )}
 
-        <select
-          aria-label="Filter by status"
-          value={status}
-          onChange={(e) => {
-            setStatus(e.target.value)
-            setPage(1)
-          }}
-          className="form-input form-input-sm w-auto"
-        >
-          <option value="">Any status</option>
-          {STATUS_OPTIONS.map((s) => (
-            <option key={s.value} value={s.value}>
-              {s.label}
-            </option>
-          ))}
-        </select>
+        <div className="grid w-full grid-cols-2 gap-2 sm:contents">
+          <select
+            value={doctorId}
+            onChange={(e) => {
+              setDoctorId(e.target.value)
+              setPage(1)
+            }}
+            className="form-input form-input-sm h-9 w-full min-w-0 rounded-xl text-xs sm:h-auto sm:w-auto sm:rounded-lg sm:text-sm"
+          >
+            <option value="">All doctors</option>
+            {doctors.map((d) => (
+              <option key={d._id} value={d._id}>
+                Dr. {d.name}
+              </option>
+            ))}
+          </select>
+
+          <select
+            aria-label="Filter by status"
+            value={status}
+            onChange={(e) => {
+              setStatus(e.target.value)
+              setPage(1)
+            }}
+            className="form-input form-input-sm h-9 w-full min-w-0 rounded-xl text-xs sm:h-auto sm:w-auto sm:rounded-lg sm:text-sm"
+          >
+            <option value="">Any status</option>
+            {STATUS_OPTIONS.map((s) => (
+              <option key={s.value} value={s.value}>
+                {s.label}
+              </option>
+            ))}
+          </select>
+        </div>
       </div>
 
       {isLoading && <LoadingState label="Loading appointments…" />}
@@ -215,10 +274,7 @@ export default function Appointments() {
           <div className="space-y-3 md:hidden">
             {data.appointments.map((appt) => {
               const isCancelable = ['BOOKED', 'ARRIVED', 'WAITING'].includes(appt.status)
-              const formattedTime = new Date(appt.scheduledAt).toLocaleString('en-IN', {
-                dateStyle: 'medium',
-                timeStyle: 'short',
-              })
+              const formattedTime = formatDateTime(appt.scheduledAt)
               return (
                 <article
                   key={appt._id}
@@ -295,10 +351,7 @@ export default function Appointments() {
                   {data.appointments.map((appt) => (
                     <tr key={appt._id} className="hover:bg-gray-50/80 dark:hover:bg-gray-800/40">
                       <td className="px-4 py-3 text-gray-900 dark:text-gray-100">
-                        {new Date(appt.scheduledAt).toLocaleString('en-IN', {
-                          dateStyle: 'medium',
-                          timeStyle: 'short',
-                        })}
+                        {formatDateTime(appt.scheduledAt)}
                       </td>
                       <td className="px-4 py-3 font-medium">
                         <Link to={`/patients/${appt.patientId?._id}`} className="text-gray-900 hover:underline dark:text-gray-100">

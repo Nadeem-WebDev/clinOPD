@@ -31,6 +31,7 @@ import ErrorState from '../components/ErrorState.jsx'
 import { getClinicSettings, updateClinicSettings, uploadClinicLogo, removeClinicLogo } from '../api/clinic.js'
 import { getBilling } from '../api/billing.js'
 import { billingSummaryLine } from '../utils/billing.js'
+import { formatDateTimeInZone } from '../utils/date.js'
 import { clinicSettingsFormSchema, fromClinic, toClinicPayload, DAYS_OF_WEEK, timeZoneOptions } from '../schemas/clinic.js'
 
 const inputClass = 'form-input'
@@ -375,11 +376,7 @@ export default function Settings() {
   let timezoneHint = 'Decides which day counts as "today" for the queue, token numbers, dashboard and reports.'
   if (selectedTimezone) {
     try {
-      const now = new Intl.DateTimeFormat(undefined, {
-        timeZone: selectedTimezone,
-        dateStyle: 'medium',
-        timeStyle: 'short',
-      }).format(new Date())
+      const now = formatDateTimeInZone(new Date(), selectedTimezone)
       timezoneHint = `It is ${now} there. ${timezoneHint}`
     } catch {
       // Unknown to this browser - the server still validates it on save.
