@@ -646,7 +646,7 @@ Rules for editing it:
   about features that don't exist.
 - **The plans are the real ones.** `PLANS` at the top of `Landing.jsx`
   repeats the prices and limits in `server/src/config/plans.js` (Starter
-  ₹499, Clinic ₹999, Multi-doctor ₹1,999 a month) - change both together.
+  ₹699, Clinic ₹1,499, Multi-doctor ₹1,999 a month) - change both together.
   The page promises the 14-day free trial (see
   [Subscriptions](#subscriptions-razorpay)).
 - **Contact buttons come from build-time settings:** `VITE_CONTACT_EMAIL`
@@ -1330,8 +1330,8 @@ Autopay). Everything is behind `BILLING_ENABLED`: until it is exactly
 
 | Plan | Price | Doctors | Other staff | WhatsApp & email |
 |---|---|---|---|---|
-| Starter | ₹499/month | 1 | 2 | no |
-| Clinic | ₹999/month | 3 | unlimited | yes |
+| Starter | ₹699/month | 1 | 2 | no |
+| Clinic | ₹1,499/month | 3 | unlimited | yes |
 | Multi-doctor | ₹1,999/month | 5 | unlimited | yes |
 
 Limits count **active** accounts and never the owner; "other staff" is

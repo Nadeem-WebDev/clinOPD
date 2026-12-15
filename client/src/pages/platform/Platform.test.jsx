@@ -84,8 +84,8 @@ const DETAIL = {
     readOnlyFrom: null,
     usage: { doctors: 1, staff: 1 },
     plans: [
-      { code: 'starter', name: 'Starter', pricePaise: 49900, maxDoctors: 1, maxStaff: 2, messaging: false, available: true },
-      { code: 'clinic', name: 'Clinic', pricePaise: 99900, maxDoctors: 3, maxStaff: null, messaging: true, available: true },
+      { code: 'starter', name: 'Starter', pricePaise: 69900, maxDoctors: 1, maxStaff: 2, messaging: false, available: true },
+      { code: 'clinic', name: 'Clinic', pricePaise: 149900, maxDoctors: 3, maxStaff: null, messaging: true, available: true },
       { code: 'multi', name: 'Multi-doctor', pricePaise: 199900, maxDoctors: 5, maxStaff: null, messaging: true, available: true },
     ],
     subscriptions: [],

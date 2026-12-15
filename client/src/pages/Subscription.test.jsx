@@ -14,7 +14,7 @@ const PLANS = [
   {
     code: 'starter',
     name: 'Starter',
-    pricePaise: 49900,
+    pricePaise: 69900,
     maxDoctors: 1,
     maxStaff: 2,
     messaging: false,
@@ -23,7 +23,7 @@ const PLANS = [
   {
     code: 'clinic',
     name: 'Clinic',
-    pricePaise: 99900,
+    pricePaise: 149900,
     maxDoctors: 3,
     maxStaff: null,
     messaging: true,
@@ -74,7 +74,7 @@ describe('Subscription page', () => {
     expect(
       screen.getByText('Using: 1 doctor of 5 · 2 staff'),
     ).toBeInTheDocument()
-    expect(within(card('Starter')).getByText('₹499')).toBeInTheDocument()
+    expect(within(card('Starter')).getByText('₹699')).toBeInTheDocument()
     expect(
       within(card('Starter')).getByText(/whatsapp and email notifications/i),
     ).toHaveTextContent('(not included)')

@@ -2,6 +2,7 @@ import clsx from 'clsx'
 import {
   Check,
   Copy,
+  Download,
   ExternalLink,
   MessageCircle,
   Share2,
@@ -34,7 +35,7 @@ export function SharePdfButtons({ share }) {
           className="w-full whitespace-nowrap px-2.5 text-xs sm:w-auto sm:px-4 sm:text-sm"
         >
           <Share2 size={16} className="shrink-0" aria-hidden="true" />
-          Share PDF file
+          {share.fileReadyToTap ? 'Tap to send PDF' : 'Share PDF file'}
         </Button>
       )}
     </>
@@ -42,15 +43,61 @@ export function SharePdfButtons({ share }) {
 }
 
 export function SharePdfStatus({ share }) {
-  if (!share.error && !share.shareResult) return null
+  if (!share.error && !share.shareResult && !share.fileReadyToTap) return null
+
+  if (share.fileReadyToTap && !share.error) {
+    return (
+      <div
+        role="status"
+        className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-blue-200 bg-blue-50 px-3.5 py-2.5 text-sm text-blue-950 dark:border-blue-900/60 dark:bg-blue-950/40 dark:text-blue-100"
+      >
+        <div className="min-w-0 flex-1">
+          <p className="font-medium">PDF downloaded and ready to share</p>
+          <p className="text-xs text-blue-800 dark:text-blue-300">
+            Tap Send PDF now to open your phone&apos;s Share Sheet and attach it in WhatsApp.
+          </p>
+        </div>
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={share.handleNativeFileShare}
+            className="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg bg-blue-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-blue-700"
+          >
+            <Share2 size={14} aria-hidden="true" />
+            Send PDF
+          </button>
+          <button
+            type="button"
+            aria-label="Dismiss PDF notice"
+            onClick={share.dismiss}
+            className="rounded p-1 text-blue-700 hover:bg-blue-100 dark:text-blue-300 dark:hover:bg-blue-900/50"
+          >
+            <X size={15} aria-hidden="true" />
+          </button>
+        </div>
+      </div>
+    )
+  }
 
   if (share.error) {
     return (
       <div
         role="alert"
-        className="mb-4 flex items-start justify-between gap-3 rounded-xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-sm text-red-700 dark:border-red-900/60 dark:bg-red-950/40 dark:text-red-300"
+        className="mb-4 flex flex-wrap items-start justify-between gap-3 rounded-xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-sm text-red-700 dark:border-red-900/60 dark:bg-red-950/40 dark:text-red-300"
       >
-        <span>{share.error}</span>
+        <div className="min-w-0 flex-1">
+          <p>{share.error}</p>
+          {share.supportsFileShare && (
+            <button
+              type="button"
+              onClick={share.handleDownloadPdf}
+              className="mt-2 inline-flex min-h-[32px] items-center gap-1.5 rounded-lg border border-red-300 bg-white px-2.5 py-1 text-xs font-medium text-red-700 hover:bg-red-50 dark:border-red-800 dark:bg-gray-900 dark:text-red-300 dark:hover:bg-red-950/50"
+            >
+              <Download size={13} aria-hidden="true" />
+              Download PDF
+            </button>
+          )}
+        </div>
         <button
           type="button"
           aria-label="Dismiss share error"

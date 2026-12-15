@@ -9,7 +9,7 @@ export const PLANS = {
   starter: {
     code: "starter",
     name: "Starter",
-    pricePaise: 49900,
+    pricePaise: 69900,
     maxDoctors: 1,
     maxStaff: 2,
     messaging: false,
@@ -17,7 +17,7 @@ export const PLANS = {
   clinic: {
     code: "clinic",
     name: "Clinic",
-    pricePaise: 99900,
+    pricePaise: 149900,
     maxDoctors: 3,
     maxStaff: null,
     messaging: true,

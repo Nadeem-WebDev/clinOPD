@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import apiClient from '../api/client.js'
 
 /**
@@ -24,6 +24,36 @@ export function canSharePdfFiles() {
   }
 }
 
+async function extractErrorMessage(err) {
+  const data = err?.response?.data
+  if (data instanceof Blob) {
+    try {
+      const text = await data.text()
+      const parsed = JSON.parse(text)
+      if (parsed?.message) return parsed.message
+    } catch {
+      // Ignore non-JSON error payloads
+    }
+  }
+  return data?.message || null
+}
+
+async function fetchPdfAsFile(pdfUrl, fileName) {
+  const response = await apiClient.get(pdfUrl, { responseType: 'blob' })
+  const raw = response.data
+  if (raw instanceof Blob && raw.type && raw.type.includes('application/json')) {
+    const parsed = JSON.parse(await raw.text())
+    throw new Error(parsed?.message || 'Could not load PDF file.')
+  }
+  const blob =
+    raw instanceof Blob
+      ? raw.type === 'application/pdf'
+        ? raw
+        : new Blob([raw], { type: 'application/pdf' })
+      : new Blob([raw], { type: 'application/pdf' })
+  return new File([blob], fileName, { type: 'application/pdf' })
+}
+
 export function usePdfShare({
   onCreateShareLink,
   pdfUrl,
@@ -32,14 +62,80 @@ export function usePdfShare({
 }) {
   const [creatingLink, setCreatingLink] = useState(false)
   const [sharingFile, setSharingFile] = useState(false)
+  const [fileReadyToTap, setFileReadyToTap] = useState(false)
   const [shareResult, setShareResult] = useState(null)
   const [error, setError] = useState(null)
   const [copied, setCopied] = useState(false)
 
   const supportsFileShare = canSharePdfFiles()
+  const preparedFileRef = useRef(null)
+  const inflightFetchRef = useRef(null)
+
+  const loadPdfFile = useCallback(() => {
+    if (preparedFileRef.current) return Promise.resolve(preparedFileRef.current)
+    if (inflightFetchRef.current) return inflightFetchRef.current
+
+    const promise = fetchPdfAsFile(pdfUrl, fileName)
+      .then((file) => {
+        preparedFileRef.current = file
+        return file
+      })
+      .finally(() => {
+        if (inflightFetchRef.current === promise) {
+          inflightFetchRef.current = null
+        }
+      })
+
+    inflightFetchRef.current = promise
+    return promise
+  }, [pdfUrl, fileName])
+
+  // Pre-fetch the PDF on mobile browsers that support native file sharing so
+  // clicking "Share PDF file" can invoke navigator.share() synchronously within
+  // the user tap gesture (iOS Safari / mobile browsers revoke user activation
+  // across an awaited network request).
+  useEffect(() => {
+    preparedFileRef.current = null
+    inflightFetchRef.current = null
+    setFileReadyToTap(false)
+    if (!supportsFileShare || !pdfUrl) return undefined
+
+    let active = true
+    loadPdfFile().catch(() => {
+      // Ignore silent preload errors; clicking the share button retries & reports.
+      if (active) preparedFileRef.current = null
+    })
+    return () => {
+      active = false
+    }
+  }, [supportsFileShare, pdfUrl, loadPdfFile])
+
+  const invokeShareSheet = async (file) => {
+    if (
+      typeof navigator.canShare === 'function' &&
+      !navigator.canShare({ files: [file] })
+    ) {
+      throw new Error('This device does not allow sharing PDF files.')
+    }
+    try {
+      await navigator.share({
+        title: shareTitle,
+        files: [file],
+      })
+    } catch (err) {
+      // Some browsers fail when `title` is paired with `files`; retry files-only
+      // only for TypeError, preserving user-cancellation (AbortError).
+      if (err?.name === 'TypeError') {
+        await navigator.share({ files: [file] })
+        return
+      }
+      throw err
+    }
+  }
 
   const handleWhatsAppShare = async () => {
     setError(null)
+    setFileReadyToTap(false)
     setCopied(false)
     setCreatingLink(true)
     try {
@@ -60,28 +156,69 @@ export function usePdfShare({
 
   const handleNativeFileShare = async () => {
     setError(null)
+    const cachedFile = preparedFileRef.current
+
+    if (cachedFile) {
+      // Important: NO await before calling navigator.share() so the mobile
+      // browser preserves user activation for attaching the File.
+      setSharingFile(true)
+      try {
+        await invokeShareSheet(cachedFile)
+        setFileReadyToTap(false)
+      } catch (err) {
+        if (err?.name !== 'AbortError') {
+          setFileReadyToTap(false)
+          setError(
+            'Your browser could not attach the PDF via Share Sheet. Use Download PDF below or Share on WhatsApp link.',
+          )
+        }
+      } finally {
+        setSharingFile(false)
+      }
+      return
+    }
+
     setSharingFile(true)
     try {
-      const response = await apiClient.get(pdfUrl, { responseType: 'blob' })
-      const blob =
-        response.data instanceof Blob
-          ? response.data
-          : new Blob([response.data], { type: 'application/pdf' })
-      const file = new File([blob], fileName, { type: 'application/pdf' })
-      await navigator.share({
-        title: shareTitle,
-        text: `${shareTitle} from clinic`,
-        files: [file],
-      })
+      const file = await loadPdfFile()
+      await invokeShareSheet(file)
+      setFileReadyToTap(false)
     } catch (err) {
-      if (err?.name !== 'AbortError') {
-        setError(
-          err.response?.data?.message ??
-            'Could not share PDF file on this device.',
-        )
+      if (err?.name === 'AbortError') return
+      if (err?.name === 'NotAllowedError' && preparedFileRef.current) {
+        // User activation expired while the PDF was downloading — keep the file
+        // ready so the next tap calls navigator.share() synchronously.
+        setFileReadyToTap(true)
+        return
       }
+      const apiMessage = await extractErrorMessage(err)
+      setError(
+        apiMessage ||
+          (err?.message && err.message !== 'Network Error'
+            ? err.message
+            : null) ||
+          'Could not share PDF file on this device. Use Download PDF below or Share on WhatsApp link.',
+      )
     } finally {
       setSharingFile(false)
+    }
+  }
+
+  const handleDownloadPdf = async () => {
+    setError(null)
+    try {
+      const file = await loadPdfFile()
+      const objectUrl = URL.createObjectURL(file)
+      const anchor = document.createElement('a')
+      anchor.href = objectUrl
+      anchor.download = fileName
+      document.body.appendChild(anchor)
+      anchor.click()
+      anchor.remove()
+      setTimeout(() => URL.revokeObjectURL(objectUrl), 1000)
+    } catch (err) {
+      const apiMessage = await extractErrorMessage(err)
+      setError(apiMessage || 'Could not download PDF file.')
     }
   }
 
@@ -100,15 +237,18 @@ export function usePdfShare({
   return {
     creatingLink,
     sharingFile,
+    fileReadyToTap,
     shareResult,
     error,
     copied,
     supportsFileShare,
     handleWhatsAppShare,
     handleNativeFileShare,
+    handleDownloadPdf,
     handleCopy,
     dismiss: () => {
       setShareResult(null)
+      setFileReadyToTap(false)
       setError(null)
       setCopied(false)
     },

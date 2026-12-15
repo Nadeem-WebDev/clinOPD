@@ -152,4 +152,51 @@ describe('SharePdfActions', () => {
       }),
     )
   })
+
+  it('prompts a tap-to-send retry when user activation expires during fetch (NotAllowedError)', async () => {
+    const shareMock = vi
+      .fn()
+      .mockRejectedValueOnce(Object.assign(new Error('User gesture required'), { name: 'NotAllowedError' }))
+      .mockResolvedValueOnce()
+    Object.defineProperty(navigator, 'share', { value: shareMock, configurable: true })
+    Object.defineProperty(navigator, 'canShare', { value: () => true, configurable: true })
+
+    // Delay the preload slightly so first click hits the inflight async path
+    let resolvePdf
+    apiClient.get.mockImplementation(
+      () =>
+        new Promise((res) => {
+          resolvePdf = res
+        }),
+    )
+
+    const user = userEvent.setup()
+    renderWithProviders(<Harness onCreateShareLink={vi.fn()} />)
+
+    await user.click(screen.getByRole('button', { name: /share pdf file/i }))
+    resolvePdf({ data: new Blob(['%PDF-1.4'], { type: 'application/pdf' }) })
+
+    expect(await screen.findByText(/PDF downloaded and ready to share/i)).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: /^Send PDF$/i }))
+
+    await waitFor(() => expect(shareMock).toHaveBeenCalledTimes(2))
+    expect(apiClient.get).toHaveBeenCalledTimes(1)
+  })
+
+  it('offers a Download PDF fallback when the browser cannot complete native file sharing', async () => {
+    const shareMock = vi.fn().mockRejectedValue(new Error('Share target failed'))
+    Object.defineProperty(navigator, 'share', { value: shareMock, configurable: true })
+    Object.defineProperty(navigator, 'canShare', { value: () => true, configurable: true })
+    apiClient.get.mockResolvedValue({
+      data: new Blob(['%PDF-1.4'], { type: 'application/pdf' }),
+    })
+
+    const user = userEvent.setup()
+    renderWithProviders(<Harness onCreateShareLink={vi.fn()} />)
+
+    await user.click(screen.getByRole('button', { name: /share pdf file/i }))
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(/Use Download PDF below/i)
+    expect(screen.getByRole('button', { name: /download pdf/i })).toBeInTheDocument()
+  })
 })

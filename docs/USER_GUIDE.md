@@ -347,8 +347,8 @@ Open it from the top of *Settings*.
 
   | Plan | Price | Doctors | Other staff | WhatsApp & email messages |
   |---|---|---|---|---|
-  | Starter | ₹499 | 1 | 2 | – |
-  | Clinic | ₹999 | up to 3 | unlimited | ✅ |
+  | Starter | ₹699 | 1 | 2 | – |
+  | Clinic | ₹1,499 | up to 3 | unlimited | ✅ |
   | Multi-doctor | ₹1,999 | up to 5 | unlimited | ✅ |
 
   The owner account is never counted. Everything else in clinOPD is in every

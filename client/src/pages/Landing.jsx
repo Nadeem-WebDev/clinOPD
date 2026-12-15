@@ -34,7 +34,7 @@ import { useAuth } from '../context/AuthContext.jsx'
 const PLANS = [
   {
     name: 'Starter',
-    price: '₹499',
+    price: '₹699',
     period: '/month',
     tagline: 'For a single-doctor clinic',
     features: [
@@ -47,7 +47,7 @@ const PLANS = [
   },
   {
     name: 'Clinic',
-    price: '₹999',
+    price: '₹1,499',
     period: '/month',
     tagline: 'For a busy OPD',
     highlight: true,

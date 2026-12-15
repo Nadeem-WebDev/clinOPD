@@ -55,7 +55,7 @@ const SECTIONS = [
       'New clinics receive a 14-day free trial with multi-doctor limits (up to 5 active doctors and unlimited staff) and no payment card required upfront.',
     ],
     bullets: [
-      'Paid plans (Starter at ₹499/month for 1 doctor and 2 staff; Clinic at ₹999/month for up to 3 doctors and unlimited staff with messaging; Multi-doctor at ₹1,999/month for up to 5 doctors and unlimited staff with messaging) are billed monthly through Razorpay when billing is enabled.',
+      'Paid plans (Starter at ₹699/month for 1 doctor and 2 staff; Clinic at ₹1,499/month for up to 3 doctors and unlimited staff with messaging; Multi-doctor at ₹1,999/month for up to 5 doctors and unlimited staff with messaging) are billed monthly through Razorpay when billing is enabled.',
       'If a trial ends or a renewal fails, a 7-day grace period applies. After the grace period expires without an active plan, the clinic moves into read-only mode — existing records remain viewable and exportable, while creating or editing records is paused until a plan is activated.',
       'Clinic Owners can cancel their subscription anytime from Settings -> Billing. Cancellation stops future recurring charges while keeping access active through the current paid period.',
       'Billing errors or verified duplicate charges are eligible for review and refund when reported to clinOPD support within 7 days of the charge.',
