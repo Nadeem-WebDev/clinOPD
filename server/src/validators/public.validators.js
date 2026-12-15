@@ -32,3 +32,7 @@ export const publicQueueQuerySchema = z.object({
     .regex(/^\d{4}-\d{2}-\d{2}$/, 'Use YYYY-MM-DD')
     .optional(),
 })
+
+export const publicSharePdfQuerySchema = z.object({
+  t: z.string().trim().min(10, 'Invalid PDF link').max(500, 'Invalid PDF link'),
+})

@@ -28,3 +28,8 @@ export async function finalizePrescription(id) {
 export function prescriptionPdfUrl(id) {
   return `${API_BASE_URL}/prescriptions/${id}/pdf`
 }
+
+export async function createPrescriptionShareLink(id) {
+  const { data } = await apiClient.post(`/prescriptions/${id}/share-link`)
+  return data.data.share
+}

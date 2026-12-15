@@ -1,11 +1,12 @@
 import { Router } from 'express'
-import { getPublicQueueHandler, emailUnsubscribeHandler } from '../controllers/public.controller.js'
+import { getPublicQueueHandler, emailUnsubscribeHandler, getSharedPdfHandler } from '../controllers/public.controller.js'
 import { validateBody, validateParams, validateQuery } from '../middleware/validate.js'
-import { publicQueueRateLimiter, emailUnsubscribeRateLimiter } from '../middleware/rateLimiter.js'
+import { publicQueueRateLimiter, emailUnsubscribeRateLimiter, pdfShareRateLimiter } from '../middleware/rateLimiter.js'
 import {
   publicQueueParamsSchema,
   publicQueueQuerySchema,
   emailUnsubscribeSchema,
+  publicSharePdfQuerySchema,
 } from '../validators/public.validators.js'
 
 // UNAUTHENTICATED ROUTES.
@@ -35,5 +36,7 @@ router.get(
 )
 
 router.post('/email/unsubscribe', emailUnsubscribeRateLimiter, validateBody(emailUnsubscribeSchema), emailUnsubscribeHandler)
+
+router.get('/share/pdf', pdfShareRateLimiter, validateQuery(publicSharePdfQuerySchema), getSharedPdfHandler)
 
 export default router

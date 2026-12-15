@@ -44,3 +44,8 @@ export async function refundInvoice(id) {
 export function receiptPdfUrl(id) {
   return `${API_BASE_URL}/invoices/${id}/receipt/pdf`
 }
+
+export async function createInvoiceShareLink(id) {
+  const { data } = await apiClient.post(`/invoices/${id}/share-link`)
+  return data.data.share
+}

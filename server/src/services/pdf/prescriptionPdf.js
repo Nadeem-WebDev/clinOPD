@@ -6,68 +6,31 @@ import {
   formatDate,
   formatTime,
   ensureSpace,
-  sectionLabel,
   drawInfoPanel,
   drawTable,
   drawPageChrome,
 } from './pdfLayout.js'
 
-function calculateAge(patient) {
-  if (patient.age != null) return patient.age
-  if (!patient.dob) return null
-  const diff = Date.now() - new Date(patient.dob).getTime()
-  return Math.floor(diff / (365.25 * 24 * 60 * 60 * 1000))
-}
-
-const capitalize = (s) => (s ? s.charAt(0).toUpperCase() + s.slice(1) : s)
-
-// "Reg. No. 12345 (Maharashtra Medical Council)", or null if not on file.
-function registrationLine(profile) {
-  if (!profile?.registrationNumber) return null
-  return `Reg. No. ${profile.registrationNumber}${profile.registrationCouncil ? ` (${profile.registrationCouncil})` : ''}`
-}
-
-const VITALS = [
-  ['temperature', 'Temp'],
-  ['bloodPressure', 'BP'],
-  ['pulse', 'Pulse'],
-  ['respiratoryRate', 'Resp. rate'],
-  ['spo2', 'SpO2'],
-  ['weight', 'Weight'],
-  ['height', 'Height'],
-]
+import {
+  calculateAge,
+  capitalize,
+  drawDoctorAside,
+  drawNote,
+  formatVitalsLine,
+} from './clinicalPdfHelpers.js'
 
 const SIGNATURE_WIDTH = 200
 const SIGNATURE_HEIGHT = 50
 const SIGNATURE_X = PAGE.right - SIGNATURE_WIDTH
 
-// The prescribing doctor, top right of the header: name, qualifications
-// and specialisation, registration. Only what's on file is printed.
-function drawDoctorAside(doc, doctor, { x, y, width }) {
-  const profile = doctor.doctorProfile
-  doc.font('Helvetica-Bold').fontSize(12.5).fillColor(COLORS.accentDark)
-  doc.text(`Dr. ${doctor.name}`, x, y, { width, align: 'right' })
-  doc.font('Helvetica').fontSize(8.5).fillColor(COLORS.text)
-  for (const line of [profile?.qualifications, profile?.specialization]) {
-    if (line) doc.text(line, x, doc.y + 1.5, { width, align: 'right' })
-  }
-  const registration = registrationLine(profile)
-  if (registration) {
-    doc.fontSize(8).fillColor(COLORS.muted).text(registration, x, doc.y + 1.5, { width, align: 'right' })
-  }
-  return doc.y
-}
-
 // Chief complaint, vitals and diagnosis from the consultation - the
 // "C/O, O/E, Dx" lines of a written prescription. Skipped entirely when
 // none of it is on file.
 function drawClinicalSummary(doc, consultation) {
-  const vitals = VITALS.filter(([key]) => consultation?.vitals?.[key]).map(
-    ([key, label]) => `${label} ${consultation.vitals[key]}`,
-  )
+  const vitalsLine = formatVitalsLine(consultation?.vitals)
   const rows = [
     ['Complaint', consultation?.chiefComplaint],
-    ['Vitals', vitals.join('   |   ')],
+    ['Vitals', vitalsLine],
     ['Diagnosis', consultation?.diagnosis],
   ].filter(([, value]) => value)
   if (rows.length === 0) return
@@ -109,21 +72,6 @@ function drawMedicines(doc, medicines) {
       med.quantity ?? '',
     ]),
   )
-}
-
-// A tinted box with a small heading - advice and follow-up.
-function drawNote(doc, label, text) {
-  doc.font('Helvetica').fontSize(9.5)
-  const height = doc.heightOfString(text, { width: PAGE.width - 28 }) + 32
-  ensureSpace(doc, height)
-  const top = doc.y
-  doc.roundedRect(PAGE.left, top, PAGE.width, height, 6).fill(COLORS.accentFill)
-  doc.rect(PAGE.left, top, 3, height).fill(COLORS.accent)
-  sectionLabel(doc, label, PAGE.left + 14, top + 10, PAGE.width - 28)
-  doc.font('Helvetica').fontSize(9.5).fillColor(COLORS.ink)
-  doc.text(text, PAGE.left + 14, top + 22, { width: PAGE.width - 28 })
-  doc.x = PAGE.left
-  doc.y = top + height + 10
 }
 
 // Bottom-right sign-off: the signature image (finalized prescriptions

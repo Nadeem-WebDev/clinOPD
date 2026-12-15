@@ -1,12 +1,7 @@
 import * as prescriptionService from '../services/prescription.service.js'
-import { streamPrescriptionPdf } from '../services/pdf/prescriptionPdf.js'
-import { loadClinicLogoForPdf } from '../services/pdf/clinicLogo.js'
-import { Clinic } from '../models/Clinic.js'
-import { User } from '../models/User.js'
-import { Consultation } from '../models/Consultation.js'
+import { createShareLinkData, streamPdfByKind } from '../services/pdfShare.service.js'
 import { sendSuccess } from '../utils/ApiResponse.js'
 import { writeAuditLog } from '../utils/audit.js'
-import { ApiError } from '../utils/ApiError.js'
 
 // Audit metadata is deliberately just the resource id - never medicine
 // names/dosages/instructions.
@@ -75,35 +70,36 @@ export async function finalizePrescriptionHandler(req, res, next) {
 
 export async function getPrescriptionPdfHandler(req, res, next) {
   try {
-    const prescription = await prescriptionService.getPrescriptionById(req.clinicId, req.params.id)
-    const clinic = await Clinic.findById(req.clinicId)
-    if (!clinic) throw ApiError.notFound('Clinic not found')
-
-    await audit(req, prescription, 'PRESCRIPTION_PDF_VIEWED')
-    const logo = await loadClinicLogoForPdf(clinic)
-    // The full doctor record, signature bytes included - only the PDF
-    // ever reads those.
-    const doctor =
-      (await User.findOne({ _id: prescription.doctorId?._id, clinicId: req.clinicId }).select(
-        '+doctorProfile.signature.data',
-      )) ?? prescription.doctorId
-    // The PDF also prints the complaint, vitals and follow-up advice, which
-    // the prescription's own (API-facing) populate leaves out.
-    const consultation = prescription.consultationId?._id
-      ? await Consultation.findOne({ _id: prescription.consultationId._id, clinicId: req.clinicId }).select(
-          'chiefComplaint vitals diagnosis followUpDate followUpInstructions',
-        )
-      : null
-
-    streamPrescriptionPdf(res, {
-      clinic,
-      logo,
-      doctor,
-      patient: prescription.patientId,
-      consultation: consultation ?? prescription.consultationId,
-      prescription,
+    const { resourceId } = await streamPdfByKind(res, {
+      kind: 'prescription',
+      clinicId: req.clinicId,
+      id: req.params.id,
     })
+    await audit(req, { _id: resourceId }, 'PRESCRIPTION_PDF_VIEWED')
   } catch (err) {
     next(err)
+  }
+}
+
+export async function createPrescriptionShareLinkHandler(req, res, next) {
+  try {
+    const share = await createShareLinkData({
+      kind: 'prescription',
+      clinicId: req.clinicId,
+      id: req.params.id,
+      req,
+    })
+    await writeAuditLog({
+      clinicId: req.clinicId,
+      userId: req.user._id,
+      action: 'PRESCRIPTION_SHARE_LINK_CREATED',
+      resourceType: 'Prescription',
+      resourceId: req.params.id,
+      metadata: { expiresAt: share.expiresAt },
+      ipAddress: req.ip,
+    })
+    return sendSuccess(res, { status: 201, message: 'Share link ready', data: { share } })
+  } catch (err) {
+    return next(err)
   }
 }

@@ -8,6 +8,7 @@ import {
   listPaymentsHandler,
   refundInvoiceHandler,
   getReceiptPdfHandler,
+  createInvoiceShareLinkHandler,
   listReadyToBillHandler,
 } from '../controllers/invoice.controller.js'
 import { authenticate } from '../middleware/authenticate.js'
@@ -33,6 +34,7 @@ router.get('/', validateQuery(listInvoicesQuerySchema), listInvoicesHandler)
 router.get('/ready-to-bill', listReadyToBillHandler)
 router.get('/:id', getInvoiceHandler)
 router.get('/:id/receipt/pdf', getReceiptPdfHandler)
+router.post('/:id/share-link', createInvoiceShareLinkHandler)
 router.patch('/:id', validateBody(updateInvoiceSchema), updateInvoiceHandler)
 router.post('/:id/payments', validateBody(recordPaymentSchema), recordPaymentHandler)
 router.get('/:id/payments', listPaymentsHandler)

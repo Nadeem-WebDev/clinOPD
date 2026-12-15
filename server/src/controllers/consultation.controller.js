@@ -1,4 +1,5 @@
 import * as consultationService from '../services/consultation.service.js'
+import { createShareLinkData, streamPdfByKind } from '../services/pdfShare.service.js'
 import { sendSuccess } from '../utils/ApiResponse.js'
 import { writeAuditLog } from '../utils/audit.js'
 
@@ -66,6 +67,42 @@ export async function updateConsultationHandler(req, res, next) {
     const consultation = await consultationService.updateConsultation(req.clinicId, req.params.id, req.body)
     await audit(req, consultation, 'CONSULTATION_UPDATED')
     return sendSuccess(res, { message: 'Consultation updated', data: { consultation } })
+  } catch (err) {
+    return next(err)
+  }
+}
+
+export async function getConsultationPdfHandler(req, res, next) {
+  try {
+    const { resourceId } = await streamPdfByKind(res, {
+      kind: 'consultation',
+      clinicId: req.clinicId,
+      id: req.params.id,
+    })
+    await audit(req, { _id: resourceId }, 'CONSULTATION_PDF_VIEWED')
+  } catch (err) {
+    return next(err)
+  }
+}
+
+export async function createConsultationShareLinkHandler(req, res, next) {
+  try {
+    const share = await createShareLinkData({
+      kind: 'consultation',
+      clinicId: req.clinicId,
+      id: req.params.id,
+      req,
+    })
+    await writeAuditLog({
+      clinicId: req.clinicId,
+      userId: req.user._id,
+      action: 'CONSULTATION_SHARE_LINK_CREATED',
+      resourceType: 'Consultation',
+      resourceId: req.params.id,
+      metadata: { expiresAt: share.expiresAt },
+      ipAddress: req.ip,
+    })
+    return sendSuccess(res, { status: 201, message: 'Share link ready', data: { share } })
   } catch (err) {
     return next(err)
   }

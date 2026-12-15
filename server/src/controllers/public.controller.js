@@ -1,6 +1,7 @@
 import * as clinicService from '../services/clinic.service.js'
 import * as publicQueueService from '../services/publicQueue.service.js'
 import { unsubscribeFromEmail } from '../services/email.service.js'
+import { streamSharedPdfFromToken } from '../services/pdfShare.service.js'
 import { sendSuccess } from '../utils/ApiResponse.js'
 import { ApiError } from '../utils/ApiError.js'
 
@@ -42,6 +43,14 @@ export async function emailUnsubscribeHandler(req, res, next) {
     const result = await unsubscribeFromEmail(req.body.p, req.body.t)
     if (!result) throw ApiError.notFound('This unsubscribe link is not valid')
     return sendSuccess(res, { message: 'Unsubscribed', data: { clinicName: result.clinicName } })
+  } catch (err) {
+    return next(err)
+  }
+}
+
+export async function getSharedPdfHandler(req, res, next) {
+  try {
+    await streamSharedPdfFromToken(res, req.validatedQuery.t)
   } catch (err) {
     return next(err)
   }

@@ -1,11 +1,9 @@
 import * as invoiceService from '../services/invoice.service.js'
-import { streamReceiptPdf } from '../services/pdf/receiptPdf.js'
-import { loadClinicLogoForPdf } from '../services/pdf/clinicLogo.js'
+import { createShareLinkData, streamPdfByKind } from '../services/pdfShare.service.js'
 import { Clinic } from '../models/Clinic.js'
 import { User } from '../models/User.js'
 import { sendSuccess } from '../utils/ApiResponse.js'
 import { writeAuditLog } from '../utils/audit.js'
-import { ApiError } from '../utils/ApiError.js'
 
 function audit(req, resourceId, action, metadata) {
   return writeAuditLog({
@@ -124,16 +122,28 @@ export async function refundInvoiceHandler(req, res, next) {
 
 export async function getReceiptPdfHandler(req, res, next) {
   try {
-    const invoice = await invoiceService.getInvoiceById(req.clinicId, req.params.id)
-    const payments = await invoiceService.listPayments(req.clinicId, req.params.id)
-    const clinic = await Clinic.findById(req.clinicId)
-    if (!clinic) throw ApiError.notFound('Clinic not found')
-
-    await audit(req, invoice._id, 'RECEIPT_PDF_VIEWED')
-    const logo = await loadClinicLogoForPdf(clinic)
-
-    streamReceiptPdf(res, { clinic, logo, invoice, payments })
+    const { resourceId } = await streamPdfByKind(res, {
+      kind: 'invoice',
+      clinicId: req.clinicId,
+      id: req.params.id,
+    })
+    await audit(req, resourceId, 'RECEIPT_PDF_VIEWED')
   } catch (err) {
     next(err)
+  }
+}
+
+export async function createInvoiceShareLinkHandler(req, res, next) {
+  try {
+    const share = await createShareLinkData({
+      kind: 'invoice',
+      clinicId: req.clinicId,
+      id: req.params.id,
+      req,
+    })
+    await audit(req, req.params.id, 'RECEIPT_SHARE_LINK_CREATED', { expiresAt: share.expiresAt })
+    return sendSuccess(res, { status: 201, message: 'Share link ready', data: { share } })
+  } catch (err) {
+    return next(err)
   }
 }

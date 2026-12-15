@@ -40,7 +40,7 @@ async function assertReferences(clinicId, { patientId, doctorId, consultationId 
 // result would silently blank out the patient/doctor name after any edit.
 async function populatePrescription(prescription) {
   return prescription.populate([
-    { path: 'patientId', select: 'fullName patientId dob age gender' },
+    { path: 'patientId', select: 'fullName patientId dob age gender phone' },
     { path: 'doctorId', select: 'name' },
     { path: 'consultationId', select: 'diagnosis followUpDate' },
   ])
@@ -85,7 +85,7 @@ async function findOwned(clinicId, id) {
 export async function getPrescriptionById(clinicId, id) {
   assertValidId(id, 'prescription id')
   const prescription = await Prescription.findOne({ _id: id, clinicId })
-    .populate('patientId', 'fullName patientId dob age gender')
+    .populate('patientId', 'fullName patientId dob age gender phone')
     .populate('doctorId', 'name')
     .populate('consultationId', 'diagnosis followUpDate')
   if (!prescription) throw ApiError.notFound('Prescription not found')

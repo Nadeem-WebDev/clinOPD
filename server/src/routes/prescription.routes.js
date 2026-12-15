@@ -6,6 +6,7 @@ import {
   updatePrescriptionHandler,
   finalizePrescriptionHandler,
   getPrescriptionPdfHandler,
+  createPrescriptionShareLinkHandler,
 } from '../controllers/prescription.controller.js'
 import { authenticate } from '../middleware/authenticate.js'
 import { authorize } from '../middleware/authorize.js'
@@ -27,6 +28,7 @@ router.post('/', validateBody(createPrescriptionSchema), createPrescriptionHandl
 router.get('/', validateQuery(listPrescriptionsQuerySchema), listPrescriptionsHandler)
 router.get('/:id', getPrescriptionHandler)
 router.get('/:id/pdf', getPrescriptionPdfHandler)
+router.post('/:id/share-link', createPrescriptionShareLinkHandler)
 router.patch('/:id', validateBody(updatePrescriptionSchema), updatePrescriptionHandler)
 router.post('/:id/finalize', finalizePrescriptionHandler)
 

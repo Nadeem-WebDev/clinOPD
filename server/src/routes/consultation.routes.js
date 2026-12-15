@@ -5,6 +5,8 @@ import {
   listFollowUpsDueHandler,
   getConsultationHandler,
   updateConsultationHandler,
+  getConsultationPdfHandler,
+  createConsultationShareLinkHandler,
 } from '../controllers/consultation.controller.js'
 import { authenticate } from '../middleware/authenticate.js'
 import { authorize } from '../middleware/authorize.js'
@@ -33,6 +35,8 @@ router.get('/', validateQuery(listConsultationsQuerySchema), listConsultationsHa
 router.get('/follow-ups', listFollowUpsDueHandler)
 
 router.get('/:id', getConsultationHandler)
+router.get('/:id/pdf', getConsultationPdfHandler)
+router.post('/:id/share-link', createConsultationShareLinkHandler)
 router.patch('/:id', validateBody(updateConsultationSchema), updateConsultationHandler)
 
 export default router

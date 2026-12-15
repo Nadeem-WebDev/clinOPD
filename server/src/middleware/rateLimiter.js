@@ -86,3 +86,16 @@ export const emailUnsubscribeRateLimiter = rateLimit({
     code: 'RATE_LIMITED',
   },
 })
+
+export const pdfShareRateLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: 60,
+  standardHeaders: true,
+  legacyHeaders: false,
+  skip: () => env.nodeEnv === 'test',
+  message: {
+    success: false,
+    message: 'Too many requests, please try again later.',
+    code: 'RATE_LIMITED',
+  },
+})

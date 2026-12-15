@@ -304,7 +304,7 @@ npm run dev:server      # server only
 
 ```bash
 npm run test:server    # backend tests (Jest + Supertest) - 348 tests, 27 suites (~2-12 min: each suite starts an in-memory MongoDB)
-npm run test:client    # frontend tests (Vitest + React Testing Library) - 185 tests, 31 files
+npm run test:client    # frontend tests (Vitest + React Testing Library) - 188 tests, 32 files
 npm run test:e2e       # full acceptance-workflow E2E (see below)
 ```
 
@@ -1851,12 +1851,15 @@ GET  /api/v1/appointments/queue      today's (or ?date=) WAITING/IN_CONSULTATION
 POST /api/v1/consultations           admin/doctor: save a consultation (chief complaint, vitals, diagnosis, follow-up)
 GET  /api/v1/consultations           filter by ?patientId=/?doctorId=/?appointmentId=, paginated - admin/doctor only
 GET  /api/v1/consultations/:id       admin/doctor only
+GET  /api/v1/consultations/:id/pdf   streams a printable/downloadable consultation summary PDF - admin/doctor only
+POST /api/v1/consultations/:id/share-link   creates a 72h HMAC-signed PDF URL + wa.me click-to-chat link - admin/doctor only
 PATCH /api/v1/consultations/:id      admin/doctor: edit - blocked once the linked appointment is COMPLETED
 
 POST /api/v1/prescriptions           admin/doctor: save a prescription (multiple medicines, tied to a consultation)
 GET  /api/v1/prescriptions           filter by ?patientId=/?doctorId=/?consultationId=, paginated - admin/doctor only
 GET  /api/v1/prescriptions/:id       admin/doctor only
 GET  /api/v1/prescriptions/:id/pdf   streams a printable/downloadable PDF - admin/doctor only
+POST /api/v1/prescriptions/:id/share-link   creates a 72h HMAC-signed PDF URL + wa.me click-to-chat link - admin/doctor only
 PATCH /api/v1/prescriptions/:id      admin/doctor: edit - blocked once finalized
 POST /api/v1/prescriptions/:id/finalize   admin/doctor: locks the prescription as the historical record
 
@@ -1865,6 +1868,7 @@ GET  /api/v1/invoices                filter by ?patientId=/?status=/?from=/?to=,
 GET  /api/v1/invoices/ready-to-bill   today's completed visits with no bill yet (the Billing page's "Ready to bill")
 GET  /api/v1/invoices/:id
 GET  /api/v1/invoices/:id/receipt/pdf   streams a printable/downloadable receipt PDF
+POST /api/v1/invoices/:id/share-link    creates a 72h HMAC-signed PDF URL + wa.me click-to-chat link - owner/admin/receptionist
 PATCH /api/v1/invoices/:id           edit line items/discount/tax - blocked once any payment is recorded
 POST /api/v1/invoices/:id/payments   record a payment (CASH/UPI/CARD/ONLINE/OTHER) - rejected if it exceeds the balance
 GET  /api/v1/invoices/:id/payments   payment history for one invoice
@@ -1890,6 +1894,7 @@ DELETE /api/v1/clinics/settings/logo  owner only: remove the clinic logo
 
 GET  /api/v1/public/clinics/:slug/queue   NO AUTH: masked live queue for the waiting-room page, rate-limited
 POST /api/v1/public/email/unsubscribe     NO AUTH: { p, t } from an email's unsubscribe link; HMAC-checked, rate-limited
+GET  /api/v1/public/share/pdf             NO AUTH: ?t=<hmac-signed-token> (72h expiry, rate-limited, noindex, no-store) for shared consultation/prescription/receipt PDFs
 GET  /api/v1/whatsapp/webhook             NO AUTH: Meta's subscription handshake
 POST /api/v1/whatsapp/webhook             NO AUTH: delivery receipts + inbound replies, signature-verified
 GET  /api/v1/whatsapp/crm/campaigns       owner/admin/doctor/receptionist: list campaigns

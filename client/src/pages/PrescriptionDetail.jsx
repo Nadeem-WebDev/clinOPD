@@ -10,7 +10,10 @@ import {
   updatePrescription,
   finalizePrescription,
   prescriptionPdfUrl,
+  createPrescriptionShareLink,
 } from '../api/prescriptions.js'
+import { SharePdfButtons, SharePdfStatus } from '../components/SharePdfActions.jsx'
+import { usePdfShare } from '../utils/pdfShare.js'
 import LoadingState from '../components/LoadingState.jsx'
 import ErrorState from '../components/ErrorState.jsx'
 import BackButton from '../components/BackButton.jsx'
@@ -26,6 +29,12 @@ export default function PrescriptionDetail() {
   const { data: prescription, isLoading, isError, refetch } = useQuery({
     queryKey: ['prescriptions', id],
     queryFn: () => getPrescription(id),
+  })
+  const share = usePdfShare({
+    onCreateShareLink: () => createPrescriptionShareLink(id),
+    pdfUrl: prescriptionPdfUrl(id),
+    fileName: `prescription-${id}.pdf`,
+    shareTitle: 'Prescription',
   })
 
   if (isLoading) return <LoadingState label="Loading prescription…" />
@@ -58,30 +67,43 @@ export default function PrescriptionDetail() {
   return (
     <div className="mx-auto max-w-3xl">
       <BackButton />
-      <div className="mb-6 flex flex-wrap items-start justify-between gap-3">
+      <div className="mb-6 flex flex-col gap-3">
         <div>
           <h1 className="text-xl font-semibold text-gray-900 dark:text-gray-100">
             Prescription — {prescription.patientId?.fullName}
           </h1>
-          <p className="text-sm text-gray-500 dark:text-gray-400">
+          <p className="mt-0.5 text-sm text-gray-500 dark:text-gray-400">
             Dr. {prescription.doctorId?.name} · {new Date(prescription.createdAt).toLocaleString()}
           </p>
         </div>
-        <div className="flex gap-2">
-          <a href={prescriptionPdfUrl(id)} target="_blank" rel="noreferrer">
-            <Button variant="secondary">
-              <FileDown size={16} aria-hidden="true" />
-              View / Print PDF
-            </Button>
-          </a>
+        <div className="grid w-full grid-cols-1 gap-2 min-[360px]:grid-cols-2 sm:flex sm:flex-wrap sm:items-center sm:justify-between">
+          <div className="contents sm:flex sm:flex-wrap sm:items-center sm:gap-2">
+            <a
+              href={prescriptionPdfUrl(id)}
+              target="_blank"
+              rel="noreferrer"
+              className="block w-full min-[360px]:col-span-2 sm:w-auto"
+            >
+              <Button variant="secondary" className="w-full whitespace-nowrap sm:w-auto">
+                <FileDown size={16} aria-hidden="true" />
+                View / Print PDF
+              </Button>
+            </a>
+            <SharePdfButtons share={share} />
+          </div>
           {!prescription.finalized && (
-            <Button onClick={() => setConfirmFinalize(true)}>
+            <Button
+              onClick={() => setConfirmFinalize(true)}
+              className="w-full whitespace-nowrap min-[360px]:col-span-2 sm:w-auto"
+            >
               <CheckCircle2 size={16} aria-hidden="true" />
               Finalize
             </Button>
           )}
         </div>
       </div>
+
+      <SharePdfStatus share={share} />
 
       {state?.billingHandoffPending && (
         <p

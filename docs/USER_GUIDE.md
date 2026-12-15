@@ -4,7 +4,7 @@
 Patients, appointments, the waiting-room queue, consultations, prescriptions,
 billing and reports – in one place, on a computer, tablet or phone.
 
-*Last updated: 13 December 2026 — Added Terms & Conditions and Privacy Policy pages plus pre-signin/signup policy consent.*
+*Last updated: 15 December 2026 — Added consultation PDFs, 72-hour WhatsApp share links, and mobile PDF file sharing.*
 
 ---
 
@@ -235,6 +235,10 @@ Opens when you sign in, and shows what matters for your role.
 - Started from the queue, so the patient and doctor are filled in.
 - Once the visit is marked complete, its consultation is locked and can no
   longer be changed.
+- **Print / PDF & WhatsApp sharing:** download a consultation summary PDF or
+  click *Share on WhatsApp* to open the patient's WhatsApp chat with a secure
+  link valid for 72 hours. On supported mobile browsers, *Share PDF file*
+  lets you send the PDF file directly through your phone's share sheet.
 
 ### Prescriptions
 - Any number of medicines, each with name, dose, frequency (e.g. 1-0-1),
@@ -245,6 +249,9 @@ Opens when you sign in, and shows what matters for your role.
   clinic details, the doctor's name, qualifications and registration, the
   patient's details, complaint, vitals and diagnosis, the medicines table,
   advice and follow-up date.
+- **Share on WhatsApp / Share PDF file:** send the patient a 72-hour secure
+  PDF link in WhatsApp (desktop or mobile), copy the link, or attach the PDF
+  file directly on supported mobile browsers.
 - The doctor's **signature is printed only on finalized prescriptions**. A
   draft shows "Draft – not signed" and a faint DRAFT watermark, so an
   unfinished prescription never looks signed.
@@ -268,9 +275,11 @@ Opens when you sign in, and shows what matters for your role.
   than the amount still due.
 - Once any payment is recorded, the bill's items are locked, to protect the
   record.
-- **Print / PDF:** a professional A4 bill/receipt – titled BILL until
+- **Print / PDF & WhatsApp sharing:** a professional A4 bill/receipt – titled BILL until
   something is paid, RECEIPT after – with items, totals, the total in words
-  ("Rupees One Thousand One Hundred Only"), payments and the status.
+  ("Rupees One Thousand One Hundred Only"), payments and the status. Use
+  *Share on WhatsApp* to open the patient's WhatsApp chat with a 72-hour
+  secure PDF link (or *Share PDF file* on supported mobile browsers).
 - **Refund:** gives back everything paid on a bill, as of today. The refund
   is shown on the bill and receipt, and is taken off revenue on the day it
   happens – earlier days' figures don't change.

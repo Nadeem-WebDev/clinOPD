@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useParams } from 'react-router-dom'
+import clsx from 'clsx'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
@@ -16,7 +17,10 @@ import {
   listPayments,
   refundInvoice,
   receiptPdfUrl,
+  createInvoiceShareLink,
 } from '../api/invoices.js'
+import { SharePdfButtons, SharePdfStatus } from '../components/SharePdfActions.jsx'
+import { usePdfShare } from '../utils/pdfShare.js'
 import { fromInvoice, toInvoicePayload, paymentFormSchema, PAYMENT_METHODS } from '../schemas/invoice.js'
 import LoadingState from '../components/LoadingState.jsx'
 import ErrorState from '../components/ErrorState.jsx'
@@ -131,6 +135,12 @@ export default function InvoiceDetail() {
     queryFn: () => listPayments(id),
     enabled: Boolean(invoice),
   })
+  const share = usePdfShare({
+    onCreateShareLink: () => createInvoiceShareLink(id),
+    pdfUrl: receiptPdfUrl(id),
+    fileName: `receipt-${id}.pdf`,
+    shareTitle: 'Receipt / Bill',
+  })
 
   if (isLoading) return <LoadingState label="Loading invoice…" />
   if (isError) return <ErrorState onRetry={refetch} />
@@ -162,44 +172,68 @@ export default function InvoiceDetail() {
     }
   }
 
+  const hasPay = invoice.paymentStatus !== 'REFUNDED' && balance > 0
+  const hasRefund = invoice.paymentStatus !== 'REFUNDED' && invoice.amountPaid > 0
+
   return (
     <div className="mx-auto max-w-3xl">
       <BackButton />
-      <div className="mb-6 flex flex-wrap items-start justify-between gap-3">
+      <div className="mb-6 flex flex-col gap-3">
         <div>
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <h1 className="text-xl font-semibold text-gray-900 dark:text-gray-100">
               {invoice.invoiceNumber}
             </h1>
             <StatusBadge status={invoice.paymentStatus} />
           </div>
-          <p className="text-sm text-gray-500 dark:text-gray-400">
+          <p className="mt-0.5 text-sm text-gray-500 dark:text-gray-400">
             {invoice.patientId?.fullName}
             {invoice.doctorId?.name ? ` · Dr. ${invoice.doctorId.name}` : ''} ·{' '}
             {new Date(invoice.createdAt).toLocaleDateString()}
           </p>
         </div>
-        <div className="flex flex-wrap gap-2">
-          <a href={receiptPdfUrl(id)} target="_blank" rel="noreferrer">
-            <Button variant="secondary">
-              <FileDown size={16} aria-hidden="true" />
-              View / Print Receipt
-            </Button>
-          </a>
-          {invoice.paymentStatus !== 'REFUNDED' && balance > 0 && (
-            <Button onClick={() => setPaymentModalOpen(true)}>
-              <Plus size={16} aria-hidden="true" />
-              Record Payment
-            </Button>
-          )}
-          {invoice.paymentStatus !== 'REFUNDED' && invoice.amountPaid > 0 && (
-            <Button variant="danger" onClick={() => setConfirmRefund(true)}>
-              <Undo2 size={16} aria-hidden="true" />
-              Refund
-            </Button>
+        <div className="grid w-full grid-cols-1 gap-2 min-[360px]:grid-cols-2 sm:flex sm:flex-wrap sm:items-center sm:justify-between">
+          <div className="contents sm:flex sm:flex-wrap sm:items-center sm:gap-2">
+            <a
+              href={receiptPdfUrl(id)}
+              target="_blank"
+              rel="noreferrer"
+              className="block w-full min-[360px]:col-span-2 sm:w-auto"
+            >
+              <Button variant="secondary" className="w-full whitespace-nowrap sm:w-auto">
+                <FileDown size={16} aria-hidden="true" />
+                View / Print Receipt
+              </Button>
+            </a>
+            <SharePdfButtons share={share} />
+          </div>
+          {(hasPay || hasRefund) && (
+            <div className="contents sm:flex sm:flex-wrap sm:items-center sm:gap-2">
+              {hasPay && (
+                <Button
+                  onClick={() => setPaymentModalOpen(true)}
+                  className={clsx('w-full whitespace-nowrap sm:w-auto', !hasRefund && 'min-[360px]:col-span-2')}
+                >
+                  <Plus size={16} aria-hidden="true" />
+                  Record Payment
+                </Button>
+              )}
+              {hasRefund && (
+                <Button
+                  variant="danger"
+                  onClick={() => setConfirmRefund(true)}
+                  className={clsx('w-full whitespace-nowrap sm:w-auto', !hasPay && 'min-[360px]:col-span-2')}
+                >
+                  <Undo2 size={16} aria-hidden="true" />
+                  Refund
+                </Button>
+              )}
+            </div>
           )}
         </div>
       </div>
+
+      <SharePdfStatus share={share} />
 
       <InvoiceForm
         defaultValues={fromInvoice(invoice)}
