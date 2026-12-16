@@ -1,6 +1,7 @@
 import request from 'supertest'
 import { createApp } from '../src/app.js'
 import { Clinic } from '../src/models/Clinic.js'
+import { Prescription } from '../src/models/Prescription.js'
 import { createShareToken } from '../src/services/pdfShare.service.js'
 import { connectTestDB, clearTestDB, disconnectTestDB } from './testDb.js'
 import { registerClinicAgent, createStaffAgent } from './helpers.js'
@@ -63,7 +64,7 @@ async function setupRecords({ phone = '9876543210' } = {}) {
 
 describe('consultation PDF and WhatsApp share links', () => {
   it('streams a PDF for consultations and restricts receptionists', async () => {
-    const { doctorAgent, receptionistAgent, consultation } = await setupRecords()
+    const { adminAgent, doctorAgent, receptionistAgent, consultation } = await setupRecords()
 
     const forbidden = await receptionistAgent.get(`/api/v1/consultations/${consultation._id}/pdf`)
     expect(forbidden.status).toBe(403)
@@ -72,6 +73,9 @@ describe('consultation PDF and WhatsApp share links', () => {
     expect(res.status).toBe(200)
     expect(res.headers['content-type']).toBe('application/pdf')
     expect(res.body.slice(0, 4).toString()).toBe('%PDF')
+
+    const auditRes = await adminAgent.get('/api/v1/audit-logs')
+    expect(auditRes.body.data.logs.map((l) => l.action)).toContain('CONSULTATION_PDF_VIEWED')
   })
 
   it('creates signed share links + wa.me URLs for consultation, prescription, and receipt, then serves PDFs without auth', async () => {
@@ -140,6 +144,19 @@ describe('consultation PDF and WhatsApp share links', () => {
 
     await Clinic.updateOne({ _id: clinic._id }, { $set: { active: false } })
     expect((await request(app).get('/api/v1/public/share/pdf').query({ t: validToken })).status).toBe(404)
+  })
+
+  it('returns the generic invalid/expired 404 when the underlying document no longer exists', async () => {
+    const { doctorAgent, prescription } = await setupRecords()
+
+    const shareRes = await doctorAgent.post(`/api/v1/prescriptions/${prescription._id}/share-link`)
+    const token = new URL(shareRes.body.data.share.url).searchParams.get('t')
+
+    await Prescription.deleteOne({ _id: prescription._id })
+
+    const res = await request(app).get('/api/v1/public/share/pdf').query({ t: token })
+    expect(res.status).toBe(404)
+    expect(res.body.message).toBe('This PDF link is invalid or has expired')
   })
 
   it('still produces a shareable PDF URL when the patient phone number is unusable for wa.me', async () => {

@@ -82,7 +82,7 @@ export function resolveApiBaseUrl(req) {
 
 // Streams any supported clinic PDF (used by both authenticated staff PDF routes
 // and the unauthenticated HMAC-signed public share route).
-export async function streamPdfByKind(res, { kind, clinicId, id }) {
+export async function streamPdfByKind(res, { kind, clinicId, id, onBeforeStream }) {
   const clinic = await Clinic.findById(clinicId)
   if (!clinic) throw ApiError.notFound('Clinic not found')
 
@@ -97,6 +97,7 @@ export async function streamPdfByKind(res, { kind, clinicId, id }) {
           )
         : null,
     ])
+    await onBeforeStream?.(prescription._id)
     streamPrescriptionPdf(res, {
       clinic,
       logo,
@@ -114,6 +115,7 @@ export async function streamPdfByKind(res, { kind, clinicId, id }) {
       invoiceService.listPayments(clinicId, id),
       loadClinicLogoForPdf(clinic),
     ])
+    await onBeforeStream?.(invoice._id)
     streamReceiptPdf(res, { clinic, logo, invoice, payments })
     return { resourceId: invoice._id }
   }
@@ -126,6 +128,7 @@ export async function streamPdfByKind(res, { kind, clinicId, id }) {
         'name doctorProfile.qualifications doctorProfile.specialization doctorProfile.registrationNumber doctorProfile.registrationCouncil',
       ),
     ])
+    await onBeforeStream?.(consultation._id)
     streamConsultationPdf(res, {
       clinic,
       logo,
@@ -216,7 +219,7 @@ export async function streamSharedPdfFromToken(res, token) {
   try {
     await streamPdfByKind(res, { kind: verified.kind, clinicId: verified.clinicId, id: verified.id })
   } catch (err) {
-    if (err instanceof ApiError && err.status === 404) {
+    if (err instanceof ApiError && err.statusCode === 404) {
       throw ApiError.notFound('This PDF link is invalid or has expired')
     }
     throw err

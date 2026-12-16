@@ -70,12 +70,12 @@ export async function finalizePrescriptionHandler(req, res, next) {
 
 export async function getPrescriptionPdfHandler(req, res, next) {
   try {
-    const { resourceId } = await streamPdfByKind(res, {
+    await streamPdfByKind(res, {
       kind: 'prescription',
       clinicId: req.clinicId,
       id: req.params.id,
+      onBeforeStream: (resourceId) => audit(req, { _id: resourceId }, 'PRESCRIPTION_PDF_VIEWED'),
     })
-    await audit(req, { _id: resourceId }, 'PRESCRIPTION_PDF_VIEWED')
   } catch (err) {
     next(err)
   }

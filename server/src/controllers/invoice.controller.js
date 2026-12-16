@@ -122,12 +122,12 @@ export async function refundInvoiceHandler(req, res, next) {
 
 export async function getReceiptPdfHandler(req, res, next) {
   try {
-    const { resourceId } = await streamPdfByKind(res, {
+    await streamPdfByKind(res, {
       kind: 'invoice',
       clinicId: req.clinicId,
       id: req.params.id,
+      onBeforeStream: (resourceId) => audit(req, resourceId, 'RECEIPT_PDF_VIEWED'),
     })
-    await audit(req, resourceId, 'RECEIPT_PDF_VIEWED')
   } catch (err) {
     next(err)
   }

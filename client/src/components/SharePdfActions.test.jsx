@@ -161,7 +161,7 @@ describe('SharePdfActions', () => {
     Object.defineProperty(navigator, 'share', { value: shareMock, configurable: true })
     Object.defineProperty(navigator, 'canShare', { value: () => true, configurable: true })
 
-    // Delay the preload slightly so first click hits the inflight async path
+    // Delay the fetch slightly so first click hits the inflight async path
     let resolvePdf
     apiClient.get.mockImplementation(
       () =>
@@ -229,5 +229,26 @@ describe('SharePdfActions', () => {
       }),
     )
     expect(shareMock).toHaveBeenCalled()
+  })
+
+  it('does not pre-fetch the PDF on mount and fetches a fresh PDF on subsequent shares', async () => {
+    const shareMock = vi.fn().mockResolvedValue()
+    Object.defineProperty(navigator, 'share', { value: shareMock, configurable: true })
+    Object.defineProperty(navigator, 'canShare', { value: () => true, configurable: true })
+    apiClient.get.mockResolvedValue({
+      data: new Blob(['%PDF-1.4'], { type: 'application/pdf' }),
+    })
+
+    const user = userEvent.setup()
+    renderWithProviders(<Harness onCreateShareLink={vi.fn()} />)
+
+    expect(apiClient.get).not.toHaveBeenCalled()
+
+    await user.click(screen.getByRole('button', { name: /share pdf file/i }))
+    await waitFor(() => expect(apiClient.get).toHaveBeenCalledTimes(1))
+
+    await user.click(screen.getByRole('button', { name: /share pdf file/i }))
+    await waitFor(() => expect(apiClient.get).toHaveBeenCalledTimes(2))
+    expect(shareMock).toHaveBeenCalledTimes(2)
   })
 })
