@@ -83,47 +83,33 @@ export function usePdfShare({
   const [copied, setCopied] = useState(false)
 
   const supportsFileShare = canSharePdfFiles()
-  const preparedFileRef = useRef(null)
+  // Holds a freshly fetched File only when user activation expired mid-fetch
+  // (NotAllowedError) so the follow-up tap can call navigator.share() synchronously.
+  const pendingShareFileRef = useRef(null)
+  // Holds a fetched File when native share fails so "Download PDF" works
+  // immediately without a duplicate request; cleared on download or dismiss.
+  const downloadFallbackFileRef = useRef(null)
   const inflightFetchRef = useRef(null)
 
   const loadPdfFile = useCallback(() => {
-    if (preparedFileRef.current) return Promise.resolve(preparedFileRef.current)
     if (inflightFetchRef.current) return inflightFetchRef.current
 
-    const promise = fetchPdfAsFile(pdfUrl, fileName)
-      .then((file) => {
-        preparedFileRef.current = file
-        return file
-      })
-      .finally(() => {
-        if (inflightFetchRef.current === promise) {
-          inflightFetchRef.current = null
-        }
-      })
+    const promise = fetchPdfAsFile(pdfUrl, fileName).finally(() => {
+      if (inflightFetchRef.current === promise) {
+        inflightFetchRef.current = null
+      }
+    })
 
     inflightFetchRef.current = promise
     return promise
   }, [pdfUrl, fileName])
 
-  // Pre-fetch the PDF on mobile browsers that support native file sharing so
-  // clicking "Share PDF file" can invoke navigator.share() synchronously within
-  // the user tap gesture (iOS Safari / mobile browsers revoke user activation
-  // across an awaited network request).
   useEffect(() => {
-    preparedFileRef.current = null
+    pendingShareFileRef.current = null
+    downloadFallbackFileRef.current = null
     inflightFetchRef.current = null
     setFileReadyToTap(false)
-    if (!supportsFileShare || !pdfUrl) return undefined
-
-    let active = true
-    loadPdfFile().catch(() => {
-      // Ignore silent preload errors; clicking the share button retries & reports.
-      if (active) preparedFileRef.current = null
-    })
-    return () => {
-      active = false
-    }
-  }, [supportsFileShare, pdfUrl, loadPdfFile])
+  }, [pdfUrl, fileName])
 
   const invokeShareSheet = async (file) => {
     if (
@@ -151,6 +137,8 @@ export function usePdfShare({
   const handleWhatsAppShare = async () => {
     setError(null)
     setFileReadyToTap(false)
+    pendingShareFileRef.current = null
+    downloadFallbackFileRef.current = null
     setCopied(false)
     setCreatingLink(true)
     try {
@@ -171,18 +159,19 @@ export function usePdfShare({
 
   const handleNativeFileShare = async () => {
     setError(null)
-    const cachedFile = preparedFileRef.current
+    const pendingFile = pendingShareFileRef.current
 
-    if (cachedFile) {
+    if (pendingFile) {
       // Important: NO await before calling navigator.share() so the mobile
       // browser preserves user activation for attaching the File.
+      pendingShareFileRef.current = null
+      setFileReadyToTap(false)
       setSharingFile(true)
       try {
-        await invokeShareSheet(cachedFile)
-        setFileReadyToTap(false)
+        await invokeShareSheet(pendingFile)
       } catch (err) {
         if (err?.name !== 'AbortError') {
-          setFileReadyToTap(false)
+          downloadFallbackFileRef.current = pendingFile
           setError(
             'Your browser could not attach the PDF via Share Sheet. Use Download PDF below or Share on WhatsApp link.',
           )
@@ -193,26 +182,39 @@ export function usePdfShare({
       return
     }
 
+    downloadFallbackFileRef.current = null
     setSharingFile(true)
+    let file
     try {
-      const file = await loadPdfFile()
-      await invokeShareSheet(file)
-      setFileReadyToTap(false)
+      file = await loadPdfFile()
     } catch (err) {
-      if (err?.name === 'AbortError') return
-      if (err?.name === 'NotAllowedError' && preparedFileRef.current) {
-        // User activation expired while the PDF was downloading — keep the file
-        // ready so the next tap calls navigator.share() synchronously.
-        setFileReadyToTap(true)
-        return
-      }
       const apiMessage = await extractErrorMessage(err)
       setError(
         apiMessage ||
           (err?.message && err.message !== 'Network Error'
             ? err.message
             : null) ||
-          'Could not share PDF file on this device. Use Download PDF below or Share on WhatsApp link.',
+          'Could not load PDF file. Please try again.',
+      )
+      setSharingFile(false)
+      return
+    }
+
+    try {
+      await invokeShareSheet(file)
+      setFileReadyToTap(false)
+    } catch (err) {
+      if (err?.name === 'AbortError') return
+      if (err?.name === 'NotAllowedError') {
+        // User activation expired while the PDF was downloading — keep the file
+        // ready so the next tap calls navigator.share() synchronously.
+        pendingShareFileRef.current = file
+        setFileReadyToTap(true)
+        return
+      }
+      downloadFallbackFileRef.current = file
+      setError(
+        'Your browser could not attach the PDF via Share Sheet. Use Download PDF below or Share on WhatsApp link.',
       )
     } finally {
       setSharingFile(false)
@@ -222,7 +224,8 @@ export function usePdfShare({
   const handleDownloadPdf = async () => {
     setError(null)
     try {
-      const file = await loadPdfFile()
+      const file = downloadFallbackFileRef.current ?? (await loadPdfFile())
+      downloadFallbackFileRef.current = null
       const objectUrl = URL.createObjectURL(file)
       const anchor = document.createElement('a')
       anchor.href = objectUrl
@@ -262,6 +265,8 @@ export function usePdfShare({
     handleDownloadPdf,
     handleCopy,
     dismiss: () => {
+      pendingShareFileRef.current = null
+      downloadFallbackFileRef.current = null
       setShareResult(null)
       setFileReadyToTap(false)
       setError(null)

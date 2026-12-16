@@ -77,7 +77,7 @@ export default function Terms() {
       activeDoc="terms"
       title="Terms & Conditions"
       subtitle="Clear terms covering clinic accounts, clinical responsibility, patient messaging, subscriptions, and data ownership before you sign up or sign in."
-      effectiveDate="December 13, 2026"
+      effectiveDate="December 15, 2026"
       highlights={HIGHLIGHTS}
       sections={SECTIONS}
     />

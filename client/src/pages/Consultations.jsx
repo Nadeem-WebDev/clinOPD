@@ -129,7 +129,7 @@ export default function Consultations() {
                 </thead>
                 <tbody className="divide-y divide-gray-100 dark:divide-gray-800">
                   {data.consultations.map((c) => (
-                    <tr key={c._id} className="relative cursor-pointer hover:bg-gray-50/80 dark:hover:bg-gray-800/40">
+                    <tr key={c._id} className="relative cursor-pointer [transform:translate(0)] hover:bg-gray-50/80 dark:hover:bg-gray-800/40">
                       <td className="px-4 py-3 text-gray-500 dark:text-gray-400">
                         {new Date(c.createdAt).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' })}
                       </td>

@@ -13,14 +13,14 @@ export const listWhatsappMessagesController = asyncHandler(
         search,
         page = 1,
         limit = 25,
-      } = req.query
+      } = req.validatedQuery ?? req.query
       const result = await listWhatsappMessages(clinicId, {
         status,
         relatedResourceType,
         relatedResourceId,
         search,
-        page: Number(page),
-        limit: Number(limit),
+        page,
+        limit,
       })
       return sendSuccess(res, { data: result })
     } catch (err) {
