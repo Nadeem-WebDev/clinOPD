@@ -141,7 +141,7 @@ export default function Prescriptions() {
                 </thead>
                 <tbody className="divide-y divide-gray-100 dark:divide-gray-800">
                   {data.prescriptions.map((p) => (
-                    <tr key={p._id} className="relative cursor-pointer hover:bg-gray-50/80 dark:hover:bg-gray-800/40">
+                    <tr key={p._id} className="relative cursor-pointer [transform:translate(0)] hover:bg-gray-50/80 dark:hover:bg-gray-800/40">
                       <td className="px-4 py-3 text-gray-500 dark:text-gray-400">
                         {new Date(p.createdAt).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' })}
                       </td>

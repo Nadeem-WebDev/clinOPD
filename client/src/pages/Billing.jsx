@@ -167,7 +167,7 @@ export default function Billing() {
                 </thead>
                 <tbody className="divide-y divide-gray-100 dark:divide-gray-800">
                   {data.invoices.map((inv) => (
-                    <tr key={inv._id} className="relative cursor-pointer hover:bg-gray-50/80 dark:hover:bg-gray-800/40">
+                    <tr key={inv._id} className="relative cursor-pointer [transform:translate(0)] hover:bg-gray-50/80 dark:hover:bg-gray-800/40">
                       <td className="px-4 py-3 font-medium">
                         <Link
                           to={`/billing/${inv._id}`}

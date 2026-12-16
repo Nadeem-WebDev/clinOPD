@@ -149,7 +149,7 @@ export default function Patients() {
                   {data.patients.map((patient) => (
                     <tr
                       key={patient._id}
-                      className="relative cursor-pointer hover:bg-gray-50/80 dark:hover:bg-gray-800/40"
+                      className="relative cursor-pointer [transform:translate(0)] hover:bg-gray-50/80 dark:hover:bg-gray-800/40"
                     >
                       <td className="px-4 py-3">
                         <Link
