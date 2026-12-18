@@ -52,6 +52,30 @@ describe('Legal policy pages (/terms and /privacy)', () => {
     expect(
       within(docNav).getByRole('link', { name: /privacy policy/i }),
     ).toHaveAttribute('href', '/privacy')
+
+    const header = screen.getByRole('banner')
+    expect(
+      within(header).getByRole('link', { name: 'clinOPD home' }),
+    ).toHaveAttribute('href', '/')
+    expect(within(header).getByText('clinOPD')).toBeInTheDocument()
+    expect(
+      within(header).getByRole('link', { name: 'Features' }),
+    ).toHaveAttribute('href', '/#features')
+    expect(
+      within(header).getByRole('link', { name: 'How it works' }),
+    ).toHaveAttribute('href', '/#how-it-works')
+    expect(
+      within(header).getByRole('link', { name: 'Pricing' }),
+    ).toHaveAttribute('href', '/#pricing')
+    expect(
+      within(header).getByRole('link', { name: 'Sign in' }),
+    ).toHaveAttribute('href', '/login')
+    expect(
+      within(header).getByRole('link', { name: 'Get started' }),
+    ).toHaveAttribute('href', '/register-clinic')
+    expect(
+      within(header).queryByRole('link', { name: /^home$/i }),
+    ).not.toBeInTheDocument()
   })
 
   it('renders the Privacy & Data Policy with DPDP roles, isolation, opt-out, and grievance details', () => {
@@ -77,7 +101,9 @@ describe('Legal policy pages (/terms and /privacy)', () => {
       screen.getByRole('heading', { name: /grievance officer/i }),
     ).toBeInTheDocument()
     expect(screen.getByText(/\/email\/unsubscribe/i)).toBeInTheDocument()
-    expect(screen.getByText(/acknowledged within 48 hours/i)).toBeInTheDocument()
+    expect(
+      screen.getByText(/acknowledged within 48 hours/i),
+    ).toBeInTheDocument()
   })
 
   it('shows configured support email and WhatsApp contact buttons when present', () => {
@@ -85,6 +111,9 @@ describe('Legal policy pages (/terms and /privacy)', () => {
     vi.stubEnv('VITE_CONTACT_WHATSAPP', '+91 98220 12345')
     renderLegal('/terms')
 
+    expect(
+      within(screen.getByRole('banner')).getByRole('link', { name: 'Contact' }),
+    ).toHaveAttribute('href', '/#contact')
     expect(
       screen
         .getByRole('link', { name: /chat on whatsapp/i })

@@ -1,6 +1,5 @@
 import { Link } from 'react-router-dom'
 import {
-  ArrowLeft,
   CheckCircle2,
   FileText,
   Mail,
@@ -8,19 +7,8 @@ import {
   ShieldCheck,
 } from 'lucide-react'
 import ClinOPDLogo from './ClinOPDLogo.jsx'
-import ThemeToggle from './ThemeToggle.jsx'
-
-// Read on render so build-time Vite env vars (and vi.stubEnv in tests) apply,
-// matching Landing.jsx's contact card behavior.
-function contactDetails() {
-  const email = import.meta.env.VITE_CONTACT_EMAIL?.trim() || null
-  const whatsappDigits =
-    (import.meta.env.VITE_CONTACT_WHATSAPP ?? '').replace(/\D/g, '') || null
-  const whatsappUrl = whatsappDigits
-    ? `https://wa.me/${whatsappDigits}?text=${encodeURIComponent('Hi, I have a question about clinOPD Terms or Privacy Policy.')}`
-    : null
-  return { email, whatsappUrl }
-}
+import PublicHeader from './PublicHeader.jsx'
+import { contactDetails } from '../utils/publicSite.js'
 
 const DOC_TABS = [
   { key: 'terms', label: 'Terms & Conditions', to: '/terms', Icon: FileText },
@@ -45,46 +33,14 @@ export default function PolicyPage({
   highlights,
   sections,
 }) {
-  const { email, whatsappUrl } = contactDetails()
+  const { email, whatsappUrl } = contactDetails(
+    'Hi, I have a question about clinOPD Terms or Privacy Policy.',
+  )
+  const hasContact = Boolean(email || whatsappUrl)
 
   return (
     <div className="min-h-screen bg-gray-50 text-gray-900 dark:bg-gray-950 dark:text-gray-100">
-      <header className="sticky top-0 z-30 border-b border-gray-200/80 bg-white/90 backdrop-blur dark:border-gray-800 dark:bg-gray-950/90">
-        <div className="mx-auto flex max-w-4xl flex-wrap items-center justify-between gap-2 px-4 py-3 sm:px-6">
-          <div className="flex items-center gap-3">
-            <Link
-              to="/"
-              aria-label="clinOPD home"
-              className="inline-flex items-center"
-            >
-              <ClinOPDLogo size={28} />
-            </Link>
-            <Link
-              to="/"
-              className="hidden items-center gap-1 text-xs font-medium text-gray-500 hover:text-gray-900 sm:inline-flex dark:text-gray-400 dark:hover:text-gray-100"
-            >
-              <ArrowLeft size={13} aria-hidden="true" />
-              Home
-            </Link>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
-            <ThemeToggle />
-            <Link
-              to="/login"
-              className="inline-flex min-h-[36px] items-center rounded-lg px-2 py-1.5 text-xs font-medium text-gray-700 hover:bg-gray-100 sm:px-2.5 sm:text-sm dark:text-gray-200 dark:hover:bg-gray-800"
-            >
-              Sign in
-            </Link>
-            <Link
-              to="/register-clinic"
-              className="inline-flex min-h-[36px] items-center rounded-lg bg-blue-600 px-2.5 py-1.5 text-xs font-medium text-white hover:bg-blue-700 sm:px-3 sm:text-sm dark:bg-blue-500 dark:hover:bg-blue-600"
-            >
-              Create clinic
-            </Link>
-          </div>
-        </div>
-      </header>
+      <PublicHeader showContact={hasContact} />
 
       <main className="mx-auto max-w-4xl px-4 py-8 sm:px-6 sm:py-12">
         {/* Document switcher */}
