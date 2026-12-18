@@ -5,7 +5,7 @@ import { connectTestDB, clearTestDB, disconnectTestDB } from './testDb.js'
 import { registerClinicAgent } from './helpers.js'
 import { env } from '../src/config/env.js'
 import { User } from '../src/models/User.js'
-import { Clinic } from '../src/models/Clinic.js'
+import { Clinic, CURRENT_TERMS_VERSION } from '../src/models/Clinic.js'
 import { PendingSignup } from '../src/models/PendingSignup.js'
 import { AuditLog } from '../src/models/AuditLog.js'
 import { emailClient } from '../src/services/emailClient.js'
@@ -43,6 +43,7 @@ function signupForm(overrides = {}) {
     adminName: 'Asha Owner',
     email: `owner${counter}@test.local`,
     password: 'supersecret123',
+    acceptedTerms: true,
     ...overrides,
   }
 }
@@ -94,6 +95,9 @@ describe('step 1: submitting the signup form', () => {
     const pending = await PendingSignup.findOne({ email: form.email }).select('+passwordHash +codeHash').lean()
     expect(pending.passwordHash).toMatch(/^\$2[aby]\$12\$/)
     expect(pending.codeHash).toMatch(/^[0-9a-f]{64}$/)
+    expect(pending.termsAcceptedAt).toBeInstanceOf(Date)
+    expect(pending.termsVersion).toBe(CURRENT_TERMS_VERSION)
+    expect(pending.termsAcceptedIp).toBeTruthy()
     expect(JSON.stringify(pending)).not.toContain(form.password)
     expect(JSON.stringify(pending)).not.toContain(codeFromLastEmail(spy))
     // Abandoned signups are cleaned up by MongoDB itself within a day.
@@ -101,6 +105,13 @@ describe('step 1: submitting the signup form', () => {
     await PendingSignup.syncIndexes()
     const ttl = (await PendingSignup.collection.indexes()).find((i) => i.key.deleteAt === 1)
     expect(ttl.expireAfterSeconds).toBe(0)
+  })
+
+  it('rejects clinic registration when acceptedTerms is explicitly false', async () => {
+    const res = await request(app).post('/api/v1/auth/register-clinic').send(signupForm({ acceptedTerms: false }))
+    expect(res.status).toBe(400)
+    expect(res.body.code).toBe('VALIDATION_ERROR')
+    expect(await Clinic.countDocuments()).toBe(0)
   })
 
   it('refuses an email that already has an account, without sending anything', async () => {
@@ -161,12 +172,15 @@ describe('step 2: entering the code', () => {
     expect(res.body.data.user).toMatchObject({ email: form.email, name: form.adminName, role: 'owner' })
     expect(res.body.data.clinic.name).toBe(form.clinicName)
     expect(res.body.data.clinic.billing.trialEndsAt).toBeDefined() // trial starts now, not at step 1
+    expect(res.body.data.clinic.legal.termsAcceptedAt).toBeDefined()
+    expect(res.body.data.clinic.legal.termsVersion).toBe(CURRENT_TERMS_VERSION)
+    expect(res.body.data.clinic.legal.termsAcceptedIp).toBeTruthy()
     expect(await PendingSignup.countDocuments()).toBe(0)
 
     // Signed in and fully usable.
     expect((await agent.get('/api/v1/patients')).status).toBe(200)
     const audit = await AuditLog.findOne({ action: 'CLINIC_REGISTERED' }).lean()
-    expect(audit.metadata).toEqual({ emailVerified: true })
+    expect(audit.metadata).toEqual({ emailVerified: true, termsVersion: CURRENT_TERMS_VERSION })
 
     // The password from the form works.
     const login = await request(app).post('/api/v1/auth/login').send({ email: form.email, password: form.password })
@@ -351,8 +365,14 @@ describe('when the server cannot send email', () => {
     expect(res.status).toBe(201)
     expect(spy).not.toHaveBeenCalled()
     expect(await PendingSignup.countDocuments()).toBe(0)
+    expect(res.body.data.clinic.legal.termsAcceptedAt).toBeDefined()
+    expect(res.body.data.clinic.legal.termsVersion).toBe(CURRENT_TERMS_VERSION)
+    expect(res.body.data.clinic.legal.termsAcceptedIp).toBeTruthy()
     expect((await agent.get('/api/v1/patients')).status).toBe(200)
-    expect((await AuditLog.findOne({ action: 'CLINIC_REGISTERED' }).lean()).metadata).toEqual({ emailVerified: false })
+    expect((await AuditLog.findOne({ action: 'CLINIC_REGISTERED' }).lean()).metadata).toEqual({
+      emailVerified: false,
+      termsVersion: CURRENT_TERMS_VERSION,
+    })
   })
 
   it('with email on but Brevo not configured, the clinic is created at once', async () => {

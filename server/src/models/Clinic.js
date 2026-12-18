@@ -3,6 +3,8 @@ import { SLUG_PATTERN } from '../utils/slug.js'
 import { DEFAULT_TIMEZONE, isValidTimeZone } from '../utils/dateRange.js'
 import { PLAN_CODES } from '../config/plans.js'
 
+export const CURRENT_TERMS_VERSION = '2026-12-18'
+
 export const DAYS_OF_WEEK = [
   'monday',
   'tuesday',
@@ -111,6 +113,13 @@ const clinicSchema = new mongoose.Schema(
       manualPlan: { type: String, enum: [...PLAN_CODES, null] },
       manualPaidUntil: { type: Date },
       manualNote: { type: String, trim: true, maxlength: 300 },
+    },
+    // Server-side record of the clinic owner's acceptance of Terms & Privacy
+    // Policy during registration.
+    legal: {
+      termsAcceptedAt: { type: Date },
+      termsVersion: { type: String, trim: true },
+      termsAcceptedIp: { type: String, trim: true },
     },
   },
   { timestamps: true },

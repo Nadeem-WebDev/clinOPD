@@ -27,6 +27,7 @@ export async function registerClinicAgent(app, overrides = {}) {
       adminName: 'Test Admin',
       email,
       password: 'supersecret123',
+      acceptedTerms: true,
       ...overrides,
     })
   } finally {
@@ -39,7 +40,7 @@ export async function registerClinicAgent(app, overrides = {}) {
 // the given role and returns a separate agent logged in as that staff member.
 export async function createStaffAgent(app, adminAgent, role, overrides = {}) {
   const email = overrides.email ?? unique(role)
-  const password = 'supersecret123'
+  const password = overrides.password ?? 'supersecret123'
   await adminAgent.post('/api/v1/users').send({
     name: overrides.name ?? `Test ${role}`,
     email,

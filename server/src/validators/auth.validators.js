@@ -5,6 +5,13 @@ export const registerClinicSchema = z.object({
   adminName: z.string().trim().min(2, 'Admin name is required'),
   email: z.string().trim().toLowerCase().email('Invalid email address'),
   password: z.string().min(8, 'Password must be at least 8 characters'),
+  acceptedTerms: z
+    .boolean()
+    .optional()
+    .refine((val) => val !== false, {
+      message: 'Please accept the Terms & Conditions and Privacy Policy to continue',
+    }),
+  termsVersion: z.string().trim().max(32).optional(),
 })
 
 export const changePasswordSchema = z

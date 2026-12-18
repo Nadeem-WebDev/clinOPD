@@ -1,5 +1,6 @@
 import crypto from 'node:crypto'
 import { env } from '../config/env.js'
+import { CURRENT_TERMS_VERSION } from '../models/Clinic.js'
 import { User } from '../models/User.js'
 import { PendingSignup } from '../models/PendingSignup.js'
 import { ApiError } from '../utils/ApiError.js'
@@ -93,7 +94,14 @@ async function sendCode({ email, adminName }, code) {
  * once per RESEND_COOLDOWN_SECONDS. Throws EMAIL_TAKEN for an existing
  * account and EMAIL_SEND_FAILED (with nothing kept) if Brevo refuses.
  */
-export async function startSignup({ clinicName, adminName, email, password }) {
+export async function startSignup({
+  clinicName,
+  adminName,
+  email,
+  password,
+  termsVersion,
+  termsAcceptedIp,
+}) {
   await assertEmailAvailable(email)
 
   const existing = await PendingSignup.findOne({ email })
@@ -101,10 +109,22 @@ export async function startSignup({ clinicName, adminName, email, password }) {
   if (wait > 0) throw tooSoon(wait)
 
   const code = newCode()
+  const now = new Date()
   const passwordHash = await User.hashPassword(password)
   await PendingSignup.findOneAndUpdate(
     { email },
-    { $set: { email, clinicName, adminName, passwordHash, ...codeFields(email, code) } },
+    {
+      $set: {
+        email,
+        clinicName,
+        adminName,
+        passwordHash,
+        termsAcceptedAt: now,
+        termsVersion: termsVersion || CURRENT_TERMS_VERSION,
+        ...(termsAcceptedIp ? { termsAcceptedIp } : {}),
+        ...codeFields(email, code, now),
+      },
+    },
     { upsert: true },
   )
 
@@ -176,5 +196,8 @@ export async function completeSignup({ email, code }) {
     adminName: pending.adminName,
     email,
     passwordHash: pending.passwordHash,
+    termsAcceptedAt: pending.termsAcceptedAt,
+    termsVersion: pending.termsVersion,
+    termsAcceptedIp: pending.termsAcceptedIp,
   })
 }

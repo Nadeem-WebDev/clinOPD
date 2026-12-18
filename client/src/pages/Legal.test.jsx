@@ -37,6 +37,13 @@ describe('Legal policy pages (/terms and /privacy)', () => {
         name: /free trial, subscriptions, cancellation & refunds/i,
       }),
     ).toBeInTheDocument()
+    expect(
+      screen.getByRole('heading', { name: /limitation of liability/i }),
+    ).toBeInTheDocument()
+    expect(
+      screen.getByRole('heading', { name: /governing law & jurisdiction/i }),
+    ).toBeInTheDocument()
+    expect(screen.getByText(/mumbai, maharashtra, india/i)).toBeInTheDocument()
 
     const docNav = screen.getByRole('navigation', { name: 'Policy documents' })
     expect(
@@ -47,11 +54,16 @@ describe('Legal policy pages (/terms and /privacy)', () => {
     ).toHaveAttribute('href', '/privacy')
   })
 
-  it('renders the Privacy & Data Policy with clinic isolation, security, and opt-out rules', () => {
+  it('renders the Privacy & Data Policy with DPDP roles, isolation, opt-out, and grievance details', () => {
     renderLegal('/privacy')
 
     expect(
       screen.getByRole('heading', { level: 1, name: 'Privacy & Data Policy' }),
+    ).toBeInTheDocument()
+    expect(
+      screen.getByRole('heading', {
+        name: /data fiduciary & data processor roles/i,
+      }),
     ).toBeInTheDocument()
     expect(
       screen.getByRole('heading', {
@@ -61,7 +73,11 @@ describe('Legal policy pages (/terms and /privacy)', () => {
     expect(
       screen.getByRole('heading', { name: /patient opt-out rights/i }),
     ).toBeInTheDocument()
+    expect(
+      screen.getByRole('heading', { name: /grievance officer/i }),
+    ).toBeInTheDocument()
     expect(screen.getByText(/\/email\/unsubscribe/i)).toBeInTheDocument()
+    expect(screen.getByText(/acknowledged within 48 hours/i)).toBeInTheDocument()
   })
 
   it('shows configured support email and WhatsApp contact buttons when present', () => {
