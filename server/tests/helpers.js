@@ -27,6 +27,7 @@ export async function registerClinicAgent(app, overrides = {}) {
       adminName: 'Test Admin',
       email,
       password: 'supersecret123',
+      acceptedTerms: true,
       ...overrides,
     })
   } finally {
@@ -35,18 +36,17 @@ export async function registerClinicAgent(app, overrides = {}) {
   return { agent, email, clinic: res.body.data.clinic, user: res.body.data.user }
 }
 
-// Given an already-logged-in owner/admin agent, creates a staff member of
-// the given role and returns a separate agent logged in as that staff member.
+// Creates a staff user via an authenticated admin agent and returns a logged-in
+// agent for that staff member.
 export async function createStaffAgent(app, adminAgent, role, overrides = {}) {
   const email = overrides.email ?? unique(role)
-  const password = 'supersecret123'
+  const password = overrides.password ?? 'staffsecret123'
   await adminAgent.post('/api/v1/users').send({
     name: overrides.name ?? `Test ${role}`,
     email,
     password,
     role,
   })
-
   const agent = request.agent(app)
   await agent.post('/api/v1/auth/login').send({ email, password })
   return { agent, email }

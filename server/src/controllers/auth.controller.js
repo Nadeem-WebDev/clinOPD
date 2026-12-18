@@ -25,7 +25,10 @@ async function finishRegistration(req, res, { clinic, user }, { emailVerified })
     action: 'CLINIC_REGISTERED',
     resourceType: 'Clinic',
     resourceId: clinic._id,
-    metadata: { emailVerified },
+    metadata: {
+      emailVerified,
+      ...(clinic.legal?.termsVersion ? { termsVersion: clinic.legal.termsVersion } : {}),
+    },
     ipAddress: req.ip,
   })
 
@@ -42,15 +45,16 @@ async function finishRegistration(req, res, { clinic, user }, { emailVerified })
 // created straight away (201), as before email verification existed.
 export async function registerClinicHandler(req, res, next) {
   try {
+    const payload = { ...req.body, termsAcceptedIp: req.ip }
     if (signupVerification.verificationRequired()) {
-      const pending = await signupVerification.startSignup(req.body)
+      const pending = await signupVerification.startSignup(payload)
       return sendSuccess(res, {
         status: 202,
         message: 'Check your email for a verification code',
         data: { verificationRequired: true, ...pending },
       })
     }
-    const created = await authService.registerClinic(req.body)
+    const created = await authService.registerClinic(payload)
     return finishRegistration(req, res, created, { emailVerified: false })
   } catch (err) {
     return next(err)

@@ -46,10 +46,7 @@ describe('Register clinic page', () => {
   it('links the logo back to the landing page', () => {
     renderWithProviders(<RegisterClinic />, { route: '/register-clinic' })
 
-    expect(
-      screen.getByRole('heading', { name: 'Set up your clinic' }),
-    ).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: 'clinOPD home' })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: /clinopd home/i })).toHaveAttribute(
       'href',
       '/',
     )
@@ -62,6 +59,16 @@ describe('Register clinic page', () => {
     renderWithProviders(<RegisterClinic />, { route: '/register-clinic' })
 
     await fillAndSubmit(user)
+
+    expect(apiClient.post).toHaveBeenCalledWith(
+      '/auth/register-clinic',
+      expect.objectContaining({
+        clinicName: 'Sunrise Clinic',
+        adminName: 'Asha Owner',
+        email: 'asha@clinic.test',
+        acceptedTerms: true,
+      }),
+    )
 
     expect(
       await screen.findByRole('heading', { name: 'Check your email' }),

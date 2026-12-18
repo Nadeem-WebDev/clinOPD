@@ -1,4 +1,4 @@
-import { Clinic, CLINIC_SUSPENDED_MESSAGE } from '../models/Clinic.js'
+import { Clinic, CLINIC_SUSPENDED_MESSAGE, CURRENT_TERMS_VERSION } from '../models/Clinic.js'
 import { User } from '../models/User.js'
 import { ApiError } from '../utils/ApiError.js'
 import { generateUniqueSlug } from './clinic.service.js'
@@ -14,10 +14,25 @@ import { env } from '../config/env.js'
 // signupVerification.service.js first, which calls createClinicWithOwner
 // only after the emailed code is entered. This direct path is for when it
 // can't (EMAIL_ENABLED off or Brevo not configured).
-export async function registerClinic({ clinicName, adminName, email, password }) {
+export async function registerClinic({
+  clinicName,
+  adminName,
+  email,
+  password,
+  termsVersion,
+  termsAcceptedIp,
+}) {
   await assertEmailAvailable(email)
   const passwordHash = await User.hashPassword(password)
-  return createClinicWithOwner({ clinicName, adminName, email, passwordHash })
+  return createClinicWithOwner({
+    clinicName,
+    adminName,
+    email,
+    passwordHash,
+    termsAcceptedAt: new Date(),
+    termsVersion: termsVersion || CURRENT_TERMS_VERSION,
+    termsAcceptedIp,
+  })
 }
 
 export async function assertEmailAvailable(email) {
@@ -26,7 +41,15 @@ export async function assertEmailAvailable(email) {
   }
 }
 
-export async function createClinicWithOwner({ clinicName, adminName, email, passwordHash }) {
+export async function createClinicWithOwner({
+  clinicName,
+  adminName,
+  email,
+  passwordHash,
+  termsAcceptedAt,
+  termsVersion,
+  termsAcceptedIp,
+}) {
   // Generated server-side, never accepted from the signup form - the slug
   // is a public identifier and letting a registrant choose it would let
   // them impersonate another clinic's queue URL.
@@ -36,6 +59,11 @@ export async function createClinicWithOwner({ clinicName, adminName, email, pass
     name: clinicName,
     slug,
     billing: { trialEndsAt: new Date(Date.now() + env.billing.trialDays * 24 * 60 * 60 * 1000) },
+    legal: {
+      termsAcceptedAt: termsAcceptedAt ?? new Date(),
+      termsVersion: termsVersion || CURRENT_TERMS_VERSION,
+      ...(termsAcceptedIp ? { termsAcceptedIp } : {}),
+    },
   })
 
   const owner = await User.create({

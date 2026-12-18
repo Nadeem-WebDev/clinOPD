@@ -135,9 +135,15 @@ export default function RegisterClinic() {
     navigate('/dashboard', { replace: true })
   }
 
-  const onSubmit = async ({ clinicName, adminName, email, password }) => {
+  const onSubmit = async ({ clinicName, adminName, email, password, acceptedTerms }) => {
     try {
-      const { data } = await apiClient.post('/auth/register-clinic', { clinicName, adminName, email, password })
+      const { data } = await apiClient.post('/auth/register-clinic', {
+        clinicName,
+        adminName,
+        email,
+        password,
+        acceptedTerms,
+      })
       if (data.data.verificationRequired) {
         setPending(data.data)
       } else {

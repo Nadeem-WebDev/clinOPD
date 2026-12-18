@@ -17,6 +17,10 @@ const pendingSignupSchema = new mongoose.Schema(
     // Hashed at signup like any password (User.hashPassword) - the plain
     // password is never stored, even for the few minutes this row lives.
     passwordHash: { type: String, required: true, select: false },
+    // Legal consent captured at step 1 and copied onto Clinic on verification.
+    termsAcceptedAt: { type: Date },
+    termsVersion: { type: String, trim: true },
+    termsAcceptedIp: { type: String, trim: true },
     // The current 6-digit code as an HMAC, never the code itself.
     codeHash: { type: String, required: true, select: false },
     codeExpiresAt: { type: Date, required: true },
