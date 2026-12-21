@@ -26,17 +26,26 @@ export const changePasswordSchema = z
 
 const signupEmail = z.string().trim().toLowerCase().email('Invalid email address')
 
-// Step 2 of signup. Spaces in the code are tolerated (people copy
-// "123 456"), then exactly six digits.
+// Spaces in the code are tolerated (people copy "123 456"), then exactly six digits.
+const sixDigitCode = z
+  .string()
+  .transform((v) => v.replace(/\s+/g, ''))
+  .pipe(z.string().regex(/^\d{6}$/, 'Enter the 6-digit code from the email'))
+
 export const completeSignupSchema = z.object({
   email: signupEmail,
-  code: z
-    .string()
-    .transform((v) => v.replace(/\s+/g, ''))
-    .pipe(z.string().regex(/^\d{6}$/, 'Enter the 6-digit code from the email')),
+  code: sixDigitCode,
 })
 
 export const resendSignupCodeSchema = z.object({ email: signupEmail })
+
+export const forgotPasswordSchema = z.object({ email: signupEmail })
+
+export const resetPasswordSchema = z.object({
+  email: signupEmail,
+  code: sixDigitCode,
+  newPassword: z.string().min(8, 'Password must be at least 8 characters'),
+})
 
 export const loginSchema = z.object({
   email: z.string().trim().toLowerCase().email('Invalid email address'),

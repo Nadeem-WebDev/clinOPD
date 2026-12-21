@@ -45,6 +45,7 @@ const WhatsAppCrm = lazy(() => import('./pages/WhatsAppCrm.jsx'))
 const PublicQueue = lazy(() => import('./pages/PublicQueue.jsx'))
 const Landing = lazy(() => import('./pages/Landing.jsx'))
 const EmailUnsubscribe = lazy(() => import('./pages/EmailUnsubscribe.jsx'))
+const ForgotPassword = lazy(() => import('./pages/ForgotPassword.jsx'))
 const Terms = lazy(() => import('./pages/Terms.jsx'))
 const Privacy = lazy(() => import('./pages/Privacy.jsx'))
 
@@ -62,6 +63,7 @@ export default function App() {
         <Route path="/" element={<Landing />} />
         <Route path="/login" element={<Login />} />
         <Route path="/register-clinic" element={<RegisterClinic />} />
+        <Route path="/forgot-password" element={<ForgotPassword />} />
 
         {/* Outside ProtectedRoute and AppLayout on purpose: no session, no
             sidebar, and no redirect to /login when there's no cookie. */}

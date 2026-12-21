@@ -7,6 +7,8 @@ import {
   changePasswordHandler,
   completeSignupHandler,
   resendSignupCodeHandler,
+  forgotPasswordHandler,
+  resetPasswordHandler,
 } from '../controllers/auth.controller.js'
 import { validateBody } from '../middleware/validate.js'
 import {
@@ -15,6 +17,8 @@ import {
   changePasswordSchema,
   completeSignupSchema,
   resendSignupCodeSchema,
+  forgotPasswordSchema,
+  resetPasswordSchema,
 } from '../validators/auth.validators.js'
 import { authenticate } from '../middleware/authenticate.js'
 import { authRateLimiter } from '../middleware/rateLimiter.js'
@@ -27,6 +31,9 @@ router.post('/register-clinic', authRateLimiter, validateBody(registerClinicSche
 // like login - one takes a guessable code, the other sends email.
 router.post('/register-clinic/verify', authRateLimiter, validateBody(completeSignupSchema), completeSignupHandler)
 router.post('/register-clinic/resend', authRateLimiter, validateBody(resendSignupCodeSchema), resendSignupCodeHandler)
+// Self-service password reset by emailed 6-digit code. Rate-limited like login.
+router.post('/forgot-password', authRateLimiter, validateBody(forgotPasswordSchema), forgotPasswordHandler)
+router.post('/reset-password', authRateLimiter, validateBody(resetPasswordSchema), resetPasswordHandler)
 router.post('/login', authRateLimiter, validateBody(loginSchema), loginHandler)
 router.post('/logout', authenticate, logoutHandler)
 router.get('/me', authenticate, meHandler)

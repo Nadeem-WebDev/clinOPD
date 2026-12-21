@@ -94,9 +94,10 @@ describe('Login flow', () => {
     expect(authApi.login).not.toHaveBeenCalled()
   })
 
-  it('shows links to Terms & Conditions and Privacy Policy before signing in', async () => {
+  it('shows links to Forgot password, Terms & Conditions, and Privacy Policy before signing in', async () => {
     renderLogin()
-    expect(await screen.findByRole('link', { name: /terms & conditions/i })).toHaveAttribute('href', '/terms')
+    expect(await screen.findByRole('link', { name: /forgot password/i })).toHaveAttribute('href', '/forgot-password')
+    expect(screen.getByRole('link', { name: /terms & conditions/i })).toHaveAttribute('href', '/terms')
     expect(screen.getByRole('link', { name: /privacy policy/i })).toHaveAttribute('href', '/privacy')
   })
 })

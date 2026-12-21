@@ -65,14 +65,24 @@ export default function Login() {
             {...register('email')}
           />
         </FormField>
-        <FormField name="password" label="Password" error={errors.password}>
-          <PasswordInput
-            withIcon
-            autoComplete="current-password"
-            placeholder="Your password"
-            {...register('password')}
-          />
-        </FormField>
+        <div>
+          <FormField name="password" label="Password" error={errors.password}>
+            <PasswordInput
+              withIcon
+              autoComplete="current-password"
+              placeholder="Your password"
+              {...register('password')}
+            />
+          </FormField>
+          <div className="mt-2 flex justify-end">
+            <Link
+              to="/forgot-password"
+              className="text-xs font-semibold text-blue-600 hover:text-blue-700 hover:underline dark:text-blue-400 dark:hover:text-blue-300"
+            >
+              Forgot password?
+            </Link>
+          </div>
+        </div>
         <p className="rounded-xl border border-gray-200 bg-gray-50 px-3.5 py-2.5 text-xs leading-relaxed text-gray-600 dark:border-gray-800 dark:bg-gray-900/70 dark:text-gray-400">
           By signing in and using clinOPD, you agree to our{' '}
           <Link

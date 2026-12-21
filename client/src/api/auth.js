@@ -32,6 +32,16 @@ export async function resendSignupCode(email) {
   return data.data
 }
 
+export async function requestPasswordReset(email) {
+  const { data } = await apiClient.post('/auth/forgot-password', { email })
+  return data.data
+}
+
+export async function resetPassword({ email, code, newPassword }) {
+  const { data } = await apiClient.post('/auth/reset-password', { email, code, newPassword })
+  return data
+}
+
 export async function getCurrentUser() {
   const { data } = await apiClient.get('/auth/me')
   return data.data.user
