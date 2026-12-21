@@ -1,5 +1,6 @@
 import * as authService from '../services/auth.service.js'
 import * as signupVerification from '../services/signupVerification.service.js'
+import * as passwordReset from '../services/passwordReset.service.js'
 import { sendSuccess } from '../utils/ApiResponse.js'
 import {
   signAuthToken,
@@ -74,6 +75,42 @@ export async function resendSignupCodeHandler(req, res, next) {
   try {
     const result = await signupVerification.resendSignupCode(req.body.email)
     return sendSuccess(res, { message: 'A new code is on its way', data: result })
+  } catch (err) {
+    return next(err)
+  }
+}
+
+export async function forgotPasswordHandler(req, res, next) {
+  try {
+    const result = await passwordReset.requestPasswordReset(req.body.email)
+    return sendSuccess(res, {
+      message: "If an account exists for that email, we've sent a 6-digit reset code.",
+      data: result,
+    })
+  } catch (err) {
+    return next(err)
+  }
+}
+
+export async function resetPasswordHandler(req, res, next) {
+  try {
+    const user = await passwordReset.resetPassword(req.body)
+
+    await writeAuditLog({
+      clinicId: user.clinicId,
+      userId: user._id,
+      action: 'PASSWORD_RESET',
+      resourceType: 'User',
+      resourceId: user._id,
+      ipAddress: req.ip,
+    })
+
+    // Clear any stale cookie on this browser too; all other devices are already
+    // invalidated via the sessionVersion increment.
+    res.clearCookie(AUTH_COOKIE_NAME, clearAuthCookieOptions())
+    return sendSuccess(res, {
+      message: 'Your password has been reset. You can sign in now.',
+    })
   } catch (err) {
     return next(err)
   }

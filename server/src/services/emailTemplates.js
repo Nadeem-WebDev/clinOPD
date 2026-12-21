@@ -152,16 +152,7 @@ export function documentReadyEmail({ clinic, patientName, documentType, pickup, 
 // patient), so no clinic branding and no unsubscribe link: it is a
 // one-off transactional message the account holder asked for.
 
-export function verificationCodeEmail({ name, code, minutes }) {
-  const subject = `${code} is your clinOPD verification code`
-  const intro = [
-    `Hello ${name},`,
-    'Enter this code in clinOPD to confirm your email address and create your clinic:',
-  ]
-  const after = [
-    `The code expires in ${minutes} minutes.`,
-    "If you didn't sign up for clinOPD, you can ignore this email - no account is created without the code.",
-  ]
+function accountCodeEmail({ subject, intro, code, after }) {
   const html = `<!doctype html>
 <html><body style="margin:0;padding:0;background:#dbe3ee;font-family:Helvetica,Arial,sans-serif;">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#dbe3ee;padding:24px 12px;"><tr><td align="center">
@@ -177,4 +168,34 @@ ${after.map((p) => `<p style="margin:0 0 12px;color:#475569;font-size:14px;">${e
 </body></html>`
   const text = [...intro, '', code, '', ...after].join('\n')
   return { subject, html, text }
+}
+
+export function verificationCodeEmail({ name, code, minutes }) {
+  return accountCodeEmail({
+    subject: `${code} is your clinOPD verification code`,
+    intro: [
+      `Hello ${name},`,
+      'Enter this code in clinOPD to confirm your email address and create your clinic:',
+    ],
+    code,
+    after: [
+      `The code expires in ${minutes} minutes.`,
+      "If you didn't sign up for clinOPD, you can ignore this email - no account is created without the code.",
+    ],
+  })
+}
+
+export function passwordResetCodeEmail({ name, code, minutes }) {
+  return accountCodeEmail({
+    subject: `${code} is your clinOPD password reset code`,
+    intro: [
+      `Hello ${name},`,
+      'Enter this code in clinOPD to reset your password:',
+    ],
+    code,
+    after: [
+      `The code expires in ${minutes} minutes. Resetting your password signs out all other devices.`,
+      "If you didn't ask to reset your password, you can ignore this email - your password will stay unchanged.",
+    ],
+  })
 }
