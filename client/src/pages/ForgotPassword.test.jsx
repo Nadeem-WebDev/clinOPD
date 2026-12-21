@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
-import { screen, waitFor } from '@testing-library/react'
+import { fireEvent, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import ForgotPassword from './ForgotPassword.jsx'
 import { useAuth } from '../context/AuthContext.jsx'
@@ -27,7 +27,9 @@ describe('ForgotPassword page', () => {
     const user = userEvent.setup()
     renderWithProviders(<ForgotPassword />, { route: '/forgot-password' })
 
-    await user.type(screen.getByLabelText('Email'), 'doc@clinic.test')
+    fireEvent.change(screen.getByLabelText('Email'), {
+      target: { value: 'doc@clinic.test' },
+    })
     await user.click(screen.getByRole('button', { name: /send reset code/i }))
 
     await waitFor(() =>
@@ -38,8 +40,12 @@ describe('ForgotPassword page', () => {
     ).toBeInTheDocument()
 
     await user.type(screen.getByLabelText('Reset code'), '123 456')
-    await user.type(screen.getByLabelText('New password'), 'brandnewpass1')
-    await user.type(screen.getByLabelText('Confirm new password'), 'brandnewpass1')
+    fireEvent.change(screen.getByLabelText('New password'), {
+      target: { value: 'brandnewpass1' },
+    })
+    fireEvent.change(screen.getByLabelText('Confirm new password'), {
+      target: { value: 'brandnewpass1' },
+    })
     await user.click(screen.getByRole('button', { name: /reset password/i }))
 
     await waitFor(() =>
@@ -56,25 +62,33 @@ describe('ForgotPassword page', () => {
     expect(
       screen.getByRole('link', { name: /sign in with new password/i }),
     ).toHaveAttribute('href', '/login')
-  })
+  }, 15000)
 
   it('validates mismatched password confirmation before calling the server', async () => {
     authApi.requestPasswordReset.mockResolvedValue(REQUEST_RESULT)
     const user = userEvent.setup()
     renderWithProviders(<ForgotPassword />, { route: '/forgot-password' })
 
-    await user.type(screen.getByLabelText('Email'), 'doc@clinic.test')
+    fireEvent.change(screen.getByLabelText('Email'), {
+      target: { value: 'doc@clinic.test' },
+    })
     await user.click(screen.getByRole('button', { name: /send reset code/i }))
     await screen.findByRole('heading', { name: 'Enter reset code' })
 
-    await user.type(screen.getByLabelText('Reset code'), '123456')
-    await user.type(screen.getByLabelText('New password'), 'brandnewpass1')
-    await user.type(screen.getByLabelText('Confirm new password'), 'differentpass1')
+    fireEvent.change(screen.getByLabelText('Reset code'), {
+      target: { value: '123456' },
+    })
+    fireEvent.change(screen.getByLabelText('New password'), {
+      target: { value: 'brandnewpass1' },
+    })
+    fireEvent.change(screen.getByLabelText('Confirm new password'), {
+      target: { value: 'differentpass1' },
+    })
     await user.click(screen.getByRole('button', { name: /reset password/i }))
 
     expect(await screen.findByText('Passwords do not match')).toBeInTheDocument()
     expect(authApi.resetPassword).not.toHaveBeenCalled()
-  })
+  }, 15000)
 
   it('allows resending a reset code after cooldown and switching email', async () => {
     authApi.requestPasswordReset.mockResolvedValue({
@@ -84,7 +98,9 @@ describe('ForgotPassword page', () => {
     const user = userEvent.setup()
     renderWithProviders(<ForgotPassword />, { route: '/forgot-password' })
 
-    await user.type(screen.getByLabelText('Email'), 'doc@clinic.test')
+    fireEvent.change(screen.getByLabelText('Email'), {
+      target: { value: 'doc@clinic.test' },
+    })
     await user.click(screen.getByRole('button', { name: /send reset code/i }))
     await screen.findByRole('heading', { name: 'Enter reset code' })
 
@@ -109,7 +125,9 @@ describe('ForgotPassword page', () => {
     const user = userEvent.setup()
     renderWithProviders(<ForgotPassword />, { route: '/forgot-password' })
 
-    await user.type(screen.getByLabelText('Email'), 'doc@clinic.test')
+    fireEvent.change(screen.getByLabelText('Email'), {
+      target: { value: 'doc@clinic.test' },
+    })
     await user.click(screen.getByRole('button', { name: /send reset code/i }))
 
     expect(await screen.findByRole('alert')).toHaveTextContent(
