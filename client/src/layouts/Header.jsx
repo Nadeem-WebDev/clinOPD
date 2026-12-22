@@ -6,6 +6,7 @@ import ClinicBrand from '../components/ClinicBrand.jsx'
 import ChangePasswordModal from '../components/ChangePasswordModal.jsx'
 import DoctorProfileModal from '../components/DoctorProfileModal.jsx'
 import { useAuth } from '../context/AuthContext.jsx'
+import { isPracticingDoctor } from '../utils/roles.js'
 
 const ROLE_LABELS = {
   owner: 'Owner',
@@ -116,7 +117,7 @@ export default function Header({
                 </p>
                 <ThemeToggle />
               </div>
-              {user?.role === 'doctor' && (
+              {isPracticingDoctor(user) && (
                 <button
                   type="button"
                   onClick={() => {
@@ -156,7 +157,7 @@ export default function Header({
         open={changingPassword}
         onClose={() => setChangingPassword(false)}
       />
-      {user?.role === 'doctor' && (
+      {isPracticingDoctor(user) && (
         <DoctorProfileModal
           open={editingProfile}
           doctorId={user._id}

@@ -110,6 +110,20 @@ describe('Header account menu', () => {
     expect(screen.queryByRole('button', { name: /my doctor profile/i })).not.toBeInTheDocument()
   })
 
+  it('offers "My doctor profile" to an owner when isDoctor is true', async () => {
+    useAuth.mockReturnValue({
+      user: { _id: 'o1', name: 'Rohan Kapoor', role: 'owner', isDoctor: true },
+      logout: vi.fn(),
+    })
+    const user = userEvent.setup()
+    renderHeader()
+
+    await user.click(menuButton())
+    await user.click(screen.getByRole('button', { name: /my doctor profile/i }))
+
+    expect(screen.getByRole('dialog', { name: 'Doctor profile' })).toBeInTheDocument()
+  })
+
   it('opens the doctor profile from the menu for a doctor', async () => {
     useAuth.mockReturnValue({ user: { _id: 'd1', name: 'Kavita Nair', role: 'doctor' }, logout: vi.fn() })
     const user = userEvent.setup()

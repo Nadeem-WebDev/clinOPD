@@ -9,6 +9,7 @@ import { Consultation } from '../models/Consultation.js'
 import { Prescription } from '../models/Prescription.js'
 import { nextSequence } from '../models/Counter.js'
 import { ApiError } from '../utils/ApiError.js'
+import { canPracticeAsDoctor } from '../utils/roles.js'
 import { todayDateStr, dayRange } from '../utils/dateRange.js'
 import { getClinicTimezone } from './clinic.service.js'
 import * as whatsapp from './whatsapp.service.js'
@@ -42,7 +43,7 @@ async function assertReferences(clinicId, { patientId, doctorId, appointmentId, 
 
   if (doctorId) {
     const doctor = await User.findOne({ _id: doctorId, clinicId, active: true })
-    if (!doctor || doctor.role !== 'doctor') {
+    if (!canPracticeAsDoctor(doctor)) {
       throw ApiError.badRequest('Doctor not found in this clinic', 'DOCTOR_NOT_FOUND')
     }
   }

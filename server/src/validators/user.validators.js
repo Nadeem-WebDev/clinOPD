@@ -64,3 +64,17 @@ export const createStaffSchema = z.object({
     errorMap: () => ({ message: `Role must be one of: ${ROLES.join(', ')}` }),
   }),
 })
+
+export const listStaffQuerySchema = z.object({
+  practicing: z
+    .enum(['true', 'false'])
+    .transform((v) => v === 'true')
+    .optional(),
+  role: z.enum(ROLES).optional(),
+})
+
+export const practicingModeSchema = z
+  .object({
+    isDoctor: z.boolean(),
+  })
+  .strict()

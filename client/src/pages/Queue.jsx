@@ -13,6 +13,7 @@ import {
 import { getQueue, callNext, completeAppointment, skipAppointment } from '../api/appointments.js'
 import { listStaff } from '../api/staff.js'
 import { useAuth } from '../context/AuthContext.jsx'
+import { isPracticingDoctor } from '../utils/roles.js'
 import Button from '../components/Button.jsx'
 import StatusBadge, { WalkInTag } from '../components/StatusBadge.jsx'
 import PatientAvatar from '../components/PatientAvatar.jsx'
@@ -32,8 +33,11 @@ export default function Queue() {
   const [walkInOpen, setWalkInOpen] = useState(false)
   const [addedMessage, setAddedMessage] = useState(null)
 
-  const { data: staff } = useQuery({ queryKey: ['staff'], queryFn: listStaff })
-  const doctors = useMemo(() => (staff ?? []).filter((u) => u.role === 'doctor'), [staff])
+  const { data: staff } = useQuery({
+    queryKey: ['staff', { practicing: true }],
+    queryFn: () => listStaff({ practicing: true }),
+  })
+  const doctors = useMemo(() => (staff ?? []).filter((u) => isPracticingDoctor(u)), [staff])
 
   const { data, isLoading, isError, refetch } = useQuery({
     queryKey: ['queue', doctorId],

@@ -4,6 +4,7 @@ import { Patient } from '../models/Patient.js'
 import { User } from '../models/User.js'
 import { Consultation } from '../models/Consultation.js'
 import { ApiError } from '../utils/ApiError.js'
+import { canPracticeAsDoctor } from '../utils/roles.js'
 import * as whatsapp from './whatsapp.service.js'
 import * as email from './email.service.js'
 
@@ -20,7 +21,7 @@ async function assertReferences(clinicId, { patientId, doctorId, consultationId 
     Consultation.findOne({ _id: consultationId, clinicId }),
   ])
   if (!patient) throw ApiError.badRequest('Patient not found in this clinic', 'PATIENT_NOT_FOUND')
-  if (!doctor || doctor.role !== 'doctor') {
+  if (!canPracticeAsDoctor(doctor)) {
     throw ApiError.badRequest('Doctor not found in this clinic', 'DOCTOR_NOT_FOUND')
   }
   if (!consultation) {

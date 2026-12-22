@@ -1,5 +1,6 @@
 import crypto from "node:crypto";
 import { env } from "../config/env.js";
+import { PRACTICING_DOCTOR_FILTER } from "../utils/roles.js";
 import {
   PLANS,
   PLAN_CODES,
@@ -224,7 +225,11 @@ export async function getBillingState(clinicId, { clinic } = {}) {
 
 async function usageOf(clinicId) {
   const [doctors, staff] = await Promise.all([
-    User.countDocuments({ clinicId, active: true, role: "doctor" }),
+    User.countDocuments({
+      clinicId,
+      active: true,
+      ...PRACTICING_DOCTOR_FILTER,
+    }),
     User.countDocuments({ clinicId, active: true, role: { $in: STAFF_ROLES } }),
   ]);
   return { doctors, staff };
@@ -257,6 +262,24 @@ export async function assertCanAddAccount(clinicId, role) {
     throw new ApiError(
       403,
       `${what} includes ${plural(maxStaff, "staff account", "staff accounts")} besides doctors. Upgrade your plan (Settings → Subscription) to add more.`,
+      "PLAN_LIMIT",
+    );
+  }
+}
+
+// Checked before an owner switches practicing mode (isDoctor) from false -> true.
+export async function assertCanEnableDoctorMode(clinicId) {
+  if (!env.billing.enabled) return;
+  const [state, usage] = await Promise.all([
+    getBillingState(clinicId),
+    usageOf(clinicId),
+  ]);
+  const { maxDoctors } = state.limits;
+  if (maxDoctors != null && usage.doctors >= maxDoctors) {
+    const what = state.plan ? `Your ${PLANS[state.plan].name} plan` : "The trial";
+    throw new ApiError(
+      403,
+      `${what} allows ${plural(maxDoctors, "active doctor", "active doctors")}. Deactivate an existing doctor or upgrade your plan before enabling practicing mode.`,
       "PLAN_LIMIT",
     );
   }

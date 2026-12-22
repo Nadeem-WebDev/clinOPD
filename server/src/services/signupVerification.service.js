@@ -99,6 +99,7 @@ export async function startSignup({
   adminName,
   email,
   password,
+  isDoctor = false,
   termsVersion,
   termsAcceptedIp,
 }) {
@@ -119,6 +120,7 @@ export async function startSignup({
         clinicName,
         adminName,
         passwordHash,
+        isDoctor: Boolean(isDoctor),
         termsAcceptedAt: now,
         termsVersion: termsVersion || CURRENT_TERMS_VERSION,
         ...(termsAcceptedIp ? { termsAcceptedIp } : {}),
@@ -196,6 +198,7 @@ export async function completeSignup({ email, code }) {
     adminName: pending.adminName,
     email,
     passwordHash: pending.passwordHash,
+    isDoctor: Boolean(pending.isDoctor),
     termsAcceptedAt: pending.termsAcceptedAt,
     termsVersion: pending.termsVersion,
     termsAcceptedIp: pending.termsAcceptedIp,

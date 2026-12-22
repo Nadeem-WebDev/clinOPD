@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import InvoiceForm from '../components/InvoiceForm.jsx'
@@ -9,6 +9,7 @@ import { getClinicSettings } from '../api/clinic.js'
 import { createInvoice } from '../api/invoices.js'
 import { prescriptionMedicinesToInvoiceItems, toInvoicePayload } from '../schemas/invoice.js'
 import { consultationFeeFor } from '../schemas/staff.js'
+import { isPracticingDoctor } from '../utils/roles.js'
 
 const inputClass = 'form-input'
 
@@ -20,8 +21,19 @@ export default function InvoiceNew() {
   const [patient, setPatient] = useState(billingHandoff?.patient ?? null)
   const [doctorId, setDoctorId] = useState(billingHandoff?.doctorId ?? '')
 
-  const { data: staff } = useQuery({ queryKey: ['staff'], queryFn: listStaff })
-  const doctors = (staff ?? []).filter((u) => u.role === 'doctor')
+  const { data: staff } = useQuery({
+    queryKey: ['staff', { practicing: true }],
+    queryFn: () => listStaff({ practicing: true }),
+  })
+  const doctors = useMemo(() => (staff ?? []).filter((u) => isPracticingDoctor(u)), [staff])
+
+  const autoSelectedDoctor = useRef(false)
+  useEffect(() => {
+    if (!billingHandoff && doctors.length === 1 && !autoSelectedDoctor.current && !doctorId) {
+      autoSelectedDoctor.current = true
+      setDoctorId(doctors[0]._id)
+    }
+  }, [billingHandoff, doctors, doctorId])
 
   // The consultation fee prefills the bill's line item - the chosen
   // doctor's own fee, else Clinic Settings' default - so the receptionist

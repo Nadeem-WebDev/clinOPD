@@ -301,7 +301,7 @@ function WorkingHoursFields({ register, watch, setValue, errors, doctorName }) {
 // may edit whom.
 export default function DoctorProfileModal({ open, onClose, doctorId }) {
   const queryClient = useQueryClient()
-  const { user } = useAuth()
+  const { user, updateUser } = useAuth()
   // The fee is the clinic's call; a doctor sees theirs but can't change it.
   const canEditFee = ['owner', 'admin'].includes(user?.role)
   const [serverError, setServerError] = useState(null)
@@ -352,6 +352,12 @@ export default function DoctorProfileModal({ open, onClose, doctorId }) {
     queryClient.setQueryData(['staff'], (list) =>
       list?.map((u) => (u._id === updated._id ? updated : u)),
     )
+    queryClient.setQueryData(['staff', { practicing: true }], (list) =>
+      list?.map((u) => (u._id === updated._id ? updated : u)),
+    )
+    if (String(updated._id) === String(user?._id)) {
+      updateUser?.(updated)
+    }
   }
 
   const onSubmit = async (values) => {

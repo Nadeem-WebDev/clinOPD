@@ -383,4 +383,29 @@ describe('when the server cannot send email', () => {
     expect(res.status).toBe(201)
     expect(spy).not.toHaveBeenCalled()
   })
+
+  it('preserves isDoctor: true across the email-verified PendingSignup flow', async () => {
+    turnEmailOn()
+    const spy = mockSendOk()
+    const form = signupForm({ isDoctor: true })
+
+    const step1 = await request(app).post('/api/v1/auth/register-clinic').send(form)
+    expect(step1.status).toBe(202)
+
+    const pending = await PendingSignup.findOne({ email: form.email }).lean()
+    expect(pending.isDoctor).toBe(true)
+
+    const code = codeFromLastEmail(spy)
+    const verifyAgent = request.agent(app)
+    const step2 = await verifyAgent
+      .post('/api/v1/auth/register-clinic/verify')
+      .send({ email: form.email, code })
+
+    expect(step2.status).toBe(201)
+    expect(step2.body.data.user.role).toBe('owner')
+    expect(step2.body.data.user.isDoctor).toBe(true)
+
+    const practicing = await verifyAgent.get('/api/v1/users?practicing=true')
+    expect(practicing.body.data.staff.map((u) => u._id)).toContain(step2.body.data.user._id)
+  })
 })

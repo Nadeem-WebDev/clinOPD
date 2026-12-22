@@ -98,6 +98,7 @@ describe('Create Bill', () => {
     await user.click(screen.getByRole('button', { name: 'Create Invoice' }))
 
     await vi.waitFor(() => expect(invoicesApi.createInvoice).toHaveBeenCalled())
+    expect(staffApi.listStaff).toHaveBeenCalledWith({ practicing: true })
     expect(invoicesApi.createInvoice.mock.calls[0][0]).toMatchObject({
       patientId: 'p1',
       doctorId: 'd1',
@@ -107,5 +108,22 @@ describe('Create Bill', () => {
         { description: 'Paracetamol - 500mg', quantity: 10, unitPrice: 80 },
       ]),
     })
+  })
+
+  it('auto-selects the only practicing doctor and prefills their fee when there is just one', async () => {
+    staffApi.listStaff.mockResolvedValue([
+      {
+        _id: 'owner-1',
+        name: 'Asha Solo',
+        role: 'owner',
+        isDoctor: true,
+        active: true,
+        doctorProfile: { consultationFee: 850 },
+      },
+    ])
+    renderWithProviders(<InvoiceNew />)
+
+    await screen.findByDisplayValue('850')
+    expect(screen.getByLabelText('Doctor (optional)')).toHaveValue('owner-1')
   })
 })

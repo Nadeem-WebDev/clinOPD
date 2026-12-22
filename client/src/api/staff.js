@@ -1,8 +1,13 @@
 import apiClient from './client.js'
 
-export async function listStaff() {
-  const { data } = await apiClient.get('/users')
+export async function listStaff(params) {
+  const { data } = await apiClient.get('/users', params ? { params } : undefined)
   return data.data.staff
+}
+
+export async function setOwnerPracticingMode(isDoctor) {
+  const { data } = await apiClient.patch('/users/me/practicing-mode', { isDoctor })
+  return data.data.user
 }
 
 export async function createStaff(payload) {

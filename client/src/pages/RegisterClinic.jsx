@@ -4,8 +4,21 @@ import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useQueryClient } from '@tanstack/react-query'
 import clsx from 'clsx'
-import { AlertCircle, AlertTriangle, ArrowRight, Building2, Check, Mail, UserRound } from 'lucide-react'
-import AuthLayout, { AuthAlert, AuthHeading, IconInput } from '../components/AuthLayout.jsx'
+import {
+  AlertCircle,
+  AlertTriangle,
+  ArrowRight,
+  Building2,
+  Check,
+  Mail,
+  Stethoscope,
+  UserRound,
+} from 'lucide-react'
+import AuthLayout, {
+  AuthAlert,
+  AuthHeading,
+  IconInput,
+} from '../components/AuthLayout.jsx'
 import Button from '../components/Button.jsx'
 import FormField from '../components/FormField.jsx'
 import PasswordInput from '../components/PasswordInput.jsx'
@@ -15,17 +28,56 @@ import { registerClinicSchema } from '../schemas/auth.js'
 import apiClient from '../api/client.js'
 
 const FIELDS = [
-  { name: 'clinicName', label: 'Clinic name', icon: Building2, autoComplete: 'organization', placeholder: 'Sunrise Family Clinic' },
-  { name: 'adminName', label: 'Your name', icon: UserRound, autoComplete: 'name', placeholder: 'Dr. Asha Mehta' },
-  { name: 'email', label: 'Email', icon: Mail, type: 'email', autoComplete: 'email', placeholder: 'you@clinic.com' },
+  {
+    name: 'clinicName',
+    label: 'Clinic name',
+    icon: Building2,
+    autoComplete: 'organization',
+    placeholder: 'Sunrise Family Clinic',
+  },
+  {
+    name: 'adminName',
+    label: 'Your name',
+    icon: UserRound,
+    autoComplete: 'name',
+    placeholder: 'Dr. Asha Mehta',
+  },
+  {
+    name: 'email',
+    label: 'Email',
+    icon: Mail,
+    type: 'email',
+    autoComplete: 'email',
+    placeholder: 'you@clinic.com',
+  },
 ]
 
 const STRENGTH = [
-  { label: 'Too short', bar: 'bg-red-500', text: 'text-red-600 dark:text-red-400' },
-  { label: 'Weak', bar: 'bg-orange-500', text: 'text-orange-600 dark:text-orange-400' },
-  { label: 'Fair', bar: 'bg-amber-500', text: 'text-amber-600 dark:text-amber-400' },
-  { label: 'Good', bar: 'bg-emerald-500', text: 'text-emerald-600 dark:text-emerald-400' },
-  { label: 'Strong', bar: 'bg-emerald-600', text: 'text-emerald-700 dark:text-emerald-400' },
+  {
+    label: 'Too short',
+    bar: 'bg-red-500',
+    text: 'text-red-600 dark:text-red-400',
+  },
+  {
+    label: 'Weak',
+    bar: 'bg-orange-500',
+    text: 'text-orange-600 dark:text-orange-400',
+  },
+  {
+    label: 'Fair',
+    bar: 'bg-amber-500',
+    text: 'text-amber-600 dark:text-amber-400',
+  },
+  {
+    label: 'Good',
+    bar: 'bg-emerald-500',
+    text: 'text-emerald-600 dark:text-emerald-400',
+  },
+  {
+    label: 'Strong',
+    bar: 'bg-emerald-600',
+    text: 'text-emerald-700 dark:text-emerald-400',
+  },
 ]
 
 // A rough guide for the owner, not a rule: the only rule is the schema's
@@ -83,7 +135,9 @@ function Steps({ current }) {
                 'flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[0.6875rem] font-semibold',
                 done && 'bg-emerald-500 text-white',
                 active && 'bg-blue-600 text-white ring-4 ring-blue-500/15',
-                !done && !active && 'bg-gray-100 text-gray-500 dark:bg-gray-800 dark:text-gray-400',
+                !done &&
+                  !active &&
+                  'bg-gray-100 text-gray-500 dark:bg-gray-800 dark:text-gray-400',
               )}
             >
               {done ? <Check size={14} aria-hidden="true" /> : index + 1}
@@ -91,14 +145,19 @@ function Steps({ current }) {
             <span
               className={clsx(
                 'truncate',
-                active ? 'text-gray-900 dark:text-gray-100' : 'text-gray-500 dark:text-gray-400',
+                active
+                  ? 'text-gray-900 dark:text-gray-100'
+                  : 'text-gray-500 dark:text-gray-400',
               )}
               aria-current={active ? 'step' : undefined}
             >
               {label}
             </span>
             {index < steps.length - 1 && (
-              <span aria-hidden="true" className="h-px flex-1 bg-gray-200 dark:bg-gray-700" />
+              <span
+                aria-hidden="true"
+                className="h-px flex-1 bg-gray-200 dark:bg-gray-700"
+              />
             )}
           </li>
         )
@@ -119,7 +178,7 @@ export default function RegisterClinic() {
     setError,
   } = useForm({
     resolver: zodResolver(registerClinicSchema),
-    defaultValues: { acceptedTerms: false },
+    defaultValues: { isDoctor: false, acceptedTerms: false },
   })
 
   // Set when the server emailed a code instead of creating the clinic
@@ -135,13 +194,21 @@ export default function RegisterClinic() {
     navigate('/dashboard', { replace: true })
   }
 
-  const onSubmit = async ({ clinicName, adminName, email, password, acceptedTerms }) => {
+  const onSubmit = async ({
+    clinicName,
+    adminName,
+    email,
+    password,
+    isDoctor,
+    acceptedTerms,
+  }) => {
     try {
       const { data } = await apiClient.post('/auth/register-clinic', {
         clinicName,
         adminName,
         email,
         password,
+        isDoctor: Boolean(isDoctor),
         acceptedTerms,
       })
       if (data.data.verificationRequired) {
@@ -152,7 +219,8 @@ export default function RegisterClinic() {
     } catch (err) {
       setError('root', {
         message:
-          err.response?.data?.message ?? 'Something went wrong. Please try again.',
+          err.response?.data?.message ??
+          'Something went wrong. Please try again.',
       })
     }
   }
@@ -192,22 +260,46 @@ export default function RegisterClinic() {
             subtitle="Creates your clinic and your owner account. 14-day free trial, no card needed."
           />
 
-          {errors.root && <AuthAlert icon={AlertTriangle}>{errors.root.message}</AuthAlert>}
+          {errors.root && (
+            <AuthAlert icon={AlertTriangle}>{errors.root.message}</AuthAlert>
+          )}
 
-          <form className="space-y-5" onSubmit={handleSubmit(onSubmit)} noValidate>
-            {FIELDS.map(({ name, label, icon, type = 'text', autoComplete, placeholder }) => (
-              <FormField key={name} name={name} label={label} error={errors[name]}>
-                <IconInput
-                  icon={icon}
-                  type={type}
-                  autoComplete={autoComplete}
-                  placeholder={placeholder}
-                  {...register(name)}
-                />
-              </FormField>
-            ))}
+          <form
+            className="space-y-5"
+            onSubmit={handleSubmit(onSubmit)}
+            noValidate
+          >
+            {FIELDS.map(
+              ({
+                name,
+                label,
+                icon,
+                type = 'text',
+                autoComplete,
+                placeholder,
+              }) => (
+                <FormField
+                  key={name}
+                  name={name}
+                  label={label}
+                  error={errors[name]}
+                >
+                  <IconInput
+                    icon={icon}
+                    type={type}
+                    autoComplete={autoComplete}
+                    placeholder={placeholder}
+                    {...register(name)}
+                  />
+                </FormField>
+              ),
+            )}
             <div>
-              <FormField name="password" label="Password" error={errors.password}>
+              <FormField
+                name="password"
+                label="Password"
+                error={errors.password}
+              >
                 <PasswordInput
                   withIcon
                   autoComplete="new-password"
@@ -215,7 +307,36 @@ export default function RegisterClinic() {
                   {...register('password')}
                 />
               </FormField>
-              {!errors.password && <PasswordStrength password={watch('password') ?? ''} />}
+              {!errors.password && (
+                <PasswordStrength password={watch('password') ?? ''} />
+              )}
+            </div>
+            <div>
+              <label
+                htmlFor="isDoctor"
+                className="flex cursor-pointer items-start gap-3 rounded-xl border border-gray-200 bg-gray-50 p-3.5 text-xs leading-relaxed text-gray-600 transition-colors hover:border-gray-300 dark:border-gray-800 dark:bg-gray-900/70 dark:text-gray-400 dark:hover:border-gray-700"
+              >
+                <input
+                  id="isDoctor"
+                  type="checkbox"
+                  className="mt-0.5 h-4 w-4 shrink-0 rounded border-gray-300 text-blue-600 focus:ring-blue-500 dark:border-gray-700 dark:bg-gray-950"
+                  {...register('isDoctor')}
+                />
+                <span className="min-w-0">
+                  <span className="block font-medium text-gray-900 dark:text-gray-100">
+                    <Stethoscope
+                      size={14}
+                      className="mr-1.5 inline-block -translate-y-px text-blue-600 dark:text-blue-400"
+                      aria-hidden="true"
+                    />
+                    I am a practicing doctor at this clinic (solo clinic setup)
+                  </span>
+                  <span className="mt-1 block text-gray-500 dark:text-gray-400">
+                    Lets you take appointments, write prescriptions, and set up
+                    your doctor signature right away.
+                  </span>
+                </span>
+              </label>
             </div>
             <div>
               <label
@@ -230,7 +351,11 @@ export default function RegisterClinic() {
                 <input
                   id="acceptedTerms"
                   type="checkbox"
-                  aria-describedby={errors.acceptedTerms ? 'acceptedTerms-error' : 'acceptedTerms-hint'}
+                  aria-describedby={
+                    errors.acceptedTerms
+                      ? 'acceptedTerms-error'
+                      : 'acceptedTerms-hint'
+                  }
                   aria-invalid={errors.acceptedTerms ? true : undefined}
                   className="mt-0.5 h-4 w-4 shrink-0 rounded border-gray-300 text-blue-600 focus:ring-blue-500 dark:border-gray-700 dark:bg-gray-950"
                   {...register('acceptedTerms')}
@@ -257,19 +382,35 @@ export default function RegisterClinic() {
                     </Link>
                     .
                   </span>
-                  <span id="acceptedTerms-hint" className="mt-1 block text-gray-500 dark:text-gray-400">
-                    14-day free trial, documentation tool only (not medical advice), and clinic-isolated patient records.
+                  <span
+                    id="acceptedTerms-hint"
+                    className="mt-1 block text-gray-500 dark:text-gray-400"
+                  >
+                    14-day free trial, documentation tool only (not medical
+                    advice), and clinic-isolated patient records.
                   </span>
                 </span>
               </label>
               {errors.acceptedTerms && (
-                <p id="acceptedTerms-error" className="form-error mt-1.5" role="alert">
-                  <AlertCircle size={14} className="mt-px shrink-0" aria-hidden="true" />
+                <p
+                  id="acceptedTerms-error"
+                  className="form-error mt-1.5"
+                  role="alert"
+                >
+                  <AlertCircle
+                    size={14}
+                    className="mt-px shrink-0"
+                    aria-hidden="true"
+                  />
                   {errors.acceptedTerms.message}
                 </p>
               )}
             </div>
-            <Button type="submit" className="w-full py-2.5" loading={isSubmitting}>
+            <Button
+              type="submit"
+              className="w-full py-2.5"
+              loading={isSubmitting}
+            >
               Create clinic
               {!isSubmitting && <ArrowRight size={16} aria-hidden="true" />}
             </Button>

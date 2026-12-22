@@ -22,14 +22,18 @@ import {
   Link2,
   Bell,
   RotateCcw,
+  Stethoscope,
 } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import Button from '../components/Button.jsx'
 import FormField from '../components/FormField.jsx'
+import DoctorProfileModal from '../components/DoctorProfileModal.jsx'
 import LoadingState from '../components/LoadingState.jsx'
 import ErrorState from '../components/ErrorState.jsx'
 import { getClinicSettings, updateClinicSettings, uploadClinicLogo, removeClinicLogo } from '../api/clinic.js'
 import { getBilling } from '../api/billing.js'
+import { setOwnerPracticingMode } from '../api/staff.js'
+import { useAuth } from '../context/AuthContext.jsx'
 import { billingSummaryLine } from '../utils/billing.js'
 import { clinicSettingsFormSchema, fromClinic, toClinicPayload, DAYS_OF_WEEK, timeZoneOptions } from '../schemas/clinic.js'
 
@@ -336,6 +340,121 @@ function NotificationChannelCard({
   )
 }
 
+function PracticingDoctorCard() {
+  const queryClient = useQueryClient()
+  const { user, updateUser } = useAuth()
+  const [error, setError] = useState(null)
+  const [errorCode, setErrorCode] = useState(null)
+  const [profileOpen, setProfileOpen] = useState(false)
+
+  const isDoctor = Boolean(user?.isDoctor)
+
+  const mutation = useMutation({
+    mutationFn: setOwnerPracticingMode,
+    onSuccess: (updatedUser) => {
+      updateUser?.(updatedUser)
+      queryClient.setQueryData(['auth', 'me'], updatedUser)
+      queryClient.invalidateQueries({ queryKey: ['staff'] })
+      queryClient.invalidateQueries({ queryKey: ['billing'] })
+      setError(null)
+      setErrorCode(null)
+    },
+    onError: (err) => {
+      const body = err?.response?.data
+      setError(body?.message ?? 'Could not update practicing mode. Please try again.')
+      setErrorCode(body?.code ?? null)
+    },
+  })
+
+  if (user?.role !== 'owner') return null
+
+  return (
+    <section
+      aria-labelledby="practicing-doctor-heading"
+      className="form-card scroll-mt-4"
+    >
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex min-w-0 items-start gap-3">
+          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-blue-600 ring-1 ring-blue-100 dark:bg-blue-950/60 dark:text-blue-400 dark:ring-blue-900/60">
+            <Stethoscope size={18} aria-hidden="true" />
+          </span>
+          <div className="min-w-0">
+            <h2
+              id="practicing-doctor-heading"
+              className="text-base font-semibold text-gray-900 dark:text-gray-100"
+            >
+              Practicing mode
+            </h2>
+            <label
+              htmlFor="owner-is-doctor"
+              className="mt-1.5 flex cursor-pointer items-center gap-3 text-sm font-medium text-gray-900 dark:text-gray-100"
+            >
+              <input
+                id="owner-is-doctor"
+                type="checkbox"
+                role="switch"
+                checked={isDoctor}
+                disabled={mutation.isPending}
+                onChange={(e) => {
+                  setError(null)
+                  setErrorCode(null)
+                  mutation.mutate(e.target.checked)
+                }}
+                className="peer sr-only"
+              />
+              <span aria-hidden="true" className={switchTrackClass} />
+              <span>I also practice as a doctor</span>
+            </label>
+            <p className="mt-1.5 text-xs leading-relaxed text-gray-500 dark:text-gray-400">
+              Adds your name to appointment, queue, and prescription doctor pickers, unlocks your doctor profile &amp; Rx signature, and counts as 1 doctor toward your plan limit.
+            </p>
+          </div>
+        </div>
+
+        {isDoctor && (
+          <Button
+            type="button"
+            variant="secondary"
+            onClick={() => setProfileOpen(true)}
+            className="w-full shrink-0 sm:w-auto"
+          >
+            <Stethoscope size={15} aria-hidden="true" />
+            My doctor profile
+          </Button>
+        )}
+      </div>
+
+      {error && (
+        <div
+          role="alert"
+          className="mt-4 flex flex-wrap items-start justify-between gap-2 rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-700 dark:border-red-900/60 dark:bg-red-950/40 dark:text-red-300"
+        >
+          <div className="flex min-w-0 flex-1 items-start gap-2">
+            <AlertTriangle size={16} className="mt-0.5 shrink-0" aria-hidden="true" />
+            <span>{error}</span>
+          </div>
+          {errorCode === 'PLAN_LIMIT' && (
+            <Link
+              to="/settings/subscription"
+              className="shrink-0 font-semibold text-red-800 underline hover:no-underline dark:text-red-200"
+            >
+              View plans
+            </Link>
+          )}
+        </div>
+      )}
+
+      {isDoctor && user?._id && (
+        <DoctorProfileModal
+          open={profileOpen}
+          doctorId={user._id}
+          onClose={() => setProfileOpen(false)}
+        />
+      )}
+    </section>
+  )
+}
+
 export default function Settings() {
   const queryClient = useQueryClient()
   const [serverError, setServerError] = useState(null)
@@ -474,6 +593,8 @@ export default function Settings() {
           )
         })}
       </nav>
+
+      <PracticingDoctorCard />
 
       <form onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-6">
         {serverError && (

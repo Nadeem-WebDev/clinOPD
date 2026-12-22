@@ -4,6 +4,7 @@ import { useQuery } from '@tanstack/react-query'
 import { ChevronRight, Pill } from 'lucide-react'
 import { listPrescriptions } from '../api/prescriptions.js'
 import { listStaff } from '../api/staff.js'
+import { isPracticingDoctor } from '../utils/roles.js'
 import Pagination from '../components/Pagination.jsx'
 import LoadingState from '../components/LoadingState.jsx'
 import EmptyState from '../components/EmptyState.jsx'
@@ -15,8 +16,11 @@ export default function Prescriptions() {
   const [doctorId, setDoctorId] = useState('')
   const [page, setPage] = useState(1)
 
-  const { data: staff } = useQuery({ queryKey: ['staff'], queryFn: listStaff })
-  const doctors = (staff ?? []).filter((u) => u.role === 'doctor')
+  const { data: staff } = useQuery({
+    queryKey: ['staff', { practicing: true }],
+    queryFn: () => listStaff({ practicing: true }),
+  })
+  const doctors = (staff ?? []).filter((u) => isPracticingDoctor(u))
 
   const { data, isLoading, isError, refetch } = useQuery({
     queryKey: ['prescriptions', { doctorId, page }],

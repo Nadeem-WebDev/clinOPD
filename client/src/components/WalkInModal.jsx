@@ -12,6 +12,7 @@ import { createPatient } from '../api/patients.js'
 import { addWalkIn, markArrived } from '../api/appointments.js'
 import { walkInFormSchema, toQuickPatientPayload } from '../schemas/appointment.js'
 import { GENDERS } from '../schemas/patient.js'
+import { isPracticingDoctor } from '../utils/roles.js'
 
 const inputClass = 'form-input'
 const labelClass = 'form-label'
@@ -32,8 +33,15 @@ export default function WalkInModal({ open, onClose, onAdded, defaultDoctorId = 
   const [bookedTodayId, setBookedTodayId] = useState(null)
   const [selectedPatientLabel, setSelectedPatientLabel] = useState(null)
 
-  const { data: staff } = useQuery({ queryKey: ['staff'], queryFn: listStaff, enabled: open })
-  const doctors = useMemo(() => (staff ?? []).filter((u) => u.role === 'doctor' && u.active), [staff])
+  const { data: staff } = useQuery({
+    queryKey: ['staff', { practicing: true }],
+    queryFn: () => listStaff({ practicing: true }),
+    enabled: open,
+  })
+  const doctors = useMemo(
+    () => (staff ?? []).filter((u) => isPracticingDoctor(u) && u.active !== false),
+    [staff],
+  )
 
   const {
     control,

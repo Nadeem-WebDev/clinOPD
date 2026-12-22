@@ -31,17 +31,25 @@ export function AuthProvider({ children }) {
     },
   })
 
+  const updateUser = useMemo(
+    () => (nextUser) => {
+      queryClient.setQueryData(ME_QUERY_KEY, nextUser)
+    },
+    [queryClient],
+  )
+
   const value = useMemo(
     () => ({
       user: meQuery.data ?? null,
       isLoading: meQuery.isLoading,
       isAuthenticated: Boolean(meQuery.data),
+      updateUser,
       login: loginMutation.mutateAsync,
       isLoggingIn: loginMutation.isPending,
       loginError: loginMutation.error,
       logout: logoutMutation.mutateAsync,
     }),
-    [meQuery.data, meQuery.isLoading, loginMutation, logoutMutation],
+    [meQuery.data, meQuery.isLoading, updateUser, loginMutation, logoutMutation],
   )
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>

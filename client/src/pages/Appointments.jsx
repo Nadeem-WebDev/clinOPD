@@ -23,6 +23,7 @@ import ErrorState from '../components/ErrorState.jsx'
 import WalkInModal from '../components/WalkInModal.jsx'
 import { localDateStr, addLocalDays } from '../utils/date.js'
 import { DAY_LABELS, formatSessions, sessionsOn, weekdayOf } from '../utils/doctorHours.js'
+import { isPracticingDoctor } from '../utils/roles.js'
 
 const CAN_MANAGE = ['owner', 'admin', 'receptionist']
 
@@ -76,8 +77,11 @@ export default function Appointments() {
     placeholderData: (prev) => prev,
   })
 
-  const { data: staff } = useQuery({ queryKey: ['staff'], queryFn: listStaff })
-  const doctors = (staff ?? []).filter((u) => u.role === 'doctor')
+  const { data: staff } = useQuery({
+    queryKey: ['staff', { practicing: true }],
+    queryFn: () => listStaff({ practicing: true }),
+  })
+  const doctors = (staff ?? []).filter((u) => isPracticingDoctor(u))
 
   const invalidate = () => queryClient.invalidateQueries({ queryKey: ['appointments'] })
 

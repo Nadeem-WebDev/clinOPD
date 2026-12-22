@@ -72,6 +72,9 @@ const userSchema = new mongoose.Schema(
     },
     passwordHash: { type: String, required: true, select: false },
     role: { type: String, enum: ROLES, required: true },
+    // Opt-in practicing mode for solo-practitioner clinic owners. Always false
+    // for every other role (receptionist, nurse, admin, or separate doctor).
+    isDoctor: { type: Boolean, default: false },
     // Soft-disable rather than delete, per the "prefer soft deletion for
     // important records" rule - a disabled user can no longer log in but
     // their history (consultations, prescriptions, etc.) stays intact.
@@ -86,6 +89,13 @@ const userSchema = new mongoose.Schema(
 )
 
 userSchema.index({ clinicId: 1, role: 1 })
+
+userSchema.pre('validate', function enforceOwnerOnlyIsDoctor(next) {
+  if (this.role !== 'owner') {
+    this.isDoctor = false
+  }
+  next()
+})
 
 userSchema.methods.comparePassword = function comparePassword(candidate) {
   return bcrypt.compare(candidate, this.passwordHash)

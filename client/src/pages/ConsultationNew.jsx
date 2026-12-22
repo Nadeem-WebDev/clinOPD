@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import ConsultationForm from '../components/ConsultationForm.jsx'
@@ -10,6 +10,7 @@ import { getAppointment } from '../api/appointments.js'
 import { listStaff } from '../api/staff.js'
 import { useAuth } from '../context/AuthContext.jsx'
 import { toConsultationPayload } from '../schemas/consultation.js'
+import { isPracticingDoctor } from '../utils/roles.js'
 
 const inputClass = 'form-input'
 
@@ -22,15 +23,27 @@ export default function ConsultationNew() {
 
   // Manual mode (no appointmentId): doctor/admin picks patient + doctor directly.
   const [manualPatient, setManualPatient] = useState(null)
-  const [manualDoctorId, setManualDoctorId] = useState(user?.role === 'doctor' ? user._id : '')
+  const [manualDoctorId, setManualDoctorId] = useState(isPracticingDoctor(user) ? user._id : '')
 
   const { data: appointment, isLoading: loadingAppointment } = useQuery({
     queryKey: ['appointments', appointmentId],
     queryFn: () => getAppointment(appointmentId),
     enabled: Boolean(appointmentId),
   })
-  const { data: staff } = useQuery({ queryKey: ['staff'], queryFn: listStaff, enabled: !appointmentId })
-  const doctors = (staff ?? []).filter((u) => u.role === 'doctor')
+  const { data: staff } = useQuery({
+    queryKey: ['staff', { practicing: true }],
+    queryFn: () => listStaff({ practicing: true }),
+    enabled: !appointmentId,
+  })
+  const doctors = useMemo(() => (staff ?? []).filter((u) => isPracticingDoctor(u)), [staff])
+
+  const autoSelectedDoctor = useRef(false)
+  useEffect(() => {
+    if (!appointmentId && doctors.length === 1 && !autoSelectedDoctor.current && !manualDoctorId) {
+      autoSelectedDoctor.current = true
+      setManualDoctorId(doctors[0]._id)
+    }
+  }, [appointmentId, doctors, manualDoctorId])
 
   const patientId = appointmentId ? appointment?.patientId?._id : manualPatient?._id
   const doctorId = appointmentId ? appointment?.doctorId?._id : manualDoctorId

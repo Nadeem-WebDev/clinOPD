@@ -8,6 +8,7 @@ import { ApiError } from '../utils/ApiError.js'
 import { dateStrOf, dayRange } from '../utils/dateRange.js'
 import { getClinicTimezone } from './clinic.service.js'
 import { checkDoctorHours, outsideHoursMessage } from '../utils/doctorHours.js'
+import { canPracticeAsDoctor } from '../utils/roles.js'
 import * as whatsapp from './whatsapp.service.js'
 import * as email from './email.service.js'
 
@@ -27,7 +28,7 @@ async function assertPatientAndDoctorInClinic(clinicId, patientId, doctorId) {
     User.findOne({ _id: doctorId, clinicId, active: true }),
   ])
   if (!patient) throw ApiError.badRequest('Patient not found in this clinic', 'PATIENT_NOT_FOUND')
-  if (!doctor || doctor.role !== 'doctor') {
+  if (!canPracticeAsDoctor(doctor)) {
     throw ApiError.badRequest('Doctor not found in this clinic', 'DOCTOR_NOT_FOUND')
   }
   return { patient, doctor }

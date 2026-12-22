@@ -5,6 +5,7 @@ export const registerClinicSchema = z.object({
   adminName: z.string().trim().min(2, 'Admin name is required'),
   email: z.string().trim().toLowerCase().email('Invalid email address'),
   password: z.string().min(8, 'Password must be at least 8 characters'),
+  isDoctor: z.boolean().optional().default(false),
   acceptedTerms: z
     .boolean()
     .optional()

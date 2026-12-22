@@ -60,6 +60,7 @@ describe('Appointment creation', () => {
     await user.click(screen.getByRole('button', { name: /book appointment/i }))
 
     await waitFor(() => expect(appointmentsApi.createAppointment).toHaveBeenCalledTimes(1))
+    expect(staffApi.listStaff).toHaveBeenCalledWith({ practicing: true })
     const payload = appointmentsApi.createAppointment.mock.calls[0][0]
     expect(payload).toMatchObject({ patientId: 'patient-1', doctorId: 'doc-1' })
     // Local date+time is converted to a UTC ISO string, so compare against
@@ -76,6 +77,26 @@ describe('Appointment creation', () => {
 
     expect(await screen.findByText(/select a patient/i)).toBeInTheDocument()
     expect(appointmentsApi.createAppointment).not.toHaveBeenCalled()
+  })
+
+  it('auto-selects a single practicing owner doctor on load', async () => {
+    staffApi.listStaff.mockResolvedValue([
+      { _id: 'owner-1', name: 'Asha Solo', role: 'owner', isDoctor: true, active: true },
+    ])
+    appointmentsApi.createAppointment.mockResolvedValue({ _id: 'appt-2' })
+    const user = userEvent.setup()
+    renderAppointmentNew()
+
+    await waitFor(() => expect(screen.getByLabelText(/doctor/i)).toHaveValue('owner-1'))
+    await user.click(screen.getByRole('button', { name: /select rahul sharma/i }))
+    await user.type(screen.getByLabelText(/^time$/i), '11:00')
+    await user.click(screen.getByRole('button', { name: /book appointment/i }))
+
+    await waitFor(() =>
+      expect(appointmentsApi.createAppointment).toHaveBeenCalledWith(
+        expect.objectContaining({ doctorId: 'owner-1', patientId: 'patient-1' }),
+      ),
+    )
   })
 
   describe("the doctor's working hours", () => {

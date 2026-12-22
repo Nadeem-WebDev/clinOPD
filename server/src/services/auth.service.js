@@ -19,6 +19,7 @@ export async function registerClinic({
   adminName,
   email,
   password,
+  isDoctor = false,
   termsVersion,
   termsAcceptedIp,
 }) {
@@ -29,6 +30,7 @@ export async function registerClinic({
     adminName,
     email,
     passwordHash,
+    isDoctor: Boolean(isDoctor),
     termsAcceptedAt: new Date(),
     termsVersion: termsVersion || CURRENT_TERMS_VERSION,
     termsAcceptedIp,
@@ -46,6 +48,7 @@ export async function createClinicWithOwner({
   adminName,
   email,
   passwordHash,
+  isDoctor = false,
   termsAcceptedAt,
   termsVersion,
   termsAcceptedIp,
@@ -72,6 +75,7 @@ export async function createClinicWithOwner({
     email,
     passwordHash,
     role: 'owner',
+    isDoctor: Boolean(isDoctor),
   })
 
   return { clinic, user: owner }

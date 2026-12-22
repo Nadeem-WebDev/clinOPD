@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
-import { screen, waitFor } from '@testing-library/react'
+import { fireEvent, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import RegisterClinic from './RegisterClinic.jsx'
 import { useAuth } from '../context/AuthContext.jsx'
@@ -28,12 +28,27 @@ const PENDING = {
   },
 }
 
-async function fillAndSubmit(user) {
-  await user.type(screen.getByLabelText('Clinic name'), 'Sunrise Clinic')
-  await user.type(screen.getByLabelText('Your name'), 'Asha Owner')
-  await user.type(screen.getByLabelText('Email'), 'asha@clinic.test')
-  await user.type(screen.getByLabelText('Password'), 'supersecret123')
-  await user.click(screen.getByRole('checkbox'))
+async function fillAndSubmit(user, { soloDoctor = false } = {}) {
+  fireEvent.change(screen.getByLabelText('Clinic name'), {
+    target: { value: 'Sunrise Clinic' },
+  })
+  fireEvent.change(screen.getByLabelText('Your name'), {
+    target: { value: 'Asha Owner' },
+  })
+  fireEvent.change(screen.getByLabelText('Email'), {
+    target: { value: 'asha@clinic.test' },
+  })
+  fireEvent.change(screen.getByLabelText('Password'), {
+    target: { value: 'supersecret123' },
+  })
+  if (soloDoctor) {
+    await user.click(
+      screen.getByRole('checkbox', { name: /practicing doctor/i }),
+    )
+  }
+  await user.click(
+    screen.getByRole('checkbox', { name: /terms & conditions/i }),
+  )
   await user.click(screen.getByRole('button', { name: /create clinic/i }))
 }
 
@@ -149,8 +164,12 @@ describe('Register clinic page', () => {
     const user = userEvent.setup()
     renderWithProviders(<RegisterClinic />, { route: '/register-clinic' })
 
-    expect(screen.getByRole('link', { name: /terms & conditions/i })).toHaveAttribute('href', '/terms')
-    expect(screen.getByRole('link', { name: /privacy policy/i })).toHaveAttribute('href', '/privacy')
+    expect(
+      screen.getByRole('link', { name: /terms & conditions/i }),
+    ).toHaveAttribute('href', '/terms')
+    expect(
+      screen.getByRole('link', { name: /privacy policy/i }),
+    ).toHaveAttribute('href', '/privacy')
 
     await user.type(screen.getByLabelText('Clinic name'), 'Sunrise Clinic')
     await user.type(screen.getByLabelText('Your name'), 'Asha Owner')
@@ -158,7 +177,35 @@ describe('Register clinic page', () => {
     await user.type(screen.getByLabelText('Password'), 'supersecret123')
     await user.click(screen.getByRole('button', { name: /create clinic/i }))
 
-    expect(await screen.findByText(/please accept the terms/i)).toBeInTheDocument()
+    expect(
+      await screen.findByText(/please accept the terms/i),
+    ).toBeInTheDocument()
     expect(apiClient.post).not.toHaveBeenCalled()
+  })
+
+  it('submits isDoctor: true when the solo doctor checkbox is checked', async () => {
+    apiClient.post.mockResolvedValue({
+      data: {
+        data: {
+          user: { _id: 'u1', role: 'owner', isDoctor: true },
+          clinic: { _id: 'c1' },
+        },
+      },
+    })
+    const user = userEvent.setup()
+    renderWithProviders(<RegisterClinic />, { route: '/register-clinic' })
+
+    await fillAndSubmit(user, { soloDoctor: true })
+
+    await waitFor(() =>
+      expect(apiClient.post).toHaveBeenCalledWith(
+        '/auth/register-clinic',
+        expect.objectContaining({
+          clinicName: 'Sunrise Clinic',
+          isDoctor: true,
+          acceptedTerms: true,
+        }),
+      ),
+    )
   })
 })

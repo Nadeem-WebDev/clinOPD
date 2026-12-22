@@ -1,7 +1,8 @@
 import mongoose from 'mongoose'
 import { User } from '../models/User.js'
 import { ApiError } from '../utils/ApiError.js'
-import { assertCanAddAccount } from './billing.service.js'
+import { canPracticeAsDoctor, PRACTICING_DOCTOR_FILTER } from '../utils/roles.js'
+import { assertCanAddAccount, assertCanEnableDoctorMode } from './billing.service.js'
 
 // Every function here takes clinicId as an explicit argument supplied by
 // the controller from req.clinicId (which itself comes only from the
@@ -32,8 +33,31 @@ export async function createStaff(clinicId, { name, email, password, role }, req
   return User.create({ clinicId, name, email, passwordHash, role })
 }
 
-export async function listStaff(clinicId) {
-  return User.find({ clinicId }).sort({ createdAt: -1 })
+export async function listStaff(clinicId, { practicing, role } = {}) {
+  const filter = { clinicId }
+  if (practicing === true) {
+    filter.active = true
+    Object.assign(filter, PRACTICING_DOCTOR_FILTER)
+  } else if (role) {
+    filter.role = role
+  }
+  return User.find(filter).sort({ createdAt: -1 })
+}
+
+export async function setOwnerPracticingMode(clinicId, requester, isDoctor) {
+  if (requester.role !== 'owner') {
+    throw ApiError.forbidden('Only clinic owners can update practicing mode')
+  }
+  const owner = await User.findOne({ _id: requester._id, clinicId })
+  if (!owner) {
+    throw ApiError.notFound('Account not found')
+  }
+  if (isDoctor && !owner.isDoctor) {
+    await assertCanEnableDoctorMode(clinicId)
+  }
+  owner.isDoctor = isDoctor
+  await owner.save()
+  return owner
 }
 
 export async function setStaffActive(clinicId, userId, active) {
@@ -54,8 +78,8 @@ export async function setStaffActive(clinicId, userId, active) {
 
 const PROFILE_FIELDS = ['qualifications', 'specialization', 'registrationNumber', 'registrationCouncil']
 
-// A doctor edits their own profile; an owner/admin edits any doctor's in
-// their clinic. Nobody else, and only accounts with the doctor role have one.
+// A doctor (or practicing owner) edits their own profile; an owner/admin
+// edits any practicing doctor's in their clinic. Nobody else.
 async function findEditableDoctor(clinicId, requester, doctorId, select) {
   if (!mongoose.Types.ObjectId.isValid(doctorId)) {
     throw ApiError.badRequest('Invalid staff id', 'INVALID_ID')
@@ -68,10 +92,14 @@ async function findEditableDoctor(clinicId, requester, doctorId, select) {
   if (select) query.select(select)
   const doctor = await query
   if (!doctor) throw ApiError.notFound('Staff member not found')
-  if (doctor.role !== 'doctor') {
-    throw ApiError.badRequest('Only doctors have a doctor profile', 'NOT_A_DOCTOR')
+  if (!canPracticeAsDoctor(doctor)) {
+    throw ApiError.badRequest('Only practicing doctors have a doctor profile', 'NOT_A_DOCTOR')
   }
   return doctor
+}
+
+export async function getMyDoctorProfile(clinicId, requester) {
+  return findEditableDoctor(clinicId, requester, requester._id)
 }
 
 export async function updateDoctorProfile(clinicId, requester, doctorId, fields) {

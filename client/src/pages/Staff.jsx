@@ -5,6 +5,7 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { UserCog, Plus, ShieldCheck, ShieldOff, AlertTriangle, Stethoscope } from 'lucide-react'
 import { listStaff, createStaff, setStaffActive } from '../api/staff.js'
 import { staffFormSchema, STAFF_ROLES, doctorCredentials } from '../schemas/staff.js'
+import { isPracticingDoctor } from '../utils/roles.js'
 import DoctorProfileModal from '../components/DoctorProfileModal.jsx'
 import Button from '../components/Button.jsx'
 import FormField from '../components/FormField.jsx'
@@ -128,7 +129,7 @@ export default function Staff() {
                 <tr key={member._id} className="hover:bg-gray-50 dark:hover:bg-gray-900">
                   <td data-cell="title" className="px-4 py-2.5 text-gray-900 dark:text-gray-100">
                     {member.name}
-                    {member.role === 'doctor' && doctorCredentials(member.doctorProfile) && (
+                    {isPracticingDoctor(member) && doctorCredentials(member.doctorProfile) && (
                       <span className="block text-xs text-gray-500 dark:text-gray-400">
                         {doctorCredentials(member.doctorProfile)}
                       </span>
@@ -136,14 +137,21 @@ export default function Staff() {
                   </td>
                   <td data-label="Email" data-cell="wide" className="px-4 py-2.5 text-gray-500 dark:text-gray-400">{member.email}</td>
                   <td data-label="Role" className="px-4 py-2.5 text-gray-500 dark:text-gray-400">
-                    {ROLE_LABELS[member.role] ?? member.role}
+                    <span className="inline-flex flex-wrap items-center gap-1.5">
+                      <span>{ROLE_LABELS[member.role] ?? member.role}</span>
+                      {member.role === 'owner' && member.isDoctor && (
+                        <span className="inline-flex items-center rounded-full bg-blue-50 px-2 py-0.5 text-[11px] font-medium text-blue-700 dark:bg-blue-950/60 dark:text-blue-300">
+                          Doctor
+                        </span>
+                      )}
+                    </span>
                   </td>
                   <td data-cell="badge" className="px-4 py-2.5">
                     <StatusBadge status={member.active ? 'ACTIVE' : 'INACTIVE'} />
                   </td>
                   <td data-cell="actions" className="px-4 py-2.5">
                     <div className="flex flex-wrap items-center gap-4">
-                      {member.role === 'doctor' && (
+                      {isPracticingDoctor(member) && (
                         <button
                           type="button"
                           onClick={() => setProfileDoctorId(member._id)}

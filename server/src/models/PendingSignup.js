@@ -17,6 +17,8 @@ const pendingSignupSchema = new mongoose.Schema(
     // Hashed at signup like any password (User.hashPassword) - the plain
     // password is never stored, even for the few minutes this row lives.
     passwordHash: { type: String, required: true, select: false },
+    // Opt-in solo-doctor flag captured at step 1 and copied onto the owner User.
+    isDoctor: { type: Boolean, default: false },
     // Legal consent captured at step 1 and copied onto Clinic on verification.
     termsAcceptedAt: { type: Date },
     termsVersion: { type: String, trim: true },

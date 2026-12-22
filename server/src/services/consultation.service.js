@@ -4,6 +4,7 @@ import { Patient } from '../models/Patient.js'
 import { User } from '../models/User.js'
 import { Appointment } from '../models/Appointment.js'
 import { ApiError } from '../utils/ApiError.js'
+import { canPracticeAsDoctor } from '../utils/roles.js'
 import { todayDateStr, addDaysToDateStr, calendarDateOf } from '../utils/dateRange.js'
 import { getClinicTimezone } from './clinic.service.js'
 
@@ -19,7 +20,7 @@ async function assertReferences(clinicId, { patientId, doctorId, appointmentId }
     User.findOne({ _id: doctorId, clinicId, active: true }),
   ])
   if (!patient) throw ApiError.badRequest('Patient not found in this clinic', 'PATIENT_NOT_FOUND')
-  if (!doctor || doctor.role !== 'doctor') {
+  if (!canPracticeAsDoctor(doctor)) {
     throw ApiError.badRequest('Doctor not found in this clinic', 'DOCTOR_NOT_FOUND')
   }
 

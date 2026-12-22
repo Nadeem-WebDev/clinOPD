@@ -1,13 +1,27 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import { QueryClientProvider } from '@tanstack/react-query'
+import { MemoryRouter } from 'react-router-dom'
+import { ThemeProvider } from '../context/ThemeContext.jsx'
 import Settings from './Settings.jsx'
 import * as clinicApi from '../api/clinic.js'
 import * as billingApi from '../api/billing.js'
-import { renderWithProviders } from '../test/test-utils.jsx'
+import * as staffApi from '../api/staff.js'
+import { useAuth } from '../context/AuthContext.jsx'
+import { createTestQueryClient, renderWithProviders } from '../test/test-utils.jsx'
 
 vi.mock('../api/clinic.js')
 vi.mock('../api/billing.js')
+vi.mock('../api/staff.js')
+vi.mock('../context/AuthContext.jsx', () => ({ useAuth: vi.fn() }))
+
+beforeEach(() => {
+  useAuth.mockReturnValue({
+    user: { _id: 'o1', name: 'Owner', role: 'owner', isDoctor: false },
+    updateUser: vi.fn(),
+  })
+})
 
 const DAYS = ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday']
 
@@ -340,5 +354,68 @@ describe('Clinic Settings - clinic logo', () => {
     await screen.findByRole('button', { name: /change logo/i })
 
     expect(screen.getByLabelText('Clinic name')).toHaveValue('Sharma Family Clinic')
+  })
+})
+
+describe('Clinic Settings - practicing mode', () => {
+  beforeEach(() => {
+    vi.clearAllMocks()
+    billingApi.getBilling.mockResolvedValue(TRIAL)
+    clinicApi.getClinicSettings.mockResolvedValue(clinicFixture())
+  })
+
+  it('toggles practicing mode, updates auth user, and shows My doctor profile when enabled', async () => {
+    const updateUser = vi.fn()
+    const baseUser = { _id: 'o1', name: 'Dr. Owner', role: 'owner', isDoctor: false }
+    useAuth.mockReturnValue({ user: baseUser, updateUser })
+    staffApi.setOwnerPracticingMode.mockResolvedValue({ ...baseUser, isDoctor: true })
+
+    const user = userEvent.setup()
+    const queryClient = createTestQueryClient()
+    const wrap = (ui) => (
+      <ThemeProvider>
+        <QueryClientProvider client={queryClient}>
+          <MemoryRouter>{ui}</MemoryRouter>
+        </QueryClientProvider>
+      </ThemeProvider>
+    )
+    const { rerender } = renderWithProviders(<Settings />, { queryClient })
+
+    const toggle = await screen.findByRole('switch', { name: /i also practice as a doctor/i })
+    expect(toggle).not.toBeChecked()
+    expect(screen.queryByRole('button', { name: /my doctor profile/i })).not.toBeInTheDocument()
+
+    await user.click(toggle)
+
+    await waitFor(() => expect(staffApi.setOwnerPracticingMode).toHaveBeenCalledWith(true, expect.anything()))
+    expect(updateUser).toHaveBeenCalledWith({ ...baseUser, isDoctor: true })
+
+    useAuth.mockReturnValue({ user: { ...baseUser, isDoctor: true }, updateUser })
+    rerender(wrap(<Settings />))
+    expect(screen.getByRole('button', { name: /my doctor profile/i })).toBeInTheDocument()
+  })
+
+  it('shows plan-limit error inline with a link to subscription plans', async () => {
+    const baseUser = { _id: 'o1', name: 'Owner', role: 'owner', isDoctor: false }
+    useAuth.mockReturnValue({ user: baseUser, updateUser: vi.fn() })
+    staffApi.setOwnerPracticingMode.mockRejectedValue({
+      response: {
+        status: 403,
+        data: {
+          code: 'PLAN_LIMIT',
+          message: 'Your Starter plan allows 1 active doctor. Deactivate an existing doctor or upgrade your plan before enabling practicing mode.',
+        },
+      },
+    })
+
+    const user = userEvent.setup()
+    renderWithProviders(<Settings />)
+
+    const toggle = await screen.findByRole('switch', { name: /i also practice as a doctor/i })
+    await user.click(toggle)
+
+    const alert = await screen.findByRole('alert')
+    expect(alert).toHaveTextContent(/Starter plan allows 1 active doctor/i)
+    expect(within(alert).getByRole('link', { name: /view plans/i })).toHaveAttribute('href', '/settings/subscription')
   })
 })

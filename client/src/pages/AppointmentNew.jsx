@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useForm, Controller } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
@@ -13,6 +13,7 @@ import { listStaff } from '../api/staff.js'
 import { createAppointment } from '../api/appointments.js'
 import { appointmentFormSchema, toAppointmentPayload, todayDateStr } from '../schemas/appointment.js'
 import { DAY_LABELS, fitsHours, formatSessions, sessionsOn, weekdayOf } from '../utils/doctorHours.js'
+import { isPracticingDoctor } from '../utils/roles.js'
 
 const inputClass = 'form-input'
 
@@ -25,14 +26,22 @@ export default function AppointmentNew() {
   const [outsideHours, setOutsideHours] = useState(null) // { payload, message }
   const [confirming, setConfirming] = useState(false)
 
-  const { data: staff } = useQuery({ queryKey: ['staff'], queryFn: listStaff })
-  const doctors = (staff ?? []).filter((u) => u.role === 'doctor' && u.active)
+  const { data: staff } = useQuery({
+    queryKey: ['staff', { practicing: true }],
+    queryFn: () => listStaff({ practicing: true }),
+  })
+  const doctors = useMemo(
+    () => (staff ?? []).filter((u) => isPracticingDoctor(u) && u.active !== false),
+    [staff],
+  )
 
   const {
     control,
     register,
     handleSubmit,
     watch,
+    setValue,
+    getValues,
     formState: { errors, isSubmitting },
   } = useForm({
     resolver: zodResolver(appointmentFormSchema),
@@ -45,6 +54,14 @@ export default function AppointmentNew() {
       notes: '',
     },
   })
+
+  const autoSelectedDoctor = useRef(false)
+  useEffect(() => {
+    if (doctors.length === 1 && !autoSelectedDoctor.current && !getValues('doctorId')) {
+      autoSelectedDoctor.current = true
+      setValue('doctorId', doctors[0]._id)
+    }
+  }, [doctors, getValues, setValue])
 
   const [doctorId, date, time, durationMinutes] = watch(['doctorId', 'date', 'time', 'durationMinutes'])
   const doctor = doctors.find((d) => d._id === doctorId)

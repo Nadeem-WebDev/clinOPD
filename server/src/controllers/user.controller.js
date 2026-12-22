@@ -28,8 +28,33 @@ export async function createStaffHandler(req, res, next) {
 
 export async function listStaffHandler(req, res, next) {
   try {
-    const staff = await userService.listStaff(req.clinicId)
+    const staff = await userService.listStaff(req.clinicId, req.validatedQuery)
     return sendSuccess(res, { data: { staff } })
+  } catch (err) {
+    return next(err)
+  }
+}
+
+export async function setPracticingModeHandler(req, res, next) {
+  try {
+    const owner = await userService.setOwnerPracticingMode(req.clinicId, req.user, req.body.isDoctor)
+
+    await writeAuditLog({
+      clinicId: req.clinicId,
+      userId: req.user._id,
+      action: 'OWNER_DOCTOR_MODE_UPDATED',
+      resourceType: 'User',
+      resourceId: owner._id,
+      metadata: { isDoctor: owner.isDoctor },
+      ipAddress: req.ip,
+    })
+
+    return sendSuccess(res, {
+      message: owner.isDoctor
+        ? 'Practicing as a doctor enabled'
+        : 'Practicing as a doctor disabled',
+      data: { user: owner },
+    })
   } catch (err) {
     return next(err)
   }
@@ -69,9 +94,19 @@ async function auditDoctor(req, doctor, action) {
   })
 }
 
+export async function getMyDoctorProfileHandler(req, res, next) {
+  try {
+    const doctor = await userService.getMyDoctorProfile(req.clinicId, req.user)
+    return sendSuccess(res, { data: { user: doctor } })
+  } catch (err) {
+    return next(err)
+  }
+}
+
 export async function updateDoctorProfileHandler(req, res, next) {
   try {
-    const doctor = await userService.updateDoctorProfile(req.clinicId, req.user, req.params.id, req.body)
+    const targetId = req.params.id ?? req.user._id
+    const doctor = await userService.updateDoctorProfile(req.clinicId, req.user, targetId, req.body)
     await auditDoctor(req, doctor, 'DOCTOR_PROFILE_UPDATED')
     return sendSuccess(res, { message: 'Doctor profile saved', data: { user: doctor } })
   } catch (err) {
@@ -81,7 +116,8 @@ export async function updateDoctorProfileHandler(req, res, next) {
 
 export async function uploadDoctorSignatureHandler(req, res, next) {
   try {
-    const doctor = await userService.setDoctorSignature(req.clinicId, req.user, req.params.id, req.file)
+    const targetId = req.params.id ?? req.user._id
+    const doctor = await userService.setDoctorSignature(req.clinicId, req.user, targetId, req.file)
     await auditDoctor(req, doctor, 'DOCTOR_SIGNATURE_UPDATED')
     return sendSuccess(res, { message: 'Signature saved', data: { user: doctor } })
   } catch (err) {
@@ -91,7 +127,8 @@ export async function uploadDoctorSignatureHandler(req, res, next) {
 
 export async function removeDoctorSignatureHandler(req, res, next) {
   try {
-    const doctor = await userService.removeDoctorSignature(req.clinicId, req.user, req.params.id)
+    const targetId = req.params.id ?? req.user._id
+    const doctor = await userService.removeDoctorSignature(req.clinicId, req.user, targetId)
     await auditDoctor(req, doctor, 'DOCTOR_SIGNATURE_REMOVED')
     return sendSuccess(res, { message: 'Signature removed', data: { user: doctor } })
   } catch (err) {
@@ -101,7 +138,8 @@ export async function removeDoctorSignatureHandler(req, res, next) {
 
 export async function getDoctorSignatureHandler(req, res, next) {
   try {
-    const signature = await userService.getDoctorSignature(req.clinicId, req.user, req.params.id)
+    const targetId = req.params.id ?? req.user._id
+    const signature = await userService.getDoctorSignature(req.clinicId, req.user, targetId)
     res.setHeader('Content-Type', signature.contentType)
     res.setHeader('Cache-Control', 'private, no-store')
     return res.send(signature.data)
