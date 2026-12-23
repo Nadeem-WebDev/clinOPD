@@ -8,11 +8,18 @@ import { getBillingState } from '../services/billing.service.js'
 const MUTATING_METHODS = new Set(['POST', 'PUT', 'PATCH', 'DELETE'])
 
 // What a read-only clinic (unpaid past its grace period) can still do:
-// sign in and out, change a password, pay (/billing), and switch staff
-// accounts OFF to fit a smaller plan.
+// sign in and out, change a password, pay (/billing), switch staff
+// accounts OFF, or turn off owner practicing mode to fit a smaller plan.
 function allowedWhenReadOnly(req) {
   const url = req.originalUrl
   if (url.startsWith('/api/v1/auth/') || url.startsWith('/api/v1/billing')) return true
+  if (
+    req.method === 'PATCH' &&
+    /^\/api\/v1\/users\/me\/practicing-mode(?:\?|$)/.test(url) &&
+    req.body?.isDoctor === false
+  ) {
+    return true
+  }
   return req.method === 'PATCH' && /^\/api\/v1\/users\/[^/]+\/active/.test(url) && req.body?.active === false
 }
 

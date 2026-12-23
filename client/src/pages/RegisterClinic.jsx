@@ -40,7 +40,7 @@ const FIELDS = [
     label: 'Your name',
     icon: UserRound,
     autoComplete: 'name',
-    placeholder: 'Dr. Asha Mehta',
+    placeholder: 'Asha Mehta',
   },
   {
     name: 'email',
@@ -124,12 +124,12 @@ function PasswordStrength({ password }) {
 function Steps({ current }) {
   const steps = ['Your details', 'Verify email']
   return (
-    <ol className="mb-6 flex items-center gap-3 text-xs font-medium">
+    <ol className="mb-6 flex items-center gap-2 text-xs font-medium sm:gap-3">
       {steps.map((label, index) => {
         const done = index < current
         const active = index === current
         return (
-          <li key={label} className="flex flex-1 items-center gap-2">
+          <li key={label} className="flex min-w-0 flex-1 items-center gap-1.5 sm:gap-2">
             <span
               className={clsx(
                 'flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[0.6875rem] font-semibold',
@@ -188,6 +188,8 @@ export default function RegisterClinic() {
   if (isAuthenticated) {
     return <Navigate to="/dashboard" replace />
   }
+
+  const isDoctorChecked = Boolean(watch('isDoctor'))
 
   const signedIn = (user) => {
     queryClient.setQueryData(['auth', 'me'], user)
@@ -282,6 +284,11 @@ export default function RegisterClinic() {
                   key={name}
                   name={name}
                   label={label}
+                  hint={
+                    name === 'adminName' && isDoctorChecked
+                      ? 'Leave out "Dr." — it\'s added automatically on screens and printouts.'
+                      : undefined
+                  }
                   error={errors[name]}
                 >
                   <IconInput

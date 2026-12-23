@@ -30,12 +30,12 @@ import { forgotPasswordSchema, resetPasswordSchema } from '../schemas/auth.js'
 function Steps({ current }) {
   const steps = ['Your email', 'Reset password']
   return (
-    <ol className="mb-6 flex items-center gap-3 text-xs font-medium">
+    <ol className="mb-6 flex items-center gap-2 text-xs font-medium sm:gap-3">
       {steps.map((label, index) => {
         const done = index < current
         const active = index === current
         return (
-          <li key={label} className="flex flex-1 items-center gap-2">
+          <li key={label} className="flex min-w-0 flex-1 items-center gap-1.5 sm:gap-2">
             <span
               className={clsx(
                 'flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[0.6875rem] font-semibold',
@@ -180,7 +180,7 @@ function ResetStep({
             autoComplete="one-time-code"
             maxLength={7}
             placeholder="000000"
-            className="form-input py-3 text-center font-mono text-2xl font-semibold tracking-[0.5em] placeholder:text-gray-300 dark:placeholder:text-gray-600"
+            className="form-input py-3 text-center font-mono text-xl font-semibold tracking-[0.35em] placeholder:text-gray-300 sm:text-2xl sm:tracking-[0.5em] dark:placeholder:text-gray-600"
             {...register('code', {
               onChange: (e) => {
                 e.target.value = e.target.value.replace(/[^\d\s]/g, '')
