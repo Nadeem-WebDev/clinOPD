@@ -151,7 +151,7 @@ export async function getClinic(clinicId) {
   const id = clinic._id
   const [staff, patients, appointments, appointments30d, consultations, prescriptions, invoices, activity, platformActions] =
     await Promise.all([
-      User.find({ clinicId: id }).sort({ createdAt: 1 }).select('name email role active createdAt'),
+      User.find({ clinicId: id }).sort({ createdAt: 1 }).select('name email role isDoctor active createdAt'),
       Patient.countDocuments({ clinicId: id }),
       Appointment.countDocuments({ clinicId: id }),
       Appointment.countDocuments({ clinicId: id, createdAt: { $gte: daysAgo(30) } }),

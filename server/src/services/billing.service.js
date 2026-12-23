@@ -365,7 +365,7 @@ export async function startSubscription(clinicId, planCode, requester) {
   // switched off behind the owner's back.
   if (plan.maxDoctors != null && usage.doctors > plan.maxDoctors) {
     throw ApiError.conflict(
-      `You have ${plural(usage.doctors, "active doctor", "active doctors")}; the ${plan.name} plan includes ${plan.maxDoctors}. Switch off doctors on the Staff page first, or choose a bigger plan.`,
+      `You have ${plural(usage.doctors, "active doctor", "active doctors")}; the ${plan.name} plan includes ${plan.maxDoctors}. Switch off doctors on the Staff page (or turn off practicing mode in Settings) first, or choose a bigger plan.`,
       "PLAN_TOO_SMALL",
     );
   }

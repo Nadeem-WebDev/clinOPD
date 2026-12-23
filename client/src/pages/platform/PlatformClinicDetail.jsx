@@ -385,7 +385,14 @@ export default function PlatformClinicDetail() {
                     data-label="Role"
                     className="px-4 py-2.5 text-gray-500 dark:text-gray-400"
                   >
-                    {ROLE_LABELS[s.role] ?? s.role}
+                    <span className="inline-flex flex-wrap items-center gap-1.5">
+                      <span>{ROLE_LABELS[s.role] ?? s.role}</span>
+                      {s.role === 'owner' && s.isDoctor && (
+                        <span className="inline-flex items-center rounded-full bg-blue-50 px-2 py-0.5 text-[11px] font-medium text-blue-700 dark:bg-blue-950/60 dark:text-blue-300">
+                          Doctor
+                        </span>
+                      )}
+                    </span>
                   </td>
                   <td data-cell="badge" className="px-4 py-2.5">
                     <StatusBadge status={s.active ? 'ACTIVE' : 'INACTIVE'} />

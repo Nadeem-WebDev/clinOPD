@@ -183,7 +183,7 @@ describe('Register clinic page', () => {
     expect(apiClient.post).not.toHaveBeenCalled()
   })
 
-  it('submits isDoctor: true when the solo doctor checkbox is checked', async () => {
+  it('submits isDoctor: true and shows the no-"Dr." hint when the solo doctor checkbox is checked', async () => {
     apiClient.post.mockResolvedValue({
       data: {
         data: {
@@ -195,7 +195,18 @@ describe('Register clinic page', () => {
     const user = userEvent.setup()
     renderWithProviders(<RegisterClinic />, { route: '/register-clinic' })
 
-    await fillAndSubmit(user, { soloDoctor: true })
+    expect(screen.getByLabelText('Your name')).toHaveAttribute(
+      'placeholder',
+      'Asha Mehta',
+    )
+    expect(screen.queryByText(/leave out "dr\."/i)).not.toBeInTheDocument()
+
+    await user.click(
+      screen.getByRole('checkbox', { name: /practicing doctor/i }),
+    )
+    expect(screen.getByText(/leave out "dr\."/i)).toBeInTheDocument()
+
+    await fillAndSubmit(user, { soloDoctor: false })
 
     await waitFor(() =>
       expect(apiClient.post).toHaveBeenCalledWith(

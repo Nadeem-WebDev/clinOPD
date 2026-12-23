@@ -3,6 +3,7 @@ import { createApp } from "../src/app.js";
 import { connectTestDB, clearTestDB, disconnectTestDB } from "./testDb.js";
 import { registerClinicAgent, createStaffAgent } from "./helpers.js";
 import { env } from "../src/config/env.js";
+import { Clinic } from "../src/models/Clinic.js";
 import { ClinicSubscription } from "../src/models/ClinicSubscription.js";
 import { AuditLog } from "../src/models/AuditLog.js";
 import { User } from "../src/models/User.js";
@@ -303,9 +304,8 @@ describe("owner practicing mode (isDoctor)", () => {
       clinicId: clinic._id,
       plan: "starter",
       status: "active",
-      razorpayPlanId: "plan_starter",
       razorpaySubscriptionId: "sub_starter_test",
-      currentPeriodEnd: new Date(Date.now() + 30 * 24 * 3600 * 1000),
+      currentEnd: new Date(Date.now() + 30 * 24 * 3600 * 1000),
     });
 
     // Add 1 active doctor -> Starter limit (1) is now full
@@ -317,6 +317,37 @@ describe("owner practicing mode (isDoctor)", () => {
     expect(res.status).toBe(403);
     expect(res.body.code).toBe("PLAN_LIMIT");
     expect(res.body.message).toMatch(/Starter plan allows 1 active doctor/i);
+  });
+
+  it("allows disabling practicing mode in read-only billing state so the owner can fit a smaller plan, while blocking re-enabling", async () => {
+    Object.assign(env.billing, structuredClone(originalBilling), {
+      enabled: true,
+    });
+    const { agent: ownerAgent, clinic } = await registerClinicAgent(app, {
+      isDoctor: true,
+    });
+
+    // Expire trial past the grace period -> read-only mode
+    await Clinic.updateOne(
+      { _id: clinic._id },
+      {
+        "billing.trialEndsAt": new Date(
+          Date.now() - (env.billing.graceDays + 2) * 24 * 3600 * 1000,
+        ),
+      },
+    );
+
+    const disableRes = await ownerAgent
+      .patch("/api/v1/users/me/practicing-mode")
+      .send({ isDoctor: false });
+    expect(disableRes.status).toBe(200);
+    expect(disableRes.body.data.user.isDoctor).toBe(false);
+
+    const enableRes = await ownerAgent
+      .patch("/api/v1/users/me/practicing-mode")
+      .send({ isDoctor: true });
+    expect(enableRes.status).toBe(402);
+    expect(enableRes.body.code).toBe("SUBSCRIPTION_INACTIVE");
   });
 
   it("persists isDoctor: true on direct registration when email verification is off", async () => {
