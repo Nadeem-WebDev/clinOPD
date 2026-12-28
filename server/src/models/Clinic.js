@@ -3,7 +3,7 @@ import { SLUG_PATTERN } from '../utils/slug.js'
 import { DEFAULT_TIMEZONE, isValidTimeZone } from '../utils/dateRange.js'
 import { PLAN_CODES } from '../config/plans.js'
 
-export const CURRENT_TERMS_VERSION = '2026-12-18'
+export const CURRENT_TERMS_VERSION = '2026-12-28'
 
 export const DAYS_OF_WEEK = [
   'monday',

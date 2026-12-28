@@ -318,53 +318,61 @@ export default function RegisterClinic() {
                   {
                     value: true,
                     title: 'Practicing doctor',
-                    desc: 'Solo clinic · see patients',
+                    desc: 'See patients & write Rx',
                     Icon: Stethoscope,
                   },
                 ].map(({ value, title, desc, Icon }) => {
                   const active = isDoctorChecked === value
                   return (
-                    <button
+                    <label
                       key={title}
-                      type="button"
-                      role="radio"
-                      aria-checked={active}
-                      onClick={() =>
-                        setValue('isDoctor', value, { shouldDirty: true })
-                      }
-                      className={clsx(
-                        'flex items-center gap-3 rounded-xl border p-3.5 text-left transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500',
-                        active
-                          ? 'border-blue-600 bg-blue-50/70 ring-1 ring-blue-600/30 dark:border-blue-500 dark:bg-blue-950/40 dark:ring-blue-500/30'
-                          : 'border-gray-200 bg-white hover:border-gray-300 hover:bg-gray-50 dark:border-gray-800 dark:bg-gray-900/50 dark:hover:border-gray-700 dark:hover:bg-gray-900',
-                      )}
+                      className="relative block cursor-pointer"
                     >
+                      <input
+                        type="radio"
+                        name="ownerRole"
+                        value={value ? 'doctor' : 'owner'}
+                        checked={active}
+                        onChange={() =>
+                          setValue('isDoctor', value, { shouldDirty: true })
+                        }
+                        className="peer sr-only"
+                      />
                       <span
                         className={clsx(
-                          'flex h-9 w-9 shrink-0 items-center justify-center rounded-lg transition-colors',
+                          'flex items-center gap-3 rounded-xl border p-3.5 text-left transition-colors peer-focus-visible:ring-2 peer-focus-visible:ring-blue-500 peer-focus-visible:ring-offset-2 dark:peer-focus-visible:ring-offset-gray-900',
                           active
-                            ? 'bg-blue-600 text-white'
-                            : 'bg-gray-100 text-gray-500 dark:bg-gray-800 dark:text-gray-400',
+                            ? 'border-blue-600 bg-blue-50/70 ring-1 ring-blue-600/30 dark:border-blue-500 dark:bg-blue-950/40 dark:ring-blue-500/30'
+                            : 'border-gray-200 bg-white hover:border-gray-300 hover:bg-gray-50 dark:border-gray-800 dark:bg-gray-900/50 dark:hover:border-gray-700 dark:hover:bg-gray-900',
                         )}
                       >
-                        <Icon size={18} aria-hidden="true" />
-                      </span>
-                      <span className="min-w-0 flex-1">
                         <span
                           className={clsx(
-                            'block text-sm font-semibold leading-tight',
+                            'flex h-9 w-9 shrink-0 items-center justify-center rounded-lg transition-colors',
                             active
-                              ? 'text-blue-900 dark:text-blue-100'
-                              : 'text-gray-900 dark:text-gray-100',
+                              ? 'bg-blue-600 text-white'
+                              : 'bg-gray-100 text-gray-500 dark:bg-gray-800 dark:text-gray-400',
                           )}
                         >
-                          {title}
+                          <Icon size={18} aria-hidden="true" />
                         </span>
-                        <span className="mt-0.5 block text-xs leading-snug text-gray-500 dark:text-gray-400">
-                          {desc}
+                        <span className="min-w-0 flex-1">
+                          <span
+                            className={clsx(
+                              'block text-sm font-semibold leading-tight',
+                              active
+                                ? 'text-blue-900 dark:text-blue-100'
+                                : 'text-gray-900 dark:text-gray-100',
+                            )}
+                          >
+                            {title}
+                          </span>
+                          <span className="mt-0.5 block text-xs leading-snug text-gray-500 dark:text-gray-400">
+                            {desc}
+                          </span>
                         </span>
                       </span>
-                    </button>
+                    </label>
                   )
                 })}
               </div>
