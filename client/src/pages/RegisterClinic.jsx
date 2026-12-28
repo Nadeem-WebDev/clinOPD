@@ -12,6 +12,7 @@ import {
   Check,
   Mail,
   Stethoscope,
+  UserCog,
   UserRound,
 } from 'lucide-react'
 import AuthLayout, {
@@ -174,6 +175,7 @@ export default function RegisterClinic() {
     register,
     handleSubmit,
     watch,
+    setValue,
     formState: { errors, isSubmitting },
     setError,
   } = useForm({
@@ -229,6 +231,7 @@ export default function RegisterClinic() {
 
   return (
     <AuthLayout
+      maxWidth={pending ? 'max-w-[26rem]' : 'max-w-2xl'}
       footer={
         pending ? null : (
           <>
@@ -271,7 +274,7 @@ export default function RegisterClinic() {
             onSubmit={handleSubmit(onSubmit)}
             noValidate
           >
-            {FIELDS.map(
+            {FIELDS.slice(0, 1).map(
               ({
                 name,
                 label,
@@ -284,11 +287,6 @@ export default function RegisterClinic() {
                   key={name}
                   name={name}
                   label={label}
-                  hint={
-                    name === 'adminName' && isDoctorChecked
-                      ? 'Leave out "Dr." — it\'s added automatically on screens and printouts.'
-                      : undefined
-                  }
                   error={errors[name]}
                 >
                   <IconInput
@@ -301,6 +299,109 @@ export default function RegisterClinic() {
                 </FormField>
               ),
             )}
+
+            <div role="radiogroup" aria-labelledby="owner-role-label">
+              <span
+                id="owner-role-label"
+                className="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-300"
+              >
+                How will you use clinOPD?
+              </span>
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                {[
+                  {
+                    value: false,
+                    title: 'Owner / Manager',
+                    desc: 'Staff, billing & doctors',
+                    Icon: UserCog,
+                  },
+                  {
+                    value: true,
+                    title: 'Practicing doctor',
+                    desc: 'Solo clinic · see patients',
+                    Icon: Stethoscope,
+                  },
+                ].map(({ value, title, desc, Icon }) => {
+                  const active = isDoctorChecked === value
+                  return (
+                    <button
+                      key={title}
+                      type="button"
+                      role="radio"
+                      aria-checked={active}
+                      onClick={() =>
+                        setValue('isDoctor', value, { shouldDirty: true })
+                      }
+                      className={clsx(
+                        'flex items-center gap-3 rounded-xl border p-3.5 text-left transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500',
+                        active
+                          ? 'border-blue-600 bg-blue-50/70 ring-1 ring-blue-600/30 dark:border-blue-500 dark:bg-blue-950/40 dark:ring-blue-500/30'
+                          : 'border-gray-200 bg-white hover:border-gray-300 hover:bg-gray-50 dark:border-gray-800 dark:bg-gray-900/50 dark:hover:border-gray-700 dark:hover:bg-gray-900',
+                      )}
+                    >
+                      <span
+                        className={clsx(
+                          'flex h-9 w-9 shrink-0 items-center justify-center rounded-lg transition-colors',
+                          active
+                            ? 'bg-blue-600 text-white'
+                            : 'bg-gray-100 text-gray-500 dark:bg-gray-800 dark:text-gray-400',
+                        )}
+                      >
+                        <Icon size={18} aria-hidden="true" />
+                      </span>
+                      <span className="min-w-0 flex-1">
+                        <span
+                          className={clsx(
+                            'block text-sm font-semibold leading-tight',
+                            active
+                              ? 'text-blue-900 dark:text-blue-100'
+                              : 'text-gray-900 dark:text-gray-100',
+                          )}
+                        >
+                          {title}
+                        </span>
+                        <span className="mt-0.5 block text-xs leading-snug text-gray-500 dark:text-gray-400">
+                          {desc}
+                        </span>
+                      </span>
+                    </button>
+                  )
+                })}
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 sm:gap-4">
+              {FIELDS.slice(1).map(
+                ({
+                  name,
+                  label,
+                  icon,
+                  type = 'text',
+                  autoComplete,
+                  placeholder,
+                }) => (
+                  <FormField
+                    key={name}
+                    name={name}
+                    label={label}
+                    hint={
+                      name === 'adminName' && isDoctorChecked
+                        ? 'Leave out "Dr." — added automatically.'
+                        : undefined
+                    }
+                    error={errors[name]}
+                  >
+                    <IconInput
+                      icon={icon}
+                      type={type}
+                      autoComplete={autoComplete}
+                      placeholder={placeholder}
+                      {...register(name)}
+                    />
+                  </FormField>
+                ),
+              )}
+            </div>
             <div>
               <FormField
                 name="password"
@@ -317,33 +418,6 @@ export default function RegisterClinic() {
               {!errors.password && (
                 <PasswordStrength password={watch('password') ?? ''} />
               )}
-            </div>
-            <div>
-              <label
-                htmlFor="isDoctor"
-                className="flex cursor-pointer items-start gap-3 rounded-xl border border-gray-200 bg-gray-50 p-3.5 text-xs leading-relaxed text-gray-600 transition-colors hover:border-gray-300 dark:border-gray-800 dark:bg-gray-900/70 dark:text-gray-400 dark:hover:border-gray-700"
-              >
-                <input
-                  id="isDoctor"
-                  type="checkbox"
-                  className="mt-0.5 h-4 w-4 shrink-0 rounded border-gray-300 text-blue-600 focus:ring-blue-500 dark:border-gray-700 dark:bg-gray-950"
-                  {...register('isDoctor')}
-                />
-                <span className="min-w-0">
-                  <span className="block font-medium text-gray-900 dark:text-gray-100">
-                    <Stethoscope
-                      size={14}
-                      className="mr-1.5 inline-block -translate-y-px text-blue-600 dark:text-blue-400"
-                      aria-hidden="true"
-                    />
-                    I am a practicing doctor at this clinic (solo clinic setup)
-                  </span>
-                  <span className="mt-1 block text-gray-500 dark:text-gray-400">
-                    Lets you take appointments, write prescriptions, and set up
-                    your doctor signature right away.
-                  </span>
-                </span>
-              </label>
             </div>
             <div>
               <label

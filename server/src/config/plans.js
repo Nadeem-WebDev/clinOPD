@@ -17,7 +17,7 @@ export const PLANS = {
   clinic: {
     code: "clinic",
     name: "Clinic",
-    pricePaise: 149900,
+    pricePaise: 129900,
     maxDoctors: 3,
     maxStaff: null,
     messaging: true,

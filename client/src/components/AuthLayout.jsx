@@ -58,7 +58,12 @@ const PANELS = {
 // left from lg up, and the form card centred on the right (the only
 // column on phones). The top bar holds the one link back to the landing
 // page and the theme switch.
-export default function AuthLayout({ children, footer, panel = 'clinic' }) {
+export default function AuthLayout({
+  children,
+  footer,
+  panel = 'clinic',
+  maxWidth = 'max-w-[26rem]',
+}) {
   const { eyebrow, title, points, note } = PANELS[panel]
   return (
     <div className="flex min-h-screen bg-gray-50 dark:bg-gray-950">
@@ -131,7 +136,7 @@ export default function AuthLayout({ children, footer, panel = 'clinic' }) {
         </header>
 
         <div className="relative flex flex-1 items-center justify-center px-4 pb-10 pt-2 sm:px-6">
-          <div className="w-full max-w-[26rem] motion-safe:animate-pop-in">
+          <div className={clsx('w-full motion-safe:animate-pop-in', maxWidth)}>
             <div className="rounded-3xl border border-gray-200/80 bg-white/90 p-6 shadow-xl shadow-gray-900/5 backdrop-blur-xl dark:border-gray-800 dark:bg-gray-900/80 dark:shadow-black/40 sm:p-8">
               {children}
             </div>

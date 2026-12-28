@@ -43,7 +43,7 @@ async function fillAndSubmit(user, { soloDoctor = false } = {}) {
   })
   if (soloDoctor) {
     await user.click(
-      screen.getByRole('checkbox', { name: /practicing doctor/i }),
+      screen.getByRole('radio', { name: /practicing doctor/i }),
     )
   }
   await user.click(
@@ -183,7 +183,7 @@ describe('Register clinic page', () => {
     expect(apiClient.post).not.toHaveBeenCalled()
   })
 
-  it('submits isDoctor: true and shows the no-"Dr." hint when the solo doctor checkbox is checked', async () => {
+  it('submits isDoctor: true and shows the no-"Dr." hint when Practicing doctor is selected', async () => {
     apiClient.post.mockResolvedValue({
       data: {
         data: {
@@ -202,7 +202,7 @@ describe('Register clinic page', () => {
     expect(screen.queryByText(/leave out "dr\."/i)).not.toBeInTheDocument()
 
     await user.click(
-      screen.getByRole('checkbox', { name: /practicing doctor/i }),
+      screen.getByRole('radio', { name: /practicing doctor/i }),
     )
     expect(screen.getByText(/leave out "dr\."/i)).toBeInTheDocument()
 

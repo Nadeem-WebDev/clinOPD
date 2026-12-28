@@ -184,7 +184,7 @@ Safari on iOS has quirks a width check alone doesn't catch, handled in
   (`@supports (-webkit-touch-callout: none)`) they render at 16px - Android
   and desktop are unchanged. The same block keeps empty date/time fields
   from collapsing and left-aligns their value.
-- **Header on phones:** below `sm` (640px) the light/dark/system switch moves
+- **Header on phones:** below `sm` (640px) the light/dark switch moves
   from the header into the account menu, which also shows the signed-in
   name and role (the header button is icon-only there). This leaves room for
   the clinic's name even on a 320px iPhone SE. On every screen size the
@@ -193,7 +193,7 @@ Safari on iOS has quirks a width check alone doesn't catch, handled in
 - **Date range filter** (Reports, Audit Logs): on phones the presets read
   "7 days / 30 days / 90 days" and split the row, and both dates share one
   row - full-length they don't fit 320px.
-- **Tap targets:** the theme buttons are 32px on phones (28px on desktop).
+- **Tap targets:** the theme button is 36px on phones and desktop.
 
 Verified in **WebKit (Safari's engine)** with Playwright's iPhone profiles -
 iPhone SE (320px), 13 mini (375px), 14 (390px), 14 Pro Max (430px) and
@@ -304,7 +304,7 @@ npm run dev:server      # server only
 
 ```bash
 npm run test:server    # backend tests (Jest + Supertest) - 348 tests, 27 suites (~2-12 min: each suite starts an in-memory MongoDB)
-npm run test:client    # frontend tests (Vitest + React Testing Library) - 188 tests, 32 files
+npm run test:client    # frontend tests (Vitest + React Testing Library) - 191 tests, 33 files
 npm run test:e2e       # full acceptance-workflow E2E (see below)
 ```
 
@@ -597,7 +597,7 @@ straight to `/dashboard`, as on `/login`. The clinOPD logo on `/login` and
   drawn preview of the queue and a prescription (decorative,
   `aria-hidden`).
 - **Features** (9), **A visit, start to finish** (4 steps), **roles** and
-  **privacy**, **pricing**, an **FAQ** (native `<details>`), a **contact**
+  **privacy**, **pricing**, an **FAQ** (native `<details>`, one open at a time), a **contact**
   band and the footer (including **Terms** `/terms` and **Privacy** `/privacy`
   links).
 
@@ -646,7 +646,7 @@ Rules for editing it:
   about features that don't exist.
 - **The plans are the real ones.** `PLANS` at the top of `Landing.jsx`
   repeats the prices and limits in `server/src/config/plans.js` (Starter
-  ₹699, Clinic ₹1,499, Multi-doctor ₹1,999 a month) - change both together.
+  ₹699, Clinic ₹1,299, Multi-doctor ₹1,999 a month) - change both together.
   The page promises the 14-day free trial (see
   [Subscriptions](#subscriptions-razorpay)).
 - **Contact buttons come from build-time settings:** `VITE_CONTACT_EMAIL`
@@ -1331,7 +1331,7 @@ Autopay). Everything is behind `BILLING_ENABLED`: until it is exactly
 | Plan | Price | Doctors | Other staff | WhatsApp & email |
 |---|---|---|---|---|
 | Starter | ₹699/month | 1 | 2 | no |
-| Clinic | ₹1,499/month | 3 | unlimited | yes |
+| Clinic | ₹1,299/month | 3 | unlimited | yes |
 | Multi-doctor | ₹1,999/month | 5 | unlimited | yes |
 
 Limits count **active** accounts and never the owner; "other staff" is

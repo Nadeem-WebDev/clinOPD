@@ -1,38 +1,21 @@
-import { Moon, Sun, Monitor } from 'lucide-react'
+import { Moon, Sun } from 'lucide-react'
 import { useTheme } from '../context/ThemeContext.jsx'
 
-const OPTIONS = [
-  { value: 'light', label: 'Light theme', Icon: Sun },
-  { value: 'dark', label: 'Dark theme', Icon: Moon },
-  { value: 'system', label: 'System theme', Icon: Monitor },
-]
-
 export default function ThemeToggle() {
-  const { theme, setTheme } = useTheme()
+  const { effectiveTheme, toggleTheme } = useTheme()
+  const isDark = effectiveTheme === 'dark'
+  const label = isDark ? 'Switch to light mode' : 'Switch to dark mode'
+  const Icon = isDark ? Sun : Moon
 
   return (
-    <div
-      role="group"
-      aria-label="Theme"
-      className="inline-flex items-center gap-1 rounded-lg border border-gray-200 bg-white p-1 dark:border-gray-800 dark:bg-gray-900"
+    <button
+      type="button"
+      aria-label={label}
+      title={label}
+      onClick={toggleTheme}
+      className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-gray-200 bg-white text-gray-600 transition-colors hover:bg-gray-100 hover:text-gray-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 dark:border-gray-800 dark:bg-gray-900 dark:text-gray-300 dark:hover:bg-gray-800 dark:hover:text-white"
     >
-      {OPTIONS.map(({ value, label, Icon }) => (
-        <button
-          key={value}
-          type="button"
-          aria-label={label}
-          title={label}
-          aria-pressed={theme === value}
-          onClick={() => setTheme(value)}
-          className={`rounded-md p-2 transition-colors sm:p-1.5 ${
-            theme === value
-              ? 'bg-blue-600 text-white'
-              : 'text-gray-500 hover:bg-gray-100 dark:text-gray-400 dark:hover:bg-gray-800'
-          }`}
-        >
-          <Icon size={16} aria-hidden="true" />
-        </button>
-      ))}
-    </div>
+      <Icon size={17} aria-hidden="true" />
+    </button>
   )
 }

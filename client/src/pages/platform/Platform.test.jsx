@@ -85,7 +85,7 @@ const DETAIL = {
     usage: { doctors: 1, staff: 1 },
     plans: [
       { code: 'starter', name: 'Starter', pricePaise: 69900, maxDoctors: 1, maxStaff: 2, messaging: false, available: true },
-      { code: 'clinic', name: 'Clinic', pricePaise: 149900, maxDoctors: 3, maxStaff: null, messaging: true, available: true },
+      { code: 'clinic', name: 'Clinic', pricePaise: 129900, maxDoctors: 3, maxStaff: null, messaging: true, available: true },
       { code: 'multi', name: 'Multi-doctor', pricePaise: 199900, maxDoctors: 5, maxStaff: null, messaging: true, available: true },
     ],
     subscriptions: [],

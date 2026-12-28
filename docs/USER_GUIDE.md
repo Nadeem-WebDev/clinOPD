@@ -4,7 +4,7 @@
 Patients, appointments, the waiting-room queue, consultations, prescriptions,
 billing and reports – in one place, on a computer, tablet or phone.
 
-*Last updated: 15 December 2026 — Added consultation PDFs, 72-hour WhatsApp share links, and mobile PDF file sharing.*
+*Last updated: 28 December 2026 — Updated Clinic plan price to ₹1,299/month.*
 
 ---
 
@@ -348,7 +348,7 @@ Open it from the top of *Settings*.
   | Plan | Price | Doctors | Other staff | WhatsApp & email messages |
   |---|---|---|---|---|
   | Starter | ₹699 | 1 | 2 | – |
-  | Clinic | ₹1,499 | up to 3 | unlimited | ✅ |
+  | Clinic | ₹1,299 | up to 3 | unlimited | ✅ |
   | Multi-doctor | ₹1,999 | up to 5 | unlimited | ✅ |
 
   The owner account is never counted. Everything else in clinOPD is in every

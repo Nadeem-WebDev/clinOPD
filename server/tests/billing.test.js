@@ -317,7 +317,7 @@ describe("trial and summary", () => {
       billing.plans.map((p) => [p.code, p.pricePaise, p.available]),
     ).toEqual([
       ["starter", 69900, true],
-      ["clinic", 149900, true],
+      ["clinic", 129900, true],
       ["multi", 199900, true],
     ]);
   });

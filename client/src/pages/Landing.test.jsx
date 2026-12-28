@@ -42,6 +42,8 @@ describe('Landing page', () => {
     for (const plan of ['Starter', 'Clinic', 'Multi-doctor']) {
       expect(within(pricing).getByRole('heading', { name: plan })).toBeInTheDocument()
     }
+    expect(within(pricing).getByText('All Starter features, plus:')).toBeInTheDocument()
+    expect(within(pricing).getByText('All Clinic features, plus:')).toBeInTheDocument()
     expect(within(pricing).getByText('Most popular')).toBeInTheDocument()
   })
 
@@ -76,6 +78,28 @@ describe('Landing page', () => {
     const footer = screen.getByRole('contentinfo')
     expect(within(footer).getByRole('link', { name: 'Terms' })).toHaveAttribute('href', '/terms')
     expect(within(footer).getByRole('link', { name: 'Privacy' })).toHaveAttribute('href', '/privacy')
+  })
+
+  it('keeps only one FAQ open at a time', () => {
+    renderLanding()
+    const first = screen.getByText('Do I need to install anything?')
+    const second = screen.getByText('Does it work on a phone?')
+    const firstDetails = first.closest('details')
+    const secondDetails = second.closest('details')
+
+    expect(firstDetails).not.toHaveAttribute('open')
+    expect(secondDetails).not.toHaveAttribute('open')
+
+    fireEvent.click(first)
+    expect(firstDetails).toHaveAttribute('open')
+    expect(secondDetails).not.toHaveAttribute('open')
+
+    fireEvent.click(second)
+    expect(firstDetails).not.toHaveAttribute('open')
+    expect(secondDetails).toHaveAttribute('open')
+
+    fireEvent.click(second)
+    expect(secondDetails).not.toHaveAttribute('open')
   })
 
   describe('motion', () => {

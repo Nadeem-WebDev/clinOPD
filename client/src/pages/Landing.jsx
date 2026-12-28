@@ -48,13 +48,13 @@ const PLANS = [
   },
   {
     name: 'Clinic',
-    price: '₹1,499',
+    price: '₹1,299',
     period: '/month',
     tagline: 'For a busy OPD',
     highlight: true,
+    includes: 'All Starter features, plus:',
     features: [
       'Up to 3 doctors, unlimited staff',
-      'Everything in Starter',
       'WhatsApp and email reminders',
     ],
   },
@@ -63,9 +63,9 @@ const PLANS = [
     price: '₹1,999',
     period: '/month',
     tagline: 'For clinics with up to 5 doctors',
+    includes: 'All Clinic features, plus:',
     features: [
       'Up to 5 doctors, unlimited staff',
-      'Everything in Clinic',
       'Priority support',
     ],
   },
@@ -256,6 +256,7 @@ export default function Landing() {
   const { isAuthenticated } = useAuth()
   const { hash } = useLocation()
   const showBackToTop = useScrolledPast(600)
+  const [openFaq, setOpenFaq] = useState(null)
 
   // Smooth scrolling for the in-page links, on this page only: set on <html>
   // (where scroll-behavior applies) and removed on leaving, so the app's own
@@ -458,21 +459,28 @@ export default function Landing() {
                         {plan.period}
                       </span>
                     </p>
-                    <ul className="mt-6 flex-1 space-y-3">
-                      {plan.features.map((f) => (
-                        <li
-                          key={f}
-                          className="flex gap-2 text-sm text-gray-700 dark:text-gray-300"
-                        >
-                          <Check
-                            size={18}
-                            className="shrink-0 text-blue-600 dark:text-blue-400"
-                            aria-hidden="true"
-                          />
-                          {f}
-                        </li>
-                      ))}
-                    </ul>
+                    <div className="mt-6 border-t border-gray-100 pt-5 flex-1 dark:border-gray-800">
+                      {plan.includes && (
+                        <p className="mb-3 text-xs font-semibold uppercase tracking-wide text-blue-700 dark:text-blue-400">
+                          {plan.includes}
+                        </p>
+                      )}
+                      <ul className="space-y-3">
+                        {plan.features.map((f) => (
+                          <li
+                            key={f}
+                            className="flex gap-2 text-sm text-gray-700 dark:text-gray-300"
+                          >
+                            <Check
+                              size={18}
+                              className="shrink-0 text-blue-600 dark:text-blue-400"
+                              aria-hidden="true"
+                            />
+                            {f}
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
                     <Link
                       to="/register-clinic"
                       className={`mt-8 ${plan.highlight ? primaryButton : secondaryButton}`}
@@ -501,8 +509,19 @@ export default function Landing() {
             <Reveal delay={100} className="mt-8">
               <div className="divide-y divide-gray-200 rounded-xl border border-gray-200 bg-white dark:divide-gray-800 dark:border-gray-800 dark:bg-gray-900">
                 {FAQS.map(({ q, a }) => (
-                  <details key={q} className="group p-5">
-                    <summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-medium text-gray-900 transition-colors hover:text-blue-700 dark:text-white dark:hover:text-blue-400">
+                  <details
+                    key={q}
+                    name="landing-faq"
+                    open={openFaq === q}
+                    className="group p-5"
+                  >
+                    <summary
+                      onClick={(e) => {
+                        e.preventDefault()
+                        setOpenFaq((cur) => (cur === q ? null : q))
+                      }}
+                      className="flex cursor-pointer list-none items-center justify-between gap-4 font-medium text-gray-900 transition-colors hover:text-blue-700 dark:text-white dark:hover:text-blue-400"
+                    >
                       {q}
                       <span
                         className="text-xl leading-none text-gray-400 transition-transform group-open:rotate-45"

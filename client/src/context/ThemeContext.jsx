@@ -12,13 +12,8 @@ function resolveSystemTheme() {
     : 'light'
 }
 
-function applyThemeClass(theme) {
-  const root = document.documentElement
-  const effective = theme === 'system' ? resolveSystemTheme() : theme
-  root.classList.toggle('dark', effective === 'dark')
-}
-
 export function ThemeProvider({ children }) {
+  const [systemTheme, setSystemTheme] = useState(resolveSystemTheme)
   const [theme, setThemeState] = useState(() => {
     try {
       const stored = localStorage.getItem(STORAGE_KEY)
@@ -28,8 +23,13 @@ export function ThemeProvider({ children }) {
     }
   })
 
+  const effectiveTheme = theme === 'system' ? systemTheme : theme
+
   useEffect(() => {
-    applyThemeClass(theme)
+    document.documentElement.classList.toggle('dark', effectiveTheme === 'dark')
+  }, [effectiveTheme])
+
+  useEffect(() => {
     try {
       localStorage.setItem(STORAGE_KEY, theme)
     } catch {
@@ -40,7 +40,7 @@ export function ThemeProvider({ children }) {
   useEffect(() => {
     if (theme !== 'system') return undefined
     const mq = window.matchMedia('(prefers-color-scheme: dark)')
-    const handler = () => applyThemeClass('system')
+    const handler = (e) => setSystemTheme(e.matches ? 'dark' : 'light')
     mq.addEventListener('change', handler)
     return () => mq.removeEventListener('change', handler)
   }, [theme])
@@ -51,9 +51,12 @@ export function ThemeProvider({ children }) {
       setTheme: (next) => {
         if (THEMES.includes(next)) setThemeState(next)
       },
-      effectiveTheme: theme === 'system' ? resolveSystemTheme() : theme,
+      toggleTheme: () => {
+        setThemeState(effectiveTheme === 'dark' ? 'light' : 'dark')
+      },
+      effectiveTheme,
     }),
-    [theme],
+    [theme, effectiveTheme],
   )
 
   return (
