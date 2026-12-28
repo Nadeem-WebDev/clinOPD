@@ -65,8 +65,10 @@ describe('Header account menu', () => {
 
     await user.click(menuButton())
     // The header has a second (desktop) theme switch; the one in the menu is the last.
-    const darkButtons = screen.getAllByRole('button', { name: 'Dark theme' })
-    await user.click(darkButtons[darkButtons.length - 1])
+    const themeButtons = screen.getAllByRole('button', {
+      name: /switch to (dark|light) mode/i,
+    })
+    await user.click(themeButtons[themeButtons.length - 1])
 
     expect(logoutItem()).toBeInTheDocument()
   })
