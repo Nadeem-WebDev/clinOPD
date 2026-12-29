@@ -11,6 +11,7 @@ import {
   AlertTriangle,
   Stethoscope,
   Mail,
+  X,
 } from 'lucide-react'
 import { listStaff, createStaff, setStaffActive } from '../api/staff.js'
 import {
@@ -177,6 +178,7 @@ export default function Staff() {
   const [modalOpen, setModalOpen] = useState(false)
   const [serverError, setServerError] = useState(null)
   const [toggleTarget, setToggleTarget] = useState(null) // { _id, name, active }
+  const [toggleError, setToggleError] = useState(null)
   const [profileDoctorId, setProfileDoctorId] = useState(null)
   const [search, setSearch] = useState('')
   const [roleFilter, setRoleFilter] = useState('all')
@@ -215,6 +217,7 @@ export default function Staff() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['staff'] })
       queryClient.invalidateQueries({ queryKey: ['billing'] })
+      setToggleError(null)
       setToggleTarget(null)
     },
   })
@@ -227,6 +230,9 @@ export default function Staff() {
       let otherStaff = 0
       for (const member of list) {
         counts[member.role] = (counts[member.role] ?? 0) + 1
+        if (member.role === 'owner' && member.isDoctor) {
+          counts.doctor = (counts.doctor ?? 0) + 1
+        }
         if (member.active) {
           if (isPracticingDoctor(member)) doctors += 1
           if (BILLABLE_STAFF_ROLES.includes(member.role)) otherStaff += 1
@@ -250,13 +256,21 @@ export default function Staff() {
   const filteredStaff = useMemo(() => {
     const q = search.trim().toLowerCase()
     return sortedStaff.filter((member) => {
-      if (roleFilter !== 'all' && member.role !== roleFilter) return false
+      if (roleFilter === 'doctor') {
+        if (!isPracticingDoctor(member)) return false
+      } else if (roleFilter !== 'all' && member.role !== roleFilter) {
+        return false
+      }
       if (!q) return true
       const roleLabel = (ROLE_LABELS[member.role] ?? member.role).toLowerCase()
+      const searchableRoles =
+        member.role === 'owner' && member.isDoctor
+          ? `${roleLabel} doctor`
+          : roleLabel
       return (
         member.name?.toLowerCase().includes(q) ||
         member.email?.toLowerCase().includes(q) ||
-        roleLabel.includes(q)
+        searchableRoles.includes(q)
       )
     })
   }, [sortedStaff, search, roleFilter])
@@ -285,11 +299,25 @@ export default function Staff() {
     }
   }
 
+  const requestToggle = (member) => {
+    setToggleError(null)
+    setToggleTarget(member)
+  }
+
   const onConfirmToggle = async () => {
-    await toggleMutation.mutateAsync({
-      id: toggleTarget._id,
-      active: !toggleTarget.active,
-    })
+    setToggleError(null)
+    try {
+      await toggleMutation.mutateAsync({
+        id: toggleTarget._id,
+        active: !toggleTarget.active,
+      })
+    } catch (err) {
+      setToggleTarget(null)
+      setToggleError(
+        err.response?.data?.message ??
+          'Could not update staff status. Please try again.',
+      )
+    }
   }
 
   if (isLoading) return <LoadingState label="Loading staff…" />
@@ -316,6 +344,30 @@ export default function Staff() {
           New Staff
         </Button>
       </div>
+
+      {toggleError && (
+        <div
+          role="alert"
+          className="mb-4 flex items-start justify-between gap-3 rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-700 dark:border-red-900/60 dark:bg-red-950/40 dark:text-red-300"
+        >
+          <div className="flex min-w-0 items-start gap-2">
+            <AlertTriangle
+              size={16}
+              className="mt-0.5 shrink-0"
+              aria-hidden="true"
+            />
+            <span>{toggleError}</span>
+          </div>
+          <button
+            type="button"
+            aria-label="Dismiss error"
+            onClick={() => setToggleError(null)}
+            className="shrink-0 rounded p-0.5 text-red-600 hover:bg-red-100 dark:text-red-300 dark:hover:bg-red-900/40"
+          >
+            <X size={15} aria-hidden="true" />
+          </button>
+        </div>
+      )}
 
       {staff.length > 0 && (
         <div className="mb-4 flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
@@ -445,7 +497,7 @@ export default function Staff() {
                         member={member}
                         canToggle={canToggle}
                         onOpenProfile={setProfileDoctorId}
-                        onToggleActive={setToggleTarget}
+                        onToggleActive={requestToggle}
                         mobile
                       />
                     </div>
@@ -523,7 +575,7 @@ export default function Staff() {
                             member={member}
                             canToggle={canToggle}
                             onOpenProfile={setProfileDoctorId}
-                            onToggleActive={setToggleTarget}
+                            onToggleActive={requestToggle}
                           />
                         </td>
                       </tr>

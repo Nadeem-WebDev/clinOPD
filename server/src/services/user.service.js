@@ -65,8 +65,13 @@ export async function setStaffActive(clinicId, userId, active, requesterRole) {
   if (!user) {
     throw ApiError.notFound('Staff member not found')
   }
-  if (user.role === 'owner' && !active) {
-    throw ApiError.badRequest('Cannot disable an owner account', 'CANNOT_DISABLE_OWNER')
+  if (user.role === 'owner') {
+    throw ApiError.badRequest(
+      active
+        ? 'Cannot change active status of an owner account'
+        : 'Cannot disable an owner account',
+      'CANNOT_DISABLE_OWNER',
+    )
   }
   if (user.role === 'admin' && requesterRole !== 'owner') {
     throw ApiError.forbidden(

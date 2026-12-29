@@ -142,10 +142,21 @@ function supportActionMeta(action = '') {
 }
 
 function activityDotClass(action = '') {
-  if (action === 'LOGIN' || action.endsWith('_CREATED') || action.endsWith('_ENABLED') || action.endsWith('_COMPLETED')) {
+  if (
+    action === 'LOGIN' ||
+    action === 'CLINIC_UNSUSPENDED' ||
+    action.endsWith('_CREATED') ||
+    action.endsWith('_ENABLED') ||
+    action.endsWith('_COMPLETED')
+  ) {
     return 'bg-emerald-500'
   }
-  if (action.endsWith('_DISABLED') || action.endsWith('_CANCELLED') || action.endsWith('_DELETED') || action.includes('SUSPEND')) {
+  if (
+    action.endsWith('_DISABLED') ||
+    action.endsWith('_CANCELLED') ||
+    action.endsWith('_DELETED') ||
+    (action.includes('SUSPEND') && !action.includes('UNSUSPEND'))
+  ) {
     return 'bg-red-500'
   }
   if (action === 'LOGOUT') return 'bg-gray-400 dark:bg-gray-500'
@@ -518,7 +529,7 @@ export default function PlatformClinicDetail() {
         </ul>
 
         {/* Desktop staff table */}
-        <div className="-mx-4 hidden overflow-x-auto md:block">
+        <div className="-mx-4 hidden overflow-x-auto sm:-mx-5 md:block">
           <table className="w-full text-left text-sm">
             <thead className="border-b border-gray-100 text-xs uppercase tracking-wide text-gray-500 dark:border-gray-800 dark:text-gray-400">
               <tr>

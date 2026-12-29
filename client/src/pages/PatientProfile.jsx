@@ -302,6 +302,10 @@ export default function PatientProfile() {
   if (isError) return <ErrorState onRetry={refetch} />
 
   const age = calculateAge(patient)
+  const bloodGroup =
+    patient.bloodGroup && patient.bloodGroup !== 'unknown'
+      ? patient.bloodGroup
+      : null
   const allergies = patient.allergies?.filter(Boolean) ?? []
   const conditions = patient.medicalConditions?.filter(Boolean) ?? []
   const emergencyName = patient.emergencyContact?.name?.trim()
@@ -338,10 +342,10 @@ export default function PatientProfile() {
                     {patient.phone}
                   </a>
                 )}
-                {patient.bloodGroup && (
+                {bloodGroup && (
                   <span className="inline-flex items-center gap-1 rounded-md bg-rose-50 px-1.5 py-0.5 text-xs font-semibold text-rose-700 ring-1 ring-inset ring-rose-600/15 dark:bg-rose-950/50 dark:text-rose-300 dark:ring-rose-400/20">
                     <Droplet size={11} aria-hidden="true" />
-                    {patient.bloodGroup}
+                    {bloodGroup}
                   </span>
                 )}
               </div>
@@ -451,9 +455,9 @@ export default function PatientProfile() {
             <SectionCard icon={HeartPulse} title="Medical summary">
               <dl className="divide-y divide-gray-100 dark:divide-gray-800/80">
                 <DetailRow icon={Droplet} label="Blood group">
-                  {patient.bloodGroup ? (
+                  {bloodGroup ? (
                     <span className="inline-flex rounded-md bg-rose-50 px-2 py-0.5 text-xs font-semibold text-rose-700 ring-1 ring-inset ring-rose-600/15 dark:bg-rose-950/50 dark:text-rose-300 dark:ring-rose-400/20">
-                      {patient.bloodGroup}
+                      {bloodGroup}
                     </span>
                   ) : (
                     <span className="text-gray-400 dark:text-gray-500">Not recorded</span>
