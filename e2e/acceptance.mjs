@@ -375,8 +375,8 @@ async function main() {
   step('Reports page loaded', true)
 
   await page.goto(`${CLIENT_URL}/audit-logs`, { waitUntil: 'networkidle0' })
-  await waitForText(page, 'body', 'CLINIC_REGISTERED')
-  await waitForText(page, 'body', 'PATIENT_CREATED')
+  await waitForText(page, 'body', 'Clinic registered')
+  await waitForText(page, 'body', 'Patient created')
   step('Audit log shows the actions recorded through this run', true)
 
   // --- Logout (behind the header's user menu) ---

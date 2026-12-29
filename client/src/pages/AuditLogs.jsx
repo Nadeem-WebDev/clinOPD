@@ -39,6 +39,7 @@ const ACTION_GROUPS = [
       'LOGIN',
       'LOGOUT',
       'PASSWORD_CHANGED',
+      'PASSWORD_RESET',
       'PASSWORD_RESET_BY_SUPPORT',
       'CLINIC_SUSPENDED',
       'CLINIC_UNSUSPENDED',
@@ -110,6 +111,7 @@ const ACTION_LABELS = {
   LOGIN: 'Signed in',
   LOGOUT: 'Signed out',
   PASSWORD_CHANGED: 'Password changed',
+  PASSWORD_RESET: 'Password reset',
   PASSWORD_RESET_BY_SUPPORT: 'Password reset by support',
   CLINIC_REGISTERED: 'Clinic registered',
   CLINIC_SETTINGS_UPDATED: 'Clinic settings updated',
@@ -201,8 +203,9 @@ function formatMobileTime(iso) {
     date.getFullYear() === now.getFullYear() &&
     date.getMonth() === now.getMonth() &&
     date.getDate() === now.getDate()
-  if (isToday) return date.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })
-  return date.toLocaleDateString([], { month: 'short', day: 'numeric' })
+  const time = date.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })
+  if (isToday) return time
+  return `${date.toLocaleDateString([], { month: 'short', day: 'numeric' })}, ${time}`
 }
 
 export default function AuditLogs() {
@@ -343,26 +346,25 @@ export default function AuditLogs() {
                         </span>
                         {role && <span> · {role}</span>}
                       </p>
-                      <div className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] text-gray-500 dark:text-gray-400">
-                        {log.resourceType && (
-                          <span className="inline-flex items-center gap-1 rounded-md bg-gray-100 px-1.5 py-0.5 font-medium text-gray-600 dark:bg-gray-800 dark:text-gray-300">
-                            {log.resourceType}
-                            {shortId && (
-                              <span className="font-mono text-[10px] text-gray-500 dark:text-gray-400">
-                                {shortId}
-                              </span>
-                            )}
-                          </span>
-                        )}
-                        <span className="truncate font-mono text-gray-400 [overflow-wrap:anywhere] dark:text-gray-500">
-                          {fullTime}
-                        </span>
-                        {log.ipAddress && (
-                          <span className="font-mono text-gray-400 [overflow-wrap:anywhere] dark:text-gray-500">
-                            · {log.ipAddress}
-                          </span>
-                        )}
-                      </div>
+                      {(log.resourceType || log.ipAddress) && (
+                        <div className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] text-gray-500 dark:text-gray-400">
+                          {log.resourceType && (
+                            <span className="inline-flex items-center gap-1 rounded-md bg-gray-100 px-1.5 py-0.5 font-medium text-gray-600 dark:bg-gray-800 dark:text-gray-300">
+                              {log.resourceType}
+                              {shortId && (
+                                <span className="font-mono text-[10px] text-gray-500 dark:text-gray-400">
+                                  {shortId}
+                                </span>
+                              )}
+                            </span>
+                          )}
+                          {log.ipAddress && (
+                            <span className="font-mono text-gray-400 [overflow-wrap:anywhere] dark:text-gray-500">
+                              {log.resourceType ? `· ${log.ipAddress}` : log.ipAddress}
+                            </span>
+                          )}
+                        </div>
+                      )}
                     </div>
                   </li>
                 )
@@ -392,7 +394,8 @@ export default function AuditLogs() {
                 <tbody className="divide-y divide-gray-100 dark:divide-gray-800">
                   {data.logs.map((log) => {
                     const { Icon, tone } = getActionMeta(log.action)
-                    const actor = log.userId?.name ?? log.metadata?.by ?? '—'
+                    const namedActor = log.userId?.name ?? log.metadata?.by
+                    const actor = namedActor ?? 'System'
                     const role = log.userId?.role
                       ? ROLE_LABELS[log.userId.role] ?? log.userId.role
                       : null
@@ -422,8 +425,8 @@ export default function AuditLogs() {
                         </td>
                         <td className="px-4 py-3">
                           <div className="flex items-center gap-2.5">
-                            {actor !== '—' && (
-                              <PatientAvatar name={actor} size={26} />
+                            {namedActor && (
+                              <PatientAvatar name={namedActor} size={26} />
                             )}
                             <div className="min-w-0">
                               <span className="block truncate text-gray-900 dark:text-gray-100">

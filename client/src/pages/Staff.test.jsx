@@ -133,4 +133,39 @@ describe('Staff page', () => {
     await user.click(screen.getByRole('button', { name: /clear filters/i }))
     expect(within(screen.getByRole('table')).getByText('Nick Fury')).toBeInTheDocument()
   })
+
+  it('includes a practicing owner when filtering by Doctors and displays errors when toggling fails', async () => {
+    staffApi.listStaff.mockResolvedValue([
+      { _id: 'o1', name: 'Nick Fury', email: 'owner@clinic.test', role: 'owner', isDoctor: true, active: true },
+      { _id: 'd1', name: 'Stephen Strange', email: 'doc@clinic.test', role: 'doctor', active: false },
+    ])
+    staffApi.setStaffActive.mockRejectedValue({
+      response: {
+        data: { message: 'Your upcoming Starter plan includes 1 doctor.' },
+      },
+    })
+    useAuth.mockReturnValue({
+      user: { _id: 'o1', name: 'Nick Fury', role: 'owner', isDoctor: true },
+    })
+
+    const user = userEvent.setup()
+    renderWithProviders(<Staff />, { route: '/staff' })
+
+    const roleFilter = await screen.findByLabelText(/filter by role/i)
+    expect(within(roleFilter).getByRole('option', { name: 'Doctors (2)' })).toBeInTheDocument()
+    await user.selectOptions(roleFilter, 'doctor')
+
+    const table = screen.getByRole('table')
+    expect(within(table).getByText('Nick Fury')).toBeInTheDocument()
+    const inactiveDocRow = within(table).getByText('Stephen Strange').closest('tr')
+
+    await user.click(within(inactiveDocRow).getByRole('button', { name: /enable/i }))
+    await user.click(
+      within(screen.getByRole('dialog')).getByRole('button', { name: /^enable$/i }),
+    )
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      /Your upcoming Starter plan includes 1 doctor\./i,
+    )
+  })
 })

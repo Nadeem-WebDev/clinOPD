@@ -48,7 +48,7 @@ describe('AuditLogs page', () => {
     expect(within(table).getByText('10.24.196.205')).toBeInTheDocument()
   })
 
-  it('filters by action and allows clearing when empty', async () => {
+  it('filters by action (including self-service password reset) and allows clearing when empty', async () => {
     auditLogsApi.listAuditLogs.mockImplementation(({ action }) =>
       Promise.resolve({
         logs: action === 'LOGOUT' ? [] : LOGS,
@@ -60,6 +60,10 @@ describe('AuditLogs page', () => {
     renderWithProviders(<AuditLogs />, { route: '/audit-logs' })
 
     const select = await screen.findByLabelText(/filter by action/i)
+    expect(
+      within(select).getByRole('option', { name: 'Password reset' }),
+    ).toHaveValue('PASSWORD_RESET')
+
     await user.selectOptions(select, 'LOGOUT')
 
     expect(await screen.findByText(/no matching activity/i)).toBeInTheDocument()

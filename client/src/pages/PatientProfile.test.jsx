@@ -24,6 +24,28 @@ function renderAs(role) {
 
 const openTab = async (user, name) => user.click(await screen.findByRole('tab', { name }))
 
+describe('Patient profile - Overview', () => {
+  beforeEach(() => {
+    vi.clearAllMocks()
+  })
+
+  it('treats the default "unknown" blood group as not recorded instead of rendering an unknown badge', async () => {
+    patientsApi.getPatient.mockResolvedValue({ ...PATIENT, bloodGroup: 'unknown' })
+    renderAs('owner')
+
+    expect(await screen.findByRole('heading', { name: 'Nisha Patel' })).toBeInTheDocument()
+    expect(screen.queryByText(/^unknown$/i)).not.toBeInTheDocument()
+    expect(screen.getByText('Not recorded')).toBeInTheDocument()
+  })
+
+  it('renders a known blood group badge in the header and medical summary', async () => {
+    patientsApi.getPatient.mockResolvedValue({ ...PATIENT, bloodGroup: 'O+' })
+    renderAs('owner')
+
+    expect(await screen.findAllByText('O+')).toHaveLength(2)
+  })
+})
+
 describe('Patient profile - Visits tab', () => {
   beforeEach(() => {
     vi.clearAllMocks()
