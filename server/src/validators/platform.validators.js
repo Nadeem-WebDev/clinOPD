@@ -13,7 +13,7 @@ export const suspendClinicSchema = z.object({
 // A clinic's subscription, set by hand: extend its trial, or put it on a
 // plan it pays for outside Razorpay (bank transfer) or gets free. null
 // clears a field.
-const dateOrNull = z.union([z.coerce.date({ errorMap: () => ({ message: 'Enter a valid date' }) }), z.null()])
+const dateOrNull = z.union([z.null(), z.coerce.date({ errorMap: () => ({ message: 'Enter a valid date' }) })])
 
 export const billingOverrideSchema = z
   .object({

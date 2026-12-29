@@ -1,16 +1,16 @@
 import { z } from 'zod'
 import { DAYS_OF_WEEK } from './clinic.js'
 
-// Deliberately excludes 'owner'/'admin' - the Staff page only lets an
-// owner create the day-to-day roles. Granting admin/owner-level access is
-// an owner-only, API-only action for now (see server/src/services/user.service.js).
+// Admins can create day-to-day roles; clinic owners can also create Admin
+// (clinic manager) accounts. Ownership transfer / extra owners stay API-only.
 export const STAFF_ROLES = ['doctor', 'receptionist', 'nurse']
+export const OWNER_STAFF_ROLES = ['admin', ...STAFF_ROLES]
 
 export const staffFormSchema = z.object({
   name: z.string().trim().min(2, 'Name is required'),
   email: z.string().trim().toLowerCase().email('Invalid email address'),
   password: z.string().min(8, 'Password must be at least 8 characters'),
-  role: z.enum(STAFF_ROLES, { errorMap: () => ({ message: 'Select a role' }) }),
+  role: z.enum(OWNER_STAFF_ROLES, { errorMap: () => ({ message: 'Select a role' }) }),
 })
 
 const profileText = (max) => z.string().trim().max(max, `Keep this under ${max} characters`)

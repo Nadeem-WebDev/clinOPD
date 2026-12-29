@@ -60,13 +60,21 @@ export async function setOwnerPracticingMode(clinicId, requester, isDoctor) {
   return owner
 }
 
-export async function setStaffActive(clinicId, userId, active) {
+export async function setStaffActive(clinicId, userId, active, requesterRole) {
   const user = await User.findOne({ _id: userId, clinicId })
   if (!user) {
     throw ApiError.notFound('Staff member not found')
   }
-  if (['owner', 'admin'].includes(user.role) && !active) {
-    throw ApiError.badRequest('Cannot disable an owner or admin account', 'CANNOT_DISABLE_ADMIN')
+  if (user.role === 'owner' && !active) {
+    throw ApiError.badRequest('Cannot disable an owner account', 'CANNOT_DISABLE_OWNER')
+  }
+  if (user.role === 'admin' && requesterRole !== 'owner') {
+    throw ApiError.forbidden(
+      active
+        ? 'Only the clinic owner can enable an admin account'
+        : 'Only the clinic owner can disable an admin account',
+      'CANNOT_DISABLE_ADMIN',
+    )
   }
   if (active && !user.active) await assertCanAddAccount(clinicId, user.role)
   user.active = active

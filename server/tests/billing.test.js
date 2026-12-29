@@ -733,6 +733,144 @@ describe("plan limits", () => {
     }
     expect(await messagingAllowed(clinicId)).toBe(true);
   });
+
+  it("enforces an already-scheduled smaller plan during the trial for new accounts and practicing mode", async () => {
+    const { ownerAgent } = await setup();
+    // Schedule Starter (1 doctor, 2 staff) while still in the 14-day trial.
+    const subRes = await ownerAgent
+      .post("/api/v1/billing/subscribe")
+      .send({ plan: "starter" });
+    const subId = subRes.body.data.checkout.subscriptionId;
+    await webhook("subscription.authenticated", {
+      id: subId,
+      status: "authenticated",
+      start_at: unix(new Date(Date.now() + 10 * DAY)),
+    });
+
+    await createStaffAgent(app, ownerAgent, "doctor", {
+      email: "doc1@test.local",
+    });
+
+    const extraDoctor = await ownerAgent.post("/api/v1/users").send({
+      name: "Extra Doc",
+      email: "doc2@test.local",
+      password: "supersecret123",
+      role: "doctor",
+    });
+    expect(extraDoctor.status).toBe(403);
+    expect(extraDoctor.body.code).toBe("PLAN_LIMIT");
+    expect(extraDoctor.body.message).toMatch(/Your upcoming Starter plan includes 1 doctor/);
+
+    const ownerDoctor = await ownerAgent
+      .patch("/api/v1/users/me/practicing-mode")
+      .send({ isDoctor: true });
+    expect(ownerDoctor.status).toBe(403);
+    expect(ownerDoctor.body.code).toBe("PLAN_LIMIT");
+    expect(ownerDoctor.body.message).toMatch(/Your upcoming Starter plan allows 1 active doctor/);
+
+    // Setup already added 1 receptionist; adding 1 more hits Starter's 2-staff cap.
+    await createStaffAgent(app, ownerAgent, "nurse", {
+      email: "nurse1@test.local",
+    });
+    const extraStaff = await ownerAgent.post("/api/v1/users").send({
+      name: "Extra Staff",
+      email: "staff3@test.local",
+      password: "supersecret123",
+      role: "receptionist",
+    });
+    expect(extraStaff.status).toBe(403);
+    expect(extraStaff.body.code).toBe("PLAN_LIMIT");
+    expect(extraStaff.body.message).toMatch(/Your upcoming Starter plan includes 2 staff accounts/);
+  });
+
+  it("keeps the current plan limit when an upgrade is scheduled for later", async () => {
+    const { ownerAgent, clinicId } = await setup();
+    await endTrial(clinicId);
+    const periodEnd = new Date(Date.now() + 20 * DAY);
+    await activeOn(ownerAgent, "starter", { periodEnd });
+    await createStaffAgent(app, ownerAgent, "doctor", {
+      email: "doc1@test.local",
+    });
+
+    const subRes = await ownerAgent
+      .post("/api/v1/billing/subscribe")
+      .send({ plan: "multi" });
+    await webhook("subscription.authenticated", {
+      id: subRes.body.data.checkout.subscriptionId,
+      status: "authenticated",
+      start_at: unix(periodEnd),
+    });
+
+    const extraDoctor = await ownerAgent.post("/api/v1/users").send({
+      name: "Early Doc",
+      email: "doc2@test.local",
+      password: "supersecret123",
+      role: "doctor",
+    });
+    expect(extraDoctor.status).toBe(403);
+    expect(extraDoctor.body.message).toMatch(/Your Starter plan includes 1 doctor/);
+  });
+
+  it("lets owners disable admins (even in read-only mode) to fit Starter, while blocking admins from toggling peers or owners", async () => {
+    const { ownerAgent, clinicId } = await setup();
+    const { agent: admin1Agent } = await createStaffAgent(
+      app,
+      ownerAgent,
+      "admin",
+      { email: "admin1@test.local" },
+    );
+    await createStaffAgent(app, ownerAgent, "admin", {
+      email: "admin2@test.local",
+    });
+    await createStaffAgent(app, ownerAgent, "admin", {
+      email: "admin3@test.local",
+    });
+    const staff = (await ownerAgent.get("/api/v1/users")).body.data.staff;
+    const owner = staff.find((u) => u.role === "owner");
+    const admin1 = staff.find((u) => u.email === "admin1@test.local");
+    const admin2 = staff.find((u) => u.email === "admin2@test.local");
+
+    // Admin cannot disable another admin or the owner.
+    const adminDisablePeer = await admin1Agent
+      .patch(`/api/v1/users/${admin2._id}/active`)
+      .send({ active: false });
+    expect(adminDisablePeer.status).toBe(403);
+    expect(adminDisablePeer.body.code).toBe("CANNOT_DISABLE_ADMIN");
+
+    const ownerDisableSelf = await ownerAgent
+      .patch(`/api/v1/users/${owner._id}/active`)
+      .send({ active: false });
+    expect(ownerDisableSelf.status).toBe(400);
+    expect(ownerDisableSelf.body.code).toBe("CANNOT_DISABLE_OWNER");
+
+    // Move clinic past trial + grace period into read-only mode.
+    await endTrial(clinicId, 8);
+    expect(await billingOf(ownerAgent)).toMatchObject({ access: "readonly" });
+
+    // Owner can still disable extra admins in read-only mode, while admin cannot re-enable.
+    const disableRes = await ownerAgent
+      .patch(`/api/v1/users/${admin1._id}/active`)
+      .send({ active: false });
+    expect(disableRes.status).toBe(200);
+    expect(disableRes.body.data.user.active).toBe(false);
+
+    // Move back to active trial/paid window to verify admin cannot re-enable another admin.
+    await activeOn(ownerAgent, "multi");
+    const peerReenable = await createStaffAgent(app, ownerAgent, "admin", {
+      email: "admin4@test.local",
+    });
+    const adminEnablePeer = await peerReenable.agent
+      .patch(`/api/v1/users/${admin1._id}/active`)
+      .send({ active: true });
+    expect(adminEnablePeer.status).toBe(403);
+    expect(adminEnablePeer.body.code).toBe("CANNOT_DISABLE_ADMIN");
+
+    const ownerEnable = await ownerAgent
+      .patch(`/api/v1/users/${admin1._id}/active`)
+      .send({ active: true });
+    expect(ownerEnable.status).toBe(200);
+    expect(ownerEnable.body.data.user.active).toBe(true);
+  });
 });
 
 describe("changing plan and cancelling", () => {
@@ -822,6 +960,28 @@ describe("platform admin", () => {
       plan: "clinic",
     });
     expect((await ownerAgent.get("/api/v1/billing")).status).toBe(200);
+
+    // Removing the manual plan clears the fields instead of coercing null to 1970-01-01.
+    const cleared = await admin
+      .patch(`/api/v1/platform/clinics/${clinicId}/billing`)
+      .send({
+        manualPlan: null,
+        manualPaidUntil: null,
+        manualNote: "",
+      });
+    expect(cleared.status).toBe(200);
+    expect(cleared.body.data.billing.status).toBe("expired");
+    const savedClinic = await Clinic.findById(clinicId).lean();
+    expect(savedClinic.billing.manualPlan).toBeUndefined();
+    expect(savedClinic.billing.manualPaidUntil).toBeUndefined();
+    expect(savedClinic.billing.manualNote).toBeUndefined();
+
+    // Clearing trialEndsAt stores undefined rather than 1970-01-01.
+    const clearedTrial = await admin
+      .patch(`/api/v1/platform/clinics/${clinicId}/billing`)
+      .send({ trialEndsAt: null });
+    expect(clearedTrial.status).toBe(200);
+    expect((await Clinic.findById(clinicId).lean()).billing.trialEndsAt).toBeUndefined();
   });
 
   it("needs a platform session", async () => {

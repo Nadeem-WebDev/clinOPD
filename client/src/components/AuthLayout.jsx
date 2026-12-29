@@ -123,16 +123,23 @@ export default function AuthLayout({
           className="pointer-events-none absolute left-1/2 top-0 h-72 w-[40rem] max-w-full -translate-x-1/2 rounded-full bg-blue-400/20 blur-3xl dark:bg-blue-600/15"
         />
 
-        <header className="relative flex items-center justify-between gap-3 p-4 sm:p-6">
-          <Link
-            to="/"
-            aria-label="clinOPD home"
-            className="flex items-center gap-2 rounded-xl text-lg font-semibold text-gray-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 dark:text-gray-100 dark:focus-visible:ring-offset-gray-950"
+        <header className="relative px-4 pb-2 pt-4 sm:px-6 sm:pt-6">
+          <div
+            className={clsx(
+              'mx-auto flex w-full items-center justify-between gap-3',
+              maxWidth,
+            )}
           >
-            <ClinOPDLogo size={32} />
-            clinOPD
-          </Link>
-          <ThemeToggle />
+            <Link
+              to="/"
+              aria-label="clinOPD home"
+              className="flex items-center gap-2 rounded-xl text-lg font-semibold text-gray-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 dark:text-gray-100 dark:focus-visible:ring-offset-gray-950"
+            >
+              <ClinOPDLogo size={32} />
+              clinOPD
+            </Link>
+            <ThemeToggle />
+          </div>
         </header>
 
         <div className="relative flex flex-1 items-center justify-center px-4 pb-10 pt-2 sm:px-6">

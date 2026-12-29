@@ -4,7 +4,8 @@ import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { UserCog, Plus, ShieldCheck, ShieldOff, AlertTriangle, Stethoscope } from 'lucide-react'
 import { listStaff, createStaff, setStaffActive } from '../api/staff.js'
-import { staffFormSchema, STAFF_ROLES, doctorCredentials } from '../schemas/staff.js'
+import { staffFormSchema, STAFF_ROLES, OWNER_STAFF_ROLES, doctorCredentials } from '../schemas/staff.js'
+import { useAuth } from '../context/AuthContext.jsx'
 import { isPracticingDoctor } from '../utils/roles.js'
 import DoctorProfileModal from '../components/DoctorProfileModal.jsx'
 import Button from '../components/Button.jsx'
@@ -20,12 +21,18 @@ const inputClass = 'form-input'
 
 const ROLE_LABELS = { owner: 'Owner', admin: 'Admin', doctor: 'Doctor', receptionist: 'Receptionist', nurse: 'Nurse' }
 
-// Owner/admin accounts can't be disabled here (the API rejects it) - the
-// table just doesn't offer the action for those rows, rather than letting
-// staff click it and hit a 403.
+// Owner accounts can never be disabled here (the API rejects it). Admins
+// can only be toggled by the clinic owner so a clinic can always free a
+// staff slot to fit a smaller plan without letting admins disable peers.
 const CAN_TOGGLE_ACTIVE = ['doctor', 'receptionist', 'nurse']
 
 export default function Staff() {
+  const { user } = useAuth()
+  const isOwner = user?.role === 'owner'
+  const assignableRoles = isOwner ? OWNER_STAFF_ROLES : STAFF_ROLES
+  const canToggleMember = (member) =>
+    CAN_TOGGLE_ACTIVE.includes(member.role) || (isOwner && member.role === 'admin')
+
   const queryClient = useQueryClient()
   const [modalOpen, setModalOpen] = useState(false)
   const [serverError, setServerError] = useState(null)
@@ -43,11 +50,13 @@ export default function Staff() {
     register,
     handleSubmit,
     reset,
+    watch,
     formState: { errors, isSubmitting },
   } = useForm({
     resolver: zodResolver(staffFormSchema),
     defaultValues: { name: '', email: '', password: '', role: 'receptionist' },
   })
+  const selectedRole = watch('role')
 
   const createMutation = useMutation({
     mutationFn: createStaff,
@@ -162,7 +171,7 @@ export default function Staff() {
                           Profile
                         </button>
                       )}
-                      {CAN_TOGGLE_ACTIVE.includes(member.role) && (
+                      {canToggleMember(member) && (
                         <button
                           type="button"
                           onClick={() => setToggleTarget(member)}
@@ -220,9 +229,18 @@ export default function Staff() {
           <FormField name="password" label="Temporary password" error={errors.password}>
             <input type="password" className={inputClass} {...register('password')} />
           </FormField>
-          <FormField name="role" label="Role" error={errors.role}>
+          <FormField
+            name="role"
+            label="Role"
+            hint={
+              selectedRole === 'admin'
+                ? 'Manages staff, schedules, billing records, and reports. Cannot change Settings or Subscription.'
+                : undefined
+            }
+            error={errors.role}
+          >
             <select className={inputClass} {...register('role')}>
-              {STAFF_ROLES.map((role) => (
+              {assignableRoles.map((role) => (
                 <option key={role} value={role}>
                   {ROLE_LABELS[role]}
                 </option>

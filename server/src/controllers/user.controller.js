@@ -63,7 +63,12 @@ export async function setPracticingModeHandler(req, res, next) {
 export async function setStaffActiveHandler(req, res, next) {
   try {
     const active = req.body.active !== false
-    const staff = await userService.setStaffActive(req.clinicId, req.params.id, active)
+    const staff = await userService.setStaffActive(
+      req.clinicId,
+      req.params.id,
+      active,
+      req.user.role,
+    )
 
     await writeAuditLog({
       clinicId: req.clinicId,

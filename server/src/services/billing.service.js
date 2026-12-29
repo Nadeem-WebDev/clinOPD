@@ -237,6 +237,28 @@ async function usageOf(clinicId) {
 
 const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
 
+// Enforces the stricter of the current period's limit and any already-scheduled
+// upcoming plan (for example, Starter queued to start when the trial ends), so a
+// clinic can't add accounts during the trial or current cycle that won't fit on
+// the plan it already committed to.
+function effectiveAccountLimit(state, limitKey) {
+  const currentLimit = state.limits[limitKey];
+  const currentLabel = state.plan ? `Your ${PLANS[state.plan].name} plan` : "The trial";
+  const scheduledCode = state.scheduled?.plan;
+  const scheduledPlan = scheduledCode ? PLANS[scheduledCode] : null;
+  const scheduledLimit = scheduledPlan?.[limitKey];
+  if (
+    scheduledLimit != null &&
+    (currentLimit == null || scheduledLimit < currentLimit)
+  ) {
+    return {
+      limit: scheduledLimit,
+      label: `Your upcoming ${scheduledPlan.name} plan`,
+    };
+  }
+  return { limit: currentLimit, label: currentLabel };
+}
+
 // Called before an account is created or switched back on. The owner never
 // counts; every other role is either a doctor or staff.
 export async function assertCanAddAccount(clinicId, role) {
@@ -245,25 +267,28 @@ export async function assertCanAddAccount(clinicId, role) {
     getBillingState(clinicId),
     usageOf(clinicId),
   ]);
-  const { maxDoctors, maxStaff } = state.limits;
-  const what = state.plan ? `Your ${PLANS[state.plan].name} plan` : "The trial";
-  if (role === "doctor" && maxDoctors != null && usage.doctors >= maxDoctors) {
-    throw new ApiError(
-      403,
-      `${what} includes ${plural(maxDoctors, "doctor", "doctors")}. Upgrade your plan (Settings → Subscription) to add more.`,
-      "PLAN_LIMIT",
+  if (role === "doctor") {
+    const { limit: maxDoctors, label } = effectiveAccountLimit(
+      state,
+      "maxDoctors",
     );
+    if (maxDoctors != null && usage.doctors >= maxDoctors) {
+      throw new ApiError(
+        403,
+        `${label} includes ${plural(maxDoctors, "doctor", "doctors")}. Upgrade your plan (Settings → Subscription) to add more.`,
+        "PLAN_LIMIT",
+      );
+    }
   }
-  if (
-    STAFF_ROLES.includes(role) &&
-    maxStaff != null &&
-    usage.staff >= maxStaff
-  ) {
-    throw new ApiError(
-      403,
-      `${what} includes ${plural(maxStaff, "staff account", "staff accounts")} besides doctors. Upgrade your plan (Settings → Subscription) to add more.`,
-      "PLAN_LIMIT",
-    );
+  if (STAFF_ROLES.includes(role)) {
+    const { limit: maxStaff, label } = effectiveAccountLimit(state, "maxStaff");
+    if (maxStaff != null && usage.staff >= maxStaff) {
+      throw new ApiError(
+        403,
+        `${label} includes ${plural(maxStaff, "staff account", "staff accounts")} besides doctors. Upgrade your plan (Settings → Subscription) to add more.`,
+        "PLAN_LIMIT",
+      );
+    }
   }
 }
 
@@ -274,12 +299,14 @@ export async function assertCanEnableDoctorMode(clinicId) {
     getBillingState(clinicId),
     usageOf(clinicId),
   ]);
-  const { maxDoctors } = state.limits;
+  const { limit: maxDoctors, label } = effectiveAccountLimit(
+    state,
+    "maxDoctors",
+  );
   if (maxDoctors != null && usage.doctors >= maxDoctors) {
-    const what = state.plan ? `Your ${PLANS[state.plan].name} plan` : "The trial";
     throw new ApiError(
       403,
-      `${what} allows ${plural(maxDoctors, "active doctor", "active doctors")}. Deactivate an existing doctor or upgrade your plan before enabling practicing mode.`,
+      `${label} allows ${plural(maxDoctors, "active doctor", "active doctors")}. Deactivate an existing doctor or upgrade your plan before enabling practicing mode.`,
       "PLAN_LIMIT",
     );
   }
