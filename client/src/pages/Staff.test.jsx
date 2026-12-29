@@ -37,9 +37,11 @@ describe('Staff page', () => {
     const user = userEvent.setup()
     renderWithProviders(<Staff />, { route: '/staff' })
 
-    const adminRow = (await screen.findByText('Maria Hill')).closest('tr')
-    const ownerRow = screen.getByText('Nick Fury').closest('tr')
+    const table = await screen.findByRole('table')
+    const adminRow = within(table).getByText('Maria Hill').closest('tr')
+    const ownerRow = within(table).getByText('Nick Fury').closest('tr')
 
+    expect(within(ownerRow).getByText('You')).toBeInTheDocument()
     expect(within(adminRow).getByRole('button', { name: /disable/i })).toBeInTheDocument()
     expect(within(ownerRow).queryByRole('button', { name: /disable/i })).not.toBeInTheDocument()
 
@@ -83,9 +85,10 @@ describe('Staff page', () => {
     const user = userEvent.setup()
     renderWithProviders(<Staff />, { route: '/staff' })
 
-    const adminRow = (await screen.findByText('Maria Hill')).closest('tr')
-    const ownerRow = screen.getByText('Nick Fury').closest('tr')
-    const doctorRow = screen.getByText('Stephen Strange').closest('tr')
+    const table = await screen.findByRole('table')
+    const adminRow = within(table).getByText('Maria Hill').closest('tr')
+    const ownerRow = within(table).getByText('Nick Fury').closest('tr')
+    const doctorRow = within(table).getByText('Stephen Strange').closest('tr')
 
     expect(within(ownerRow).queryByRole('button', { name: /disable/i })).not.toBeInTheDocument()
     expect(within(adminRow).queryByRole('button', { name: /disable/i })).not.toBeInTheDocument()
@@ -97,5 +100,37 @@ describe('Staff page', () => {
     expect(within(roleSelect).getByRole('option', { name: 'Doctor' })).toBeInTheDocument()
     expect(within(roleSelect).getByRole('option', { name: 'Receptionist' })).toBeInTheDocument()
     expect(within(roleSelect).getByRole('option', { name: 'Nurse' })).toBeInTheDocument()
+  })
+
+  it('filters staff by role and search query, with summary counts', async () => {
+    useAuth.mockReturnValue({
+      user: { _id: 'o1', name: 'Nick Fury', role: 'owner' },
+    })
+
+    const user = userEvent.setup()
+    renderWithProviders(<Staff />, { route: '/staff' })
+
+    expect(await screen.findByText(/1 active doctor · 1 active staff/i)).toBeInTheDocument()
+
+    const roleFilter = screen.getByLabelText(/filter by role/i)
+    await user.selectOptions(roleFilter, 'doctor')
+
+    let table = screen.getByRole('table')
+    expect(within(table).getByText('Stephen Strange')).toBeInTheDocument()
+    expect(within(table).queryByText('Maria Hill')).not.toBeInTheDocument()
+    expect(screen.getByText(/showing 1 of 3/i)).toBeInTheDocument()
+
+    await user.selectOptions(roleFilter, 'all')
+    await user.type(screen.getByPlaceholderText(/search name or email/i), 'admin@')
+
+    table = screen.getByRole('table')
+    expect(within(table).getByText('Maria Hill')).toBeInTheDocument()
+    expect(within(table).queryByText('Stephen Strange')).not.toBeInTheDocument()
+
+    await user.type(screen.getByPlaceholderText(/search name or email/i), 'zzz')
+    expect(screen.getByText(/no matching staff/i)).toBeInTheDocument()
+
+    await user.click(screen.getByRole('button', { name: /clear filters/i }))
+    expect(within(screen.getByRole('table')).getByText('Nick Fury')).toBeInTheDocument()
   })
 })

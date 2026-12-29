@@ -1,7 +1,23 @@
 import { useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { Pencil, Lock, Stethoscope, FileText, Receipt } from 'lucide-react'
+import clsx from 'clsx'
+import {
+  Pencil,
+  Lock,
+  Stethoscope,
+  FileText,
+  Receipt,
+  Phone,
+  Mail,
+  MapPin,
+  HeartPulse,
+  Droplet,
+  AlertTriangle,
+  UserRound,
+  ChevronRight,
+  PhoneCall,
+} from 'lucide-react'
 import { getPatient, getPatientVisits, getPatientFollowUps } from '../api/patients.js'
 import { listAppointments } from '../api/appointments.js'
 import { listConsultations } from '../api/consultations.js'
@@ -10,7 +26,6 @@ import { listInvoices } from '../api/invoices.js'
 import { listDocuments, uploadDocument, getDocumentUrl, deleteDocument } from '../api/documents.js'
 import { useAuth } from '../context/AuthContext.jsx'
 import PatientAvatar from '../components/PatientAvatar.jsx'
-import Tabs from '../components/Tabs.jsx'
 import Button from '../components/Button.jsx'
 import BackButton from '../components/BackButton.jsx'
 import StatusBadge, { WalkInTag } from '../components/StatusBadge.jsx'
@@ -52,13 +67,43 @@ function calculateAge(patient) {
   return Math.floor(diff / (365.25 * 24 * 60 * 60 * 1000))
 }
 
-function InfoRow({ label, value }) {
+function SectionCard({ icon: Icon, title, children }) {
   return (
-    <div>
-      <dt className="text-xs uppercase tracking-wide text-gray-400 dark:text-gray-500">
-        {label}
-      </dt>
-      <dd className="mt-0.5 text-sm text-gray-900 dark:text-gray-100">{value || '—'}</dd>
+    <section className="rounded-2xl border border-gray-200/90 bg-white p-4 shadow-sm sm:p-5 dark:border-gray-800 dark:bg-gray-900/90">
+      <h2 className="mb-4 flex items-center gap-2 border-b border-gray-100 pb-3 text-sm font-semibold text-gray-900 dark:border-gray-800/80 dark:text-gray-100">
+        {Icon && (
+          <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-blue-50 text-blue-600 dark:bg-blue-950/60 dark:text-blue-400">
+            <Icon size={15} aria-hidden="true" />
+          </span>
+        )}
+        {title}
+      </h2>
+      {children}
+    </section>
+  )
+}
+
+function DetailRow({ icon: Icon, label, value, fallback = 'Not added', children }) {
+  const hasContent = Boolean(children) || Boolean(value)
+  return (
+    <div className="flex items-start gap-3 py-3 first:pt-0 last:pb-0">
+      {Icon && (
+        <Icon
+          size={15}
+          className="mt-0.5 shrink-0 text-gray-400 dark:text-gray-500"
+          aria-hidden="true"
+        />
+      )}
+      <div className="min-w-0 flex-1">
+        <dt className="text-xs font-medium text-gray-500 dark:text-gray-400">
+          {label}
+        </dt>
+        <dd className="mt-0.5 text-sm text-gray-900 dark:text-gray-100">
+          {children || (hasContent ? value : (
+            <span className="text-gray-400 dark:text-gray-500">{fallback}</span>
+          ))}
+        </dd>
+      </div>
     </div>
   )
 }
@@ -68,10 +113,21 @@ function RecordLink({ to, title, meta }) {
     <li>
       <Link
         to={to}
-        className="flex items-center justify-between rounded-lg border border-gray-200 p-3 text-sm hover:bg-gray-50 dark:border-gray-800 dark:hover:bg-gray-900"
+        className="group flex items-center justify-between gap-3 rounded-2xl border border-gray-200/90 bg-white p-3.5 text-sm shadow-sm transition-colors hover:border-blue-300 hover:bg-gray-50/70 sm:p-4 dark:border-gray-800 dark:bg-gray-900/90 dark:hover:border-blue-700 dark:hover:bg-gray-800/40"
       >
-        <span className="text-gray-900 dark:text-gray-100">{title}</span>
-        <span className="text-gray-400 dark:text-gray-500">{meta}</span>
+        <div className="min-w-0 flex-1">
+          <span className="block truncate font-medium text-gray-900 dark:text-gray-100">
+            {title}
+          </span>
+          <span className="mt-0.5 block text-xs text-gray-500 dark:text-gray-400">
+            {meta}
+          </span>
+        </div>
+        <ChevronRight
+          size={16}
+          className="shrink-0 text-gray-400 transition-transform group-hover:translate-x-0.5 group-hover:text-blue-600 dark:text-gray-500 dark:group-hover:text-blue-400"
+          aria-hidden="true"
+        />
       </Link>
     </li>
   )
@@ -79,7 +135,7 @@ function RecordLink({ to, title, meta }) {
 
 const formatMediumDate = (value) => new Date(value).toLocaleDateString([], { dateStyle: 'medium' })
 const chipClass =
-  'inline-flex items-center gap-1.5 rounded-md border border-gray-200 px-2 py-1 text-xs text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:text-gray-300 dark:hover:bg-gray-800'
+  'inline-flex items-center gap-1.5 rounded-lg border border-gray-200 bg-gray-50 px-2.5 py-1.5 text-xs font-medium text-gray-700 transition-colors hover:border-blue-300 hover:bg-blue-50/60 hover:text-blue-700 dark:border-gray-700 dark:bg-gray-800/70 dark:text-gray-200 dark:hover:border-blue-700 dark:hover:bg-blue-950/50 dark:hover:text-blue-300'
 
 // One visit: appointment (if any) + its consultation, prescriptions and
 // bills. Which parts are present depends on the role - the server already
@@ -87,14 +143,14 @@ const chipClass =
 function VisitItem({ visit }) {
   const heading = visit.billOnly ? 'Bill only' : visit.status ? null : 'Consultation'
   return (
-    <li className="rounded-lg border border-gray-200 p-3 text-sm dark:border-gray-800">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <div>
-          <p className="font-medium text-gray-900 dark:text-gray-100">
+    <li className="rounded-2xl border border-gray-200/90 bg-white p-4 text-sm shadow-sm dark:border-gray-800 dark:bg-gray-900/90">
+      <div className="flex flex-wrap items-start justify-between gap-2">
+        <div className="min-w-0">
+          <p className="font-semibold text-gray-900 dark:text-gray-100">
             {new Date(visit.date).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' })}
             {visit.isWalkIn && <WalkInTag />}
           </p>
-          <p className="text-xs text-gray-500 dark:text-gray-400">
+          <p className="mt-0.5 text-xs text-gray-500 dark:text-gray-400">
             {[visit.doctor && `Dr. ${visit.doctor.name}`, visit.tokenNumber && `Token ${visit.tokenNumber}`]
               .filter(Boolean)
               .join(' · ') || '—'}
@@ -103,12 +159,12 @@ function VisitItem({ visit }) {
         {visit.status ? (
           <StatusBadge status={visit.status} />
         ) : (
-          <span className="text-xs text-gray-500 dark:text-gray-400">{heading}</span>
+          <span className="text-xs font-medium text-gray-500 dark:text-gray-400">{heading}</span>
         )}
       </div>
 
       {(visit.consultation || visit.prescriptions.length > 0 || visit.invoices.length > 0) && (
-        <div className="mt-2 flex flex-wrap gap-2">
+        <div className="mt-3 flex flex-wrap gap-2 border-t border-gray-100 pt-3 dark:border-gray-800/80">
           {visit.consultation?.id && (
             <Link to={`/consultations/${visit.consultation.id}`} className={chipClass}>
               <Stethoscope size={14} aria-hidden="true" />
@@ -152,23 +208,30 @@ function FollowUpItem({ followUp }) {
   const status = FOLLOW_UP_STATUS[followUp.status]
   const details = (
     <>
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <div>
-          <p className="font-medium text-gray-900 dark:text-gray-100">{formatMediumDate(followUp.followUpDate)}</p>
-          <p className="text-xs text-gray-500 dark:text-gray-400">
+      <div className="flex flex-wrap items-start justify-between gap-2">
+        <div className="min-w-0">
+          <p className="font-semibold text-gray-900 dark:text-gray-100">{formatMediumDate(followUp.followUpDate)}</p>
+          <p className="mt-0.5 text-xs text-gray-500 dark:text-gray-400">
             Set by {followUp.doctor ? `Dr. ${followUp.doctor.name}` : 'the doctor'} on {formatMediumDate(followUp.setOn)}
           </p>
         </div>
-        <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${status.className}`}>{status.label}</span>
+        <span className={`shrink-0 rounded-full px-2.5 py-0.5 text-xs font-medium ${status.className}`}>{status.label}</span>
       </div>
-      {followUp.instructions && <p className="mt-2 text-gray-700 dark:text-gray-300">{followUp.instructions}</p>}
+      {followUp.instructions && (
+        <p className="mt-2.5 border-t border-gray-100 pt-2.5 text-sm text-gray-700 dark:border-gray-800/80 dark:text-gray-300">
+          {followUp.instructions}
+        </p>
+      )}
     </>
   )
-  const boxClass = 'block rounded-lg border border-gray-200 p-3 text-sm dark:border-gray-800'
+  const boxClass = 'block rounded-2xl border border-gray-200/90 bg-white p-4 text-sm shadow-sm dark:border-gray-800 dark:bg-gray-900/90'
   return (
     <li>
       {followUp.consultationId ? (
-        <Link to={`/consultations/${followUp.consultationId}`} className={`${boxClass} hover:bg-gray-50 dark:hover:bg-gray-900`}>
+        <Link
+          to={`/consultations/${followUp.consultationId}`}
+          className={`${boxClass} transition-colors hover:border-blue-300 hover:bg-gray-50/70 dark:hover:border-blue-700 dark:hover:bg-gray-800/40`}
+        >
           {details}
         </Link>
       ) : (
@@ -238,58 +301,214 @@ export default function PatientProfile() {
   if (isLoading) return <LoadingState label="Loading patient…" />
   if (isError) return <ErrorState onRetry={refetch} />
 
+  const age = calculateAge(patient)
+  const allergies = patient.allergies?.filter(Boolean) ?? []
+  const conditions = patient.medicalConditions?.filter(Boolean) ?? []
+  const emergencyName = patient.emergencyContact?.name?.trim()
+  const emergencyPhone = patient.emergencyContact?.phone?.trim()
+
   return (
     <div>
       <BackButton />
-      <div className="mb-6 flex items-start justify-between rounded-xl border border-gray-200 bg-white p-4 dark:border-gray-800 dark:bg-gray-900">
-        <div className="flex items-center gap-4">
-          <PatientAvatar name={patient.fullName} size={48} />
-          <div>
-            <h1 className="text-lg font-semibold text-gray-900 dark:text-gray-100">
-              {patient.fullName}
-            </h1>
-            <p className="text-sm text-gray-500 dark:text-gray-400">
-              {calculateAge(patient) ?? '—'} yrs · {patient.gender} ·{' '}
-              <span className="whitespace-nowrap">{patient.phone}</span> ·{' '}
-              <span className="whitespace-nowrap">{patient.patientId}</span>
-            </p>
+
+      {/* Patient header card */}
+      <section className="mb-5 rounded-2xl border border-gray-200/90 bg-white p-4 shadow-sm sm:p-5 dark:border-gray-800 dark:bg-gray-900/90">
+        <div className="flex items-start justify-between gap-3">
+          <div className="flex min-w-0 items-center gap-3.5 sm:gap-4">
+            <PatientAvatar name={patient.fullName} size={52} />
+            <div className="min-w-0">
+              <div className="flex flex-wrap items-center gap-2">
+                <h1 className="truncate text-lg font-semibold text-gray-900 sm:text-xl dark:text-gray-100">
+                  {patient.fullName}
+                </h1>
+                <span className="inline-flex rounded-md bg-blue-50 px-2 py-0.5 font-mono text-xs font-semibold text-blue-700 ring-1 ring-inset ring-blue-600/15 dark:bg-blue-950/60 dark:text-blue-300 dark:ring-blue-400/20">
+                  {patient.patientId}
+                </span>
+              </div>
+              <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-gray-500 sm:text-sm dark:text-gray-400">
+                <span className="capitalize">
+                  {age ?? '—'} yrs · {patient.gender}
+                </span>
+                {patient.phone && (
+                  <a
+                    href={`tel:${patient.phone}`}
+                    className="inline-flex items-center gap-1 whitespace-nowrap font-medium text-gray-700 hover:text-blue-600 dark:text-gray-300 dark:hover:text-blue-400"
+                  >
+                    <Phone size={13} className="shrink-0 text-gray-400 dark:text-gray-500" aria-hidden="true" />
+                    {patient.phone}
+                  </a>
+                )}
+                {patient.bloodGroup && (
+                  <span className="inline-flex items-center gap-1 rounded-md bg-rose-50 px-1.5 py-0.5 text-xs font-semibold text-rose-700 ring-1 ring-inset ring-rose-600/15 dark:bg-rose-950/50 dark:text-rose-300 dark:ring-rose-400/20">
+                    <Droplet size={11} aria-hidden="true" />
+                    {patient.bloodGroup}
+                  </span>
+                )}
+              </div>
+            </div>
           </div>
+          {CAN_EDIT.includes(user?.role) && (
+            <Link to={`/patients/${id}/edit`} className="shrink-0">
+              <Button variant="secondary" className="px-3 py-1.5 text-xs sm:px-3.5 sm:py-2 sm:text-sm">
+                <Pencil size={14} aria-hidden="true" />
+                Edit
+              </Button>
+            </Link>
+          )}
         </div>
-        {CAN_EDIT.includes(user?.role) && (
-          <Link to={`/patients/${id}/edit`}>
-            <Button variant="secondary">
-              <Pencil size={16} aria-hidden="true" />
-              Edit
-            </Button>
-          </Link>
+
+        {allergies.length > 0 && (
+          <div
+            role="note"
+            className="mt-3.5 flex items-start gap-2 rounded-xl border border-red-200/80 bg-red-50/80 px-3 py-2 text-xs text-red-700 dark:border-red-900/60 dark:bg-red-950/40 dark:text-red-300"
+          >
+            <AlertTriangle size={14} className="mt-0.5 shrink-0" aria-hidden="true" />
+            <span>
+              <span className="font-semibold">Allergies:</span> {allergies.join(', ')}
+            </span>
+          </div>
         )}
+      </section>
+
+      {/* Single-row scrollable underlined tabs */}
+      <div
+        role="tablist"
+        aria-label="Patient sections"
+        className="flex gap-1 overflow-x-auto border-b border-gray-200 dark:border-gray-800"
+      >
+        {TABS.map((t) => {
+          const active = tab === t.key
+          return (
+            <button
+              key={t.key}
+              type="button"
+              role="tab"
+              aria-selected={active}
+              onClick={() => setTab(t.key)}
+              className={clsx(
+                'shrink-0 whitespace-nowrap border-b-2 px-3 py-2.5 text-sm font-medium transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-blue-500',
+                active
+                  ? 'border-blue-600 text-blue-700 dark:border-blue-400 dark:text-blue-300'
+                  : 'border-transparent text-gray-500 hover:border-gray-300 hover:text-gray-700 dark:text-gray-400 dark:hover:border-gray-700 dark:hover:text-gray-200',
+              )}
+            >
+              {t.label}
+            </button>
+          )
+        })}
       </div>
 
-      <Tabs tabs={TABS} active={tab} onChange={setTab} />
-
-      <div className="pt-4">
+      <div className="pt-5">
         {tab === 'overview' && (
-          <dl className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            <InfoRow label="Email" value={patient.email} />
-            <InfoRow label="Address" value={patient.address} />
-            <InfoRow label="Blood group" value={patient.bloodGroup} />
-            <InfoRow
-              label="Emergency contact"
-              value={
-                patient.emergencyContact?.name || patient.emergencyContact?.phone
-                  ? `${patient.emergencyContact?.name ?? ''} ${patient.emergencyContact?.phone ?? ''}`.trim()
-                  : null
-              }
-            />
-            <InfoRow label="Allergies" value={patient.allergies?.join(', ')} />
-            <InfoRow label="Medical conditions" value={patient.medicalConditions?.join(', ')} />
-            <div className="sm:col-span-2 lg:col-span-3">
-              <InfoRow label="Medical history" value={patient.medicalHistory} />
-            </div>
-            <div className="sm:col-span-2 lg:col-span-3">
-              <InfoRow label="Notes" value={patient.notes} />
-            </div>
-          </dl>
+          <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+            <SectionCard icon={UserRound} title="Contact details">
+              <dl className="divide-y divide-gray-100 dark:divide-gray-800/80">
+                <DetailRow icon={Phone} label="Phone">
+                  {patient.phone ? (
+                    <a
+                      href={`tel:${patient.phone}`}
+                      className="font-medium text-blue-600 hover:underline dark:text-blue-400"
+                    >
+                      {patient.phone}
+                    </a>
+                  ) : (
+                    <span className="text-gray-400 dark:text-gray-500">Not added</span>
+                  )}
+                </DetailRow>
+                <DetailRow icon={Mail} label="Email">
+                  {patient.email ? (
+                    <a
+                      href={`mailto:${patient.email}`}
+                      className="break-all text-blue-600 hover:underline dark:text-blue-400"
+                    >
+                      {patient.email}
+                    </a>
+                  ) : (
+                    <span className="text-gray-400 dark:text-gray-500">Not added</span>
+                  )}
+                </DetailRow>
+                <DetailRow icon={MapPin} label="Address" value={patient.address} />
+                <DetailRow icon={PhoneCall} label="Emergency contact">
+                  {emergencyName || emergencyPhone ? (
+                    <span className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
+                      {emergencyName && <span>{emergencyName}</span>}
+                      {emergencyPhone && (
+                        <a
+                          href={`tel:${emergencyPhone}`}
+                          className="text-blue-600 hover:underline dark:text-blue-400"
+                        >
+                          {emergencyPhone}
+                        </a>
+                      )}
+                    </span>
+                  ) : (
+                    <span className="text-gray-400 dark:text-gray-500">Not added</span>
+                  )}
+                </DetailRow>
+              </dl>
+            </SectionCard>
+
+            <SectionCard icon={HeartPulse} title="Medical summary">
+              <dl className="divide-y divide-gray-100 dark:divide-gray-800/80">
+                <DetailRow icon={Droplet} label="Blood group">
+                  {patient.bloodGroup ? (
+                    <span className="inline-flex rounded-md bg-rose-50 px-2 py-0.5 text-xs font-semibold text-rose-700 ring-1 ring-inset ring-rose-600/15 dark:bg-rose-950/50 dark:text-rose-300 dark:ring-rose-400/20">
+                      {patient.bloodGroup}
+                    </span>
+                  ) : (
+                    <span className="text-gray-400 dark:text-gray-500">Not recorded</span>
+                  )}
+                </DetailRow>
+                <DetailRow icon={AlertTriangle} label="Allergies">
+                  {allergies.length > 0 ? (
+                    <div className="mt-1 flex flex-wrap gap-1.5">
+                      {allergies.map((item) => (
+                        <span
+                          key={item}
+                          className="inline-flex rounded-md bg-red-50 px-2 py-0.5 text-xs font-medium text-red-700 ring-1 ring-inset ring-red-600/15 dark:bg-red-950/50 dark:text-red-300 dark:ring-red-400/20"
+                        >
+                          {item}
+                        </span>
+                      ))}
+                    </div>
+                  ) : (
+                    <span className="text-gray-400 dark:text-gray-500">None recorded</span>
+                  )}
+                </DetailRow>
+                <DetailRow icon={HeartPulse} label="Medical conditions">
+                  {conditions.length > 0 ? (
+                    <div className="mt-1 flex flex-wrap gap-1.5">
+                      {conditions.map((item) => (
+                        <span
+                          key={item}
+                          className="inline-flex rounded-md bg-blue-50 px-2 py-0.5 text-xs font-medium text-blue-700 ring-1 ring-inset ring-blue-600/15 dark:bg-blue-950/50 dark:text-blue-300 dark:ring-blue-400/20"
+                        >
+                          {item}
+                        </span>
+                      ))}
+                    </div>
+                  ) : (
+                    <span className="text-gray-400 dark:text-gray-500">None recorded</span>
+                  )}
+                </DetailRow>
+                <DetailRow
+                  icon={FileText}
+                  label="Medical history"
+                  value={patient.medicalHistory}
+                  fallback="None recorded"
+                />
+                <DetailRow icon={FileText} label="Notes">
+                  {patient.notes ? (
+                    <p className="mt-1 whitespace-pre-line rounded-xl bg-gray-50 p-3 text-sm text-gray-700 dark:bg-gray-800/50 dark:text-gray-300">
+                      {patient.notes}
+                    </p>
+                  ) : (
+                    <span className="text-gray-400 dark:text-gray-500">No notes yet</span>
+                  )}
+                </DetailRow>
+              </dl>
+            </SectionCard>
+          </div>
         )}
 
         {tab === 'consultations' && (
@@ -342,15 +561,27 @@ export default function PatientProfile() {
               <li key={inv._id}>
                 <Link
                   to={`/billing/${inv._id}`}
-                  className="flex items-center justify-between rounded-lg border border-gray-200 p-3 text-sm hover:bg-gray-50 dark:border-gray-800 dark:hover:bg-gray-900"
+                  className="group flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-gray-200/90 bg-white p-3.5 text-sm shadow-sm transition-colors hover:border-blue-300 hover:bg-gray-50/70 sm:p-4 dark:border-gray-800 dark:bg-gray-900/90 dark:hover:border-blue-700 dark:hover:bg-gray-800/40"
                 >
-                  <span className="text-gray-900 dark:text-gray-100">
-                    {inv.invoiceNumber} · {inv.total.toFixed(2)}
-                  </span>
-                  <span className="flex items-center gap-2 text-gray-400 dark:text-gray-500">
-                    {formatDate(inv.createdAt)}
+                  <div className="min-w-0">
+                    <span className="font-semibold text-gray-900 dark:text-gray-100">
+                      {inv.invoiceNumber}
+                    </span>
+                    <span className="ml-2 text-gray-600 dark:text-gray-300">
+                      ₹{inv.total.toFixed(2)}
+                    </span>
+                    <span className="mt-0.5 block text-xs text-gray-500 dark:text-gray-400">
+                      {formatDate(inv.createdAt)}
+                    </span>
+                  </div>
+                  <div className="flex items-center gap-2">
                     <StatusBadge status={inv.paymentStatus} />
-                  </span>
+                    <ChevronRight
+                      size={16}
+                      className="shrink-0 text-gray-400 transition-transform group-hover:translate-x-0.5 group-hover:text-blue-600 dark:text-gray-500 dark:group-hover:text-blue-400"
+                      aria-hidden="true"
+                    />
+                  </div>
                 </Link>
               </li>
             )}
@@ -404,7 +635,6 @@ export default function PatientProfile() {
             )}
           />
         )}
-
       </div>
     </div>
   )

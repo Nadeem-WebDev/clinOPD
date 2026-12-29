@@ -104,7 +104,7 @@ function FollowUpsDueCard() {
 function AdminDashboard({ dash }) {
   return (
     <div className="space-y-6">
-      <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
+      <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-3 lg:grid-cols-4">
         <StatCard label="Today's appointments" value={dash.todayAppointments} icon={CalendarDays} />
         <StatCard label="Today's patients" value={dash.todayPatients} icon={Users} />
         <StatCard label="New patients" value={dash.newPatients} icon={UserPlus} />
@@ -160,7 +160,7 @@ function DoctorDashboard({ dash }) {
 
   return (
     <div className="space-y-6">
-      <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">
+      <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-3">
         <StatCard label="Today's appointments" value={dash.todayAppointments} icon={CalendarDays} />
         <StatCard label="Waiting" value={dash.waitingPatients} icon={ListOrdered} />
         <StatCard label="Completed consultations" value={dash.completedConsultations} icon={Stethoscope} />
@@ -235,7 +235,7 @@ function FrontDeskDashboard({ dash }) {
 
   return (
     <div className="space-y-6">
-      <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">
+      <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-3">
         <StatCard label="Today's appointments" value={dash.todayAppointments} icon={CalendarDays} />
         <StatCard label="Waiting" value={dash.waitingPatients} icon={ListOrdered} />
       </div>

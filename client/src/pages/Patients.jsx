@@ -55,7 +55,7 @@ export default function Patients() {
       </div>
 
       <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-        <div className="w-full max-w-sm">
+        <div className="w-full sm:max-w-sm">
           <SearchInput
             value={search}
             onChange={(value) => {

@@ -117,10 +117,11 @@ describe('platform panel', () => {
   it('shows the overview and the clinic list', async () => {
     renderPlatform('/platform')
 
+    const table = await screen.findByRole('table')
     expect(
-      await screen.findByRole('link', { name: 'Sunrise Family Clinic' }),
+      within(table).getByRole('link', { name: /Sunrise Family Clinic/ }),
     ).toHaveAttribute('href', '/platform/clinics/c1')
-    expect(screen.getByText('rohan@sunrise.test')).toBeInTheDocument()
+    expect(within(table).getByText('rohan@sunrise.test')).toBeInTheDocument()
     expect(
       screen.getByText('Appointments, 30 days').closest('div').parentElement,
     ).toHaveTextContent('120')
@@ -129,7 +130,7 @@ describe('platform panel', () => {
   it('searches and filters by status', async () => {
     const user = userEvent.setup()
     renderPlatform('/platform')
-    await screen.findByRole('link', { name: 'Sunrise Family Clinic' })
+    await screen.findByRole('table')
 
     await user.type(screen.getByRole('searchbox'), 'kavita@')
     await waitFor(() =>
@@ -185,8 +186,9 @@ describe('platform panel', () => {
     const user = userEvent.setup()
     renderPlatform('/platform/clinics/c1')
 
+    const table = await screen.findByRole('table')
     await user.click(
-      await screen.findByRole('button', {
+      within(table).getByRole('button', {
         name: 'Reset password for Kavita Nair',
       }),
     )

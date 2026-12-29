@@ -4,11 +4,25 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import {
   ArrowLeft,
   Ban,
+  Bell,
+  Building2,
   CheckCircle2,
   Copy,
+  CreditCard,
+  ExternalLink,
+  Globe,
+  History,
   KeyRound,
+  Link2,
+  Mail,
+  MapPin,
+  MessageCircle,
+  Phone,
+  ShieldAlert,
   AlertTriangle,
+  Users,
 } from 'lucide-react'
+import PatientAvatar from '../../components/PatientAvatar.jsx'
 import Button from '../../components/Button.jsx'
 import Modal from '../../components/Modal.jsx'
 import ConfirmDialog from '../../components/ConfirmDialog.jsx'
@@ -42,10 +56,15 @@ function humanize(action) {
 const errorMessage = (err) =>
   err.response?.data?.message ?? 'Something went wrong. Please try again.'
 
-function Card({ title, children }) {
+function Card({ icon: Icon, title, children }) {
   return (
-    <section className="min-w-0 rounded-xl border border-gray-200 bg-white p-4 dark:border-gray-800 dark:bg-gray-900">
-      <h2 className="mb-3 text-sm font-semibold text-gray-900 dark:text-gray-100">
+    <section className="min-w-0 rounded-2xl border border-gray-200/90 bg-white p-4 shadow-sm sm:p-5 dark:border-gray-800 dark:bg-gray-900/90">
+      <h2 className="mb-4 flex items-center gap-2 border-b border-gray-100 pb-3 text-sm font-semibold text-gray-900 dark:border-gray-800/80 dark:text-gray-100">
+        {Icon && (
+          <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-blue-50 text-blue-600 dark:bg-blue-950/60 dark:text-blue-400">
+            <Icon size={15} aria-hidden="true" />
+          </span>
+        )}
         {title}
       </h2>
       {children}
@@ -53,17 +72,84 @@ function Card({ title, children }) {
   )
 }
 
-function InfoRow({ label, children }) {
+function InfoRow({ icon: Icon, label, children, fallback = 'Not added' }) {
   return (
-    <div className="flex flex-col gap-0.5 py-1.5 sm:flex-row sm:gap-3">
-      <dt className="shrink-0 text-gray-500 dark:text-gray-400 sm:w-32">
+    <div className="flex items-start justify-between gap-3 py-2.5 first:pt-0 last:pb-0">
+      <dt className="flex shrink-0 items-center gap-2 text-xs font-medium text-gray-500 dark:text-gray-400">
+        {Icon && (
+          <Icon
+            size={14}
+            className="shrink-0 text-gray-400 dark:text-gray-500"
+            aria-hidden="true"
+          />
+        )}
         {label}
       </dt>
-      <dd className="min-w-0 break-words text-gray-900 dark:text-gray-100">
-        {children || '—'}
+      <dd className="min-w-0 break-words text-right text-sm text-gray-900 dark:text-gray-100">
+        {children || (
+          <span className="text-xs text-gray-400 dark:text-gray-500">
+            {fallback}
+          </span>
+        )}
       </dd>
     </div>
   )
+}
+
+function TogglePill({ enabled }) {
+  return (
+    <span
+      className={
+        enabled
+          ? 'inline-flex items-center rounded-full bg-emerald-50 px-2 py-0.5 text-xs font-medium text-emerald-700 ring-1 ring-inset ring-emerald-600/20 dark:bg-emerald-950/50 dark:text-emerald-300 dark:ring-emerald-400/20'
+          : 'inline-flex items-center rounded-full bg-gray-100 px-2 py-0.5 text-xs font-medium text-gray-600 ring-1 ring-inset ring-gray-500/15 dark:bg-gray-800 dark:text-gray-400 dark:ring-gray-700'
+      }
+    >
+      {enabled ? 'On' : 'Off'}
+    </span>
+  )
+}
+
+function supportActionMeta(action = '') {
+  if (action.includes('SUSPEND') && !action.includes('UNSUSPEND')) {
+    return {
+      Icon: Ban,
+      cls: 'bg-red-50 text-red-600 ring-1 ring-inset ring-red-600/15 dark:bg-red-950/50 dark:text-red-400 dark:ring-red-400/20',
+    }
+  }
+  if (action.includes('UNSUSPEND')) {
+    return {
+      Icon: CheckCircle2,
+      cls: 'bg-emerald-50 text-emerald-600 ring-1 ring-inset ring-emerald-600/15 dark:bg-emerald-950/50 dark:text-emerald-400 dark:ring-emerald-400/20',
+    }
+  }
+  if (action.includes('PASSWORD')) {
+    return {
+      Icon: KeyRound,
+      cls: 'bg-amber-50 text-amber-600 ring-1 ring-inset ring-amber-600/15 dark:bg-amber-950/50 dark:text-amber-400 dark:ring-amber-400/20',
+    }
+  }
+  if (action.includes('BILLING')) {
+    return {
+      Icon: CreditCard,
+      cls: 'bg-blue-50 text-blue-600 ring-1 ring-inset ring-blue-600/15 dark:bg-blue-950/50 dark:text-blue-400 dark:ring-blue-400/20',
+    }
+  }
+  return {
+    Icon: ShieldAlert,
+    cls: 'bg-gray-100 text-gray-600 ring-1 ring-inset ring-gray-500/15 dark:bg-gray-800 dark:text-gray-300 dark:ring-gray-700',
+  }
+}
+
+function activityDotClass(action = '') {
+  if (action === 'LOGIN' || action.endsWith('_CREATED') || action.endsWith('_ENABLED') || action.endsWith('_COMPLETED')) {
+    return 'bg-emerald-500'
+  }
+  if (action.endsWith('_DISABLED') || action.endsWith('_CANCELLED') || action.endsWith('_DELETED') || action.includes('SUSPEND')) {
+    return 'bg-red-500'
+  }
+  if (action === 'LOGOUT') return 'bg-gray-400 dark:bg-gray-500'
+  return 'bg-blue-500'
 }
 
 function SuspendDialog({
@@ -283,7 +369,7 @@ export default function PlatformClinicDetail() {
         </p>
       )}
 
-      <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
+      <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-3 lg:grid-cols-6">
         <StatCard label="Patients" value={usage.patients} />
         <StatCard label="Appointments" value={usage.appointments} />
         <StatCard label="Appts, 30 days" value={usage.appointments30d} />
@@ -293,27 +379,50 @@ export default function PlatformClinicDetail() {
       </div>
 
       <div className="grid gap-6 lg:grid-cols-2">
-        <Card title="Clinic details">
-          <dl className="text-sm">
-            <InfoRow label="Queue page">
+        <Card icon={Building2} title="Clinic details">
+          <dl className="divide-y divide-gray-100 dark:divide-gray-800/80">
+            <InfoRow icon={Link2} label="Queue page">
               <a
                 href={`/q/${clinic.slug}`}
                 target="_blank"
                 rel="noreferrer"
-                className="inline-block py-1 text-blue-600 hover:underline dark:text-blue-400"
+                className="inline-flex items-center gap-1 rounded-md bg-blue-50 px-2 py-0.5 font-mono text-xs font-medium text-blue-700 hover:bg-blue-100 dark:bg-blue-950/60 dark:text-blue-300 dark:hover:bg-blue-900/60"
               >
                 /q/{clinic.slug}
+                <ExternalLink size={11} aria-hidden="true" />
               </a>
             </InfoRow>
-            <InfoRow label="Phone">{clinic.phone}</InfoRow>
-            <InfoRow label="Email">{clinic.email}</InfoRow>
-            <InfoRow label="Address">{clinic.address}</InfoRow>
-            <InfoRow label="Time zone">{clinic.timezone}</InfoRow>
-            <InfoRow label="WhatsApp">
-              {clinic.whatsappEnabled ? 'On' : 'Off'}
+            <InfoRow icon={Phone} label="Phone">
+              {clinic.phone && (
+                <a
+                  href={`tel:${clinic.phone}`}
+                  className="text-blue-600 hover:underline dark:text-blue-400"
+                >
+                  {clinic.phone}
+                </a>
+              )}
             </InfoRow>
-            <InfoRow label="Email notifications">
-              {clinic.emailEnabled ? 'On' : 'Off'}
+            <InfoRow icon={Mail} label="Email">
+              {clinic.email && (
+                <a
+                  href={`mailto:${clinic.email}`}
+                  className="break-all text-blue-600 hover:underline dark:text-blue-400"
+                >
+                  {clinic.email}
+                </a>
+              )}
+            </InfoRow>
+            <InfoRow icon={MapPin} label="Address">
+              {clinic.address}
+            </InfoRow>
+            <InfoRow icon={Globe} label="Time zone">
+              {clinic.timezone ? clinic.timezone.replace(/_/g, ' ') : null}
+            </InfoRow>
+            <InfoRow icon={MessageCircle} label="WhatsApp">
+              <TogglePill enabled={Boolean(clinic.whatsappEnabled)} />
+            </InfoRow>
+            <InfoRow icon={Bell} label="Email notifications">
+              <TogglePill enabled={Boolean(clinic.emailEnabled)} />
             </InfoRow>
           </dl>
         </Card>
@@ -321,28 +430,35 @@ export default function PlatformClinicDetail() {
         {/* Keyed so its fields reload after a save refreshes the data. */}
         {billing && <PlatformBillingCard key={JSON.stringify(billing)} clinicId={clinic._id} billing={billing} />}
 
-        <Card title="Recent activity">
+        <Card icon={History} title="Recent activity">
           {activity.length === 0 ? (
             <p className="text-sm text-gray-500 dark:text-gray-400">
               Nothing yet.
             </p>
           ) : (
-            <ul className="space-y-2 text-sm">
+            <ul className="divide-y divide-gray-100 text-sm dark:divide-gray-800/80">
               {activity.map((a) => (
                 <li
                   key={a._id}
-                  className="flex items-baseline justify-between gap-3"
+                  className="flex items-start justify-between gap-3 py-2.5 first:pt-0 last:pb-0"
                 >
-                  <span className="min-w-0 text-gray-700 dark:text-gray-300">
-                    {humanize(a.action)}
-                    {a.userId?.name && (
-                      <span className="text-gray-500 dark:text-gray-400">
-                        {' '}
-                        · {a.userId.name}
-                      </span>
-                    )}
-                  </span>
-                  <span className="shrink-0 text-xs text-gray-500 dark:text-gray-400">
+                  <div className="flex min-w-0 items-start gap-2.5">
+                    <span
+                      aria-hidden="true"
+                      className={`mt-1.5 h-2 w-2 shrink-0 rounded-full ${activityDotClass(a.action)}`}
+                    />
+                    <div className="min-w-0">
+                      <p className="font-medium leading-snug text-gray-900 dark:text-gray-100">
+                        {humanize(a.action)}
+                      </p>
+                      {a.userId?.name && (
+                        <p className="mt-0.5 truncate text-xs text-gray-500 dark:text-gray-400">
+                          {a.userId.name}
+                        </p>
+                      )}
+                    </div>
+                  </div>
+                  <span className="shrink-0 whitespace-nowrap text-xs tabular-nums text-gray-400 dark:text-gray-500">
                     {timeAgo(a.createdAt)}
                   </span>
                 </li>
@@ -352,39 +468,83 @@ export default function PlatformClinicDetail() {
         </Card>
       </div>
 
-      <Card title={`Staff (${staff.length})`}>
-        <div className="-mx-4 overflow-x-auto">
-          <table className="stack-table w-full text-left text-sm">
-            <thead className="text-xs uppercase tracking-wide text-gray-500 dark:text-gray-400">
+      <Card icon={Users} title={`Staff (${staff.length})`}>
+        {/* Mobile staff cards */}
+        <ul className="divide-y divide-gray-100 md:hidden dark:divide-gray-800/80">
+          {staff.map((s) => (
+            <li key={s._id} className="py-3.5 first:pt-0 last:pb-0">
+              <div className="flex items-start justify-between gap-3">
+                <div className="flex min-w-0 items-center gap-3">
+                  <PatientAvatar name={s.name} size={36} />
+                  <div className="min-w-0">
+                    <p className="truncate text-sm font-semibold text-gray-900 dark:text-gray-100">
+                      {s.name}
+                    </p>
+                    <p className="mt-0.5 flex flex-wrap items-center gap-1.5 text-xs text-gray-500 dark:text-gray-400">
+                      <span>{ROLE_LABELS[s.role] ?? s.role}</span>
+                      {s.role === 'owner' && s.isDoctor && (
+                        <span className="inline-flex items-center rounded-full bg-blue-50 px-2 py-0.5 text-[11px] font-medium text-blue-700 dark:bg-blue-950/60 dark:text-blue-300">
+                          Doctor
+                        </span>
+                      )}
+                      <span>· Joined {formatDate(s.createdAt)}</span>
+                    </p>
+                  </div>
+                </div>
+                <div className="shrink-0">
+                  <StatusBadge status={s.active ? 'ACTIVE' : 'INACTIVE'} />
+                </div>
+              </div>
+              <div className="mt-2.5 flex items-center gap-1.5 text-xs text-gray-500 dark:text-gray-400">
+                <Mail size={13} className="shrink-0 text-gray-400 dark:text-gray-500" aria-hidden="true" />
+                <span className="truncate">{s.email}</span>
+              </div>
+              <div className="mt-3">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setActionError(null)
+                    setResetTarget(s)
+                  }}
+                  aria-label={`Reset password for ${s.name}`}
+                  className="inline-flex w-full items-center justify-center gap-1.5 rounded-xl bg-blue-50 px-3 py-2 text-xs font-semibold text-blue-700 transition-colors hover:bg-blue-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 dark:bg-blue-950/60 dark:text-blue-300 dark:hover:bg-blue-900/60"
+                >
+                  <KeyRound size={14} aria-hidden="true" />
+                  Reset password
+                </button>
+              </div>
+            </li>
+          ))}
+        </ul>
+
+        {/* Desktop staff table */}
+        <div className="-mx-4 hidden overflow-x-auto md:block">
+          <table className="w-full text-left text-sm">
+            <thead className="border-b border-gray-100 text-xs uppercase tracking-wide text-gray-500 dark:border-gray-800 dark:text-gray-400">
               <tr>
                 <th className="px-4 py-2 font-medium">Name</th>
                 <th className="px-4 py-2 font-medium">Email</th>
                 <th className="px-4 py-2 font-medium">Role</th>
                 <th className="px-4 py-2 font-medium">Status</th>
                 <th className="px-4 py-2 font-medium">Joined</th>
-                <th className="px-4 py-2 font-medium">Support</th>
+                <th className="px-4 py-2 text-right font-medium">Support</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-gray-100 dark:divide-gray-800">
               {staff.map((s) => (
-                <tr key={s._id}>
-                  <td
-                    data-cell="title"
-                    className="px-4 py-2.5 text-gray-900 dark:text-gray-100"
-                  >
-                    {s.name}
+                <tr key={s._id} className="hover:bg-gray-50/70 dark:hover:bg-gray-800/30">
+                  <td className="px-4 py-2.5">
+                    <div className="flex items-center gap-2.5">
+                      <PatientAvatar name={s.name} size={28} />
+                      <span className="font-medium text-gray-900 dark:text-gray-100">
+                        {s.name}
+                      </span>
+                    </div>
                   </td>
-                  <td
-                    data-label="Email"
-                    data-cell="wide"
-                    className="px-4 py-2.5 text-gray-500 dark:text-gray-400"
-                  >
+                  <td className="px-4 py-2.5 text-gray-500 dark:text-gray-400">
                     {s.email}
                   </td>
-                  <td
-                    data-label="Role"
-                    className="px-4 py-2.5 text-gray-500 dark:text-gray-400"
-                  >
+                  <td className="px-4 py-2.5 text-gray-500 dark:text-gray-400">
                     <span className="inline-flex flex-wrap items-center gap-1.5">
                       <span>{ROLE_LABELS[s.role] ?? s.role}</span>
                       {s.role === 'owner' && s.isDoctor && (
@@ -394,16 +554,13 @@ export default function PlatformClinicDetail() {
                       )}
                     </span>
                   </td>
-                  <td data-cell="badge" className="px-4 py-2.5">
+                  <td className="px-4 py-2.5">
                     <StatusBadge status={s.active ? 'ACTIVE' : 'INACTIVE'} />
                   </td>
-                  <td
-                    data-label="Joined"
-                    className="px-4 py-2.5 text-gray-500 dark:text-gray-400"
-                  >
+                  <td className="whitespace-nowrap px-4 py-2.5 text-xs text-gray-500 dark:text-gray-400">
                     {formatDate(s.createdAt)}
                   </td>
-                  <td data-cell="actions" className="px-4 py-2.5">
+                  <td className="px-4 py-2.5 text-right">
                     <button
                       type="button"
                       onClick={() => {
@@ -411,9 +568,9 @@ export default function PlatformClinicDetail() {
                         setResetTarget(s)
                       }}
                       aria-label={`Reset password for ${s.name}`}
-                      className="flex items-center gap-1.5 py-1.5 text-blue-600 hover:text-blue-700 dark:text-blue-400"
+                      className="inline-flex items-center gap-1.5 rounded-lg bg-blue-50 px-2.5 py-1.5 text-xs font-medium text-blue-700 transition-colors hover:bg-blue-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 dark:bg-blue-950/60 dark:text-blue-300 dark:hover:bg-blue-900/60"
                     >
-                      <KeyRound size={14} aria-hidden="true" />
+                      <KeyRound size={13} aria-hidden="true" />
                       Reset password
                     </button>
                   </td>
@@ -424,37 +581,61 @@ export default function PlatformClinicDetail() {
         </div>
       </Card>
 
-      <Card title="clinOPD support actions">
+      <Card icon={ShieldAlert} title="clinOPD support actions">
         {platformActions.length === 0 ? (
           <p className="text-sm text-gray-500 dark:text-gray-400">None yet.</p>
         ) : (
-          <ul className="space-y-2 text-sm">
-            {platformActions.map((a) => (
-              <li
-                key={a._id}
-                className="flex items-baseline justify-between gap-3"
-              >
-                <span className="min-w-0 text-gray-700 dark:text-gray-300">
-                  {humanize(a.action)}
-                  {a.targetUserId?.name && ` · ${a.targetUserId.name}`}
-                  {a.metadata?.reason && (
-                    <span className="text-gray-500 dark:text-gray-400">
-                      {' '}
-                      · {a.metadata.reason}
-                    </span>
-                  )}
-                  {a.adminId?.name && (
-                    <span className="text-gray-500 dark:text-gray-400">
-                      {' '}
-                      · by {a.adminId.name}
-                    </span>
-                  )}
-                </span>
-                <span className="shrink-0 text-xs text-gray-500 dark:text-gray-400">
-                  {formatDateTime(a.createdAt)}
-                </span>
-              </li>
-            ))}
+          <ul className="divide-y divide-gray-100 text-sm dark:divide-gray-800/80">
+            {platformActions.map((a) => {
+              const { Icon, cls } = supportActionMeta(a.action)
+              return (
+                <li
+                  key={a._id}
+                  className="flex items-start gap-3 py-3 first:pt-0 last:pb-0"
+                >
+                  <span
+                    aria-hidden="true"
+                    className={`mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg ${cls}`}
+                  >
+                    <Icon size={15} />
+                  </span>
+                  <div className="min-w-0 flex-1">
+                    <div className="flex items-baseline justify-between gap-3">
+                      <p className="min-w-0 font-medium text-gray-900 dark:text-gray-100">
+                        {humanize(a.action)}
+                        {a.targetUserId?.name && (
+                          <span className="font-normal text-gray-500 dark:text-gray-400">
+                            {' '}
+                            · {a.targetUserId.name}
+                          </span>
+                        )}
+                      </p>
+                      <span
+                        title={formatDateTime(a.createdAt)}
+                        className="shrink-0 whitespace-nowrap text-xs tabular-nums text-gray-400 dark:text-gray-500"
+                      >
+                        {timeAgo(a.createdAt)}
+                      </span>
+                    </div>
+                    {(a.metadata?.reason || a.adminId?.name) && (
+                      <p className="mt-0.5 text-xs leading-relaxed text-gray-500 dark:text-gray-400">
+                        {a.metadata?.reason && (
+                          <span className="text-gray-700 dark:text-gray-300">
+                            {a.metadata.reason}
+                          </span>
+                        )}
+                        {a.metadata?.reason && a.adminId?.name && ' · '}
+                        {a.adminId?.name && `By ${a.adminId.name}`}
+                        <span className="hidden sm:inline">
+                          {' '}
+                          · {formatDateTime(a.createdAt)}
+                        </span>
+                      </p>
+                    )}
+                  </div>
+                </li>
+              )
+            })}
           </ul>
         )}
       </Card>

@@ -79,13 +79,9 @@ export default function Header({
             md, so the clinic's logo and name move up here on phones. */}
         <ClinicBrand clinic={clinic} size="sm" className="md:hidden" />
       </div>
-      <div className="flex shrink-0 items-center gap-3">
-        {/* Phones get the theme switch inside the account menu instead - in
-            the header it leaves a 320px iPhone SE too little room for the
-            clinic's name. */}
-        <div className="hidden sm:block">
-          <ThemeToggle />
-        </div>
+      <div className="flex shrink-0 items-center gap-2 sm:gap-3">
+        {/* The single-icon theme button fits cleanly in the navbar on phones too. */}
+        <ThemeToggle />
         <div ref={menuRef} className="relative">
           <button
             ref={menuButtonRef}
@@ -107,15 +103,14 @@ export default function Header({
           {menuOpen && (
             <div className="absolute right-0 top-full z-10 mt-1 w-48 overflow-hidden rounded-lg border border-gray-200 bg-white py-1 shadow-lg dark:border-gray-800 dark:bg-gray-900">
               {/* On phones the button shows only an icon, so the menu says
-                  who is signed in and carries the theme switch. */}
-              <div className="border-b border-gray-100 px-3 pb-3 pt-2 dark:border-gray-800 sm:hidden">
+                  who is signed in. */}
+              <div className="border-b border-gray-100 px-3 py-2.5 dark:border-gray-800 sm:hidden">
                 <p className="truncate text-sm font-medium text-gray-900 dark:text-gray-100">
                   {user?.name}
                 </p>
-                <p className="mb-2 text-xs text-gray-500 dark:text-gray-400">
+                <p className="text-xs text-gray-500 dark:text-gray-400">
                   {ROLE_LABELS[user?.role] ?? user?.role}
                 </p>
-                <ThemeToggle />
               </div>
               {isPracticingDoctor(user) && (
                 <button

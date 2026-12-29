@@ -184,10 +184,9 @@ Safari on iOS has quirks a width check alone doesn't catch, handled in
   (`@supports (-webkit-touch-callout: none)`) they render at 16px - Android
   and desktop are unchanged. The same block keeps empty date/time fields
   from collapsing and left-aligns their value.
-- **Header on phones:** below `sm` (640px) the light/dark switch moves
-  from the header into the account menu, which also shows the signed-in
-  name and role (the header button is icon-only there). This leaves room for
-  the clinic's name even on a 320px iPhone SE. On every screen size the
+- **Header on phones:** the single-icon light/dark switch stays in the
+  header alongside the account button (which is icon-only below `sm`, with
+  the signed-in name and role shown inside the menu). On every screen size the
   account menu closes on a tap or click outside it, on Escape (focus returns
   to the account button) and on a page change - not only via its button.
 - **Date range filter** (Reports, Audit Logs): on phones the presets read

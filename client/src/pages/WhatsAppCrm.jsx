@@ -2369,8 +2369,8 @@ export default function WhatsAppCrmPage() {
 
   return (
     <div className="w-full space-y-6">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div>
+      <div className="flex items-start justify-between gap-3 sm:items-center">
+        <div className="min-w-0">
           <h1 className="flex items-center gap-2 text-xl font-semibold text-gray-900 dark:text-gray-100">
             <MessageSquare size={22} className="shrink-0 text-emerald-600 dark:text-emerald-400" aria-hidden="true" />
             WhatsApp CRM
@@ -2382,10 +2382,12 @@ export default function WhatsAppCrmPage() {
         {user?.role === 'owner' && (
           <Link
             to="/settings#notifications"
-            className="inline-flex items-center justify-center gap-2 self-start rounded-xl border border-gray-200 bg-white px-3.5 py-2 text-sm font-medium text-gray-700 shadow-sm transition hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200 dark:hover:bg-gray-700"
+            aria-label="Notification settings"
+            title="Notification settings"
+            className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-gray-200 bg-white text-gray-600 transition-colors hover:border-gray-300 hover:bg-gray-50 hover:text-gray-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 sm:h-auto sm:w-auto sm:gap-2 sm:whitespace-nowrap sm:rounded-xl sm:px-3.5 sm:py-2 sm:text-sm sm:font-medium dark:border-gray-800 dark:bg-gray-900 dark:text-gray-300 dark:hover:border-gray-700 dark:hover:bg-gray-800 dark:hover:text-white"
           >
-            <SettingsIcon size={15} aria-hidden="true" />
-            Notification settings
+            <SettingsIcon size={16} aria-hidden="true" />
+            <span className="hidden sm:inline">Notification settings</span>
           </Link>
         )}
       </div>

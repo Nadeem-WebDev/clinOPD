@@ -59,17 +59,22 @@ describe('Header account menu', () => {
     expect(menuButton()).toHaveAttribute('aria-expanded', 'false')
   })
 
-  it('stays open when using the theme switch inside it', async () => {
+  it('shows a single theme toggle directly in the header bar', async () => {
     const user = userEvent.setup()
     renderHeader()
 
-    await user.click(menuButton())
-    // The header has a second (desktop) theme switch; the one in the menu is the last.
-    const themeButtons = screen.getAllByRole('button', {
+    const toggle = screen.getByRole('button', {
       name: /switch to (dark|light) mode/i,
     })
-    await user.click(themeButtons[themeButtons.length - 1])
+    expect(toggle).toBeInTheDocument()
 
+    await user.click(menuButton())
+    // Still only one theme toggle — not duplicated inside the account menu.
+    expect(
+      screen.getAllByRole('button', {
+        name: /switch to (dark|light) mode/i,
+      }),
+    ).toHaveLength(1)
     expect(logoutItem()).toBeInTheDocument()
   })
 

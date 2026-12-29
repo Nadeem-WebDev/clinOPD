@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { forwardRef, useEffect, useRef, useState } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
@@ -6,6 +6,9 @@ import clsx from 'clsx'
 import {
   Building2,
   Clock,
+  Globe,
+  MapPin,
+  Phone,
   Save,
   AlertTriangle,
   CheckCircle2,
@@ -38,6 +41,43 @@ import { billingSummaryLine } from '../utils/billing.js'
 import { clinicSettingsFormSchema, fromClinic, toClinicPayload, DAYS_OF_WEEK, timeZoneOptions } from '../schemas/clinic.js'
 
 const inputClass = 'form-input'
+
+const FieldIconControl = forwardRef(function FieldIconControl(
+  { icon: Icon, prefix, as: Tag = 'input', className, children, ...props },
+  ref,
+) {
+  return (
+    <div className="relative">
+      {Icon && (
+        <Icon
+          size={16}
+          className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400 dark:text-gray-500"
+          aria-hidden="true"
+        />
+      )}
+      {prefix && (
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-sm font-medium text-gray-400 dark:text-gray-500"
+        >
+          {prefix}
+        </span>
+      )}
+      <Tag
+        ref={ref}
+        className={clsx(
+          inputClass,
+          Icon && 'pl-10',
+          prefix && 'pl-8',
+          className,
+        )}
+        {...props}
+      >
+        {children}
+      </Tag>
+    </div>
+  )
+})
 
 // Time inputs: two share a row on phones, fixed width from sm up.
 const timeInputClass = 'form-input form-input-sm min-w-0 flex-1 sm:w-32 sm:flex-none'
@@ -491,15 +531,16 @@ export default function Settings() {
   const hasValidReviewUrl = /^https?:\/\/.+/i.test(reviewLinkValue.trim())
 
   // Show local time in the chosen zone so a wrong selection stands out immediately.
-  let timezoneHint = 'Decides which day counts as "today" for the queue, token numbers, dashboard and reports.'
+  let localTimeNow = null
+  const timezoneHint =
+    'Decides which day counts as "today" for the queue, token numbers, dashboard and reports.'
   if (selectedTimezone) {
     try {
-      const now = new Intl.DateTimeFormat(undefined, {
+      localTimeNow = new Intl.DateTimeFormat(undefined, {
         timeZone: selectedTimezone,
         dateStyle: 'medium',
         timeStyle: 'short',
       }).format(new Date())
-      timezoneHint = `It is ${now} there. ${timezoneHint}`
     } catch {
       // Unknown to this browser - the server still validates it on save.
     }
@@ -626,58 +667,112 @@ export default function Settings() {
             description="Used on prescriptions, bills, notification messages, and daily scheduling."
             className="xl:col-span-8"
           >
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-              <FormField name="name" label="Clinic name" error={errors.name}>
-                <input className={inputClass} {...register('name')} />
-              </FormField>
+            <div className="space-y-5">
+              <div className="grid grid-cols-1 gap-4">
+                <FormField name="name" label="Clinic name" error={errors.name}>
+                  <FieldIconControl
+                    icon={Building2}
+                    placeholder="Sunrise Family Clinic"
+                    {...register('name')}
+                  />
+                </FormField>
 
-              <FormField name="phone" label="Contact phone" error={errors.phone}>
-                <input type="tel" className={inputClass} {...register('phone')} />
-              </FormField>
+                <FormField name="address" label="Address" error={errors.address}>
+                  <FieldIconControl
+                    icon={MapPin}
+                    placeholder="Street, area, city, PIN code"
+                    {...register('address')}
+                  />
+                </FormField>
+              </div>
 
-              <FormField
-                name="email"
-                label="Contact email"
-                hint="Printed on prescriptions and bills. Patients’ replies to notification emails come here."
-                error={errors.email}
-              >
-                <input type="email" className={inputClass} {...register('email')} />
-              </FormField>
+              <div className="border-t border-gray-100 pt-5 dark:border-gray-800/80">
+                <p className="mb-3 text-xs font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400">
+                  Contact
+                </p>
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                  <FormField
+                    name="phone"
+                    label="Contact phone"
+                    error={errors.phone}
+                  >
+                    <FieldIconControl
+                      icon={Phone}
+                      type="tel"
+                      placeholder="+91 98765 43210"
+                      {...register('phone')}
+                    />
+                  </FormField>
 
-              <FormField
-                name="defaultConsultationFee"
-                label="Default consultation fee (₹)"
-                hint="Pre-filled when creating an invoice for a visit."
-                error={errors.defaultConsultationFee}
-              >
-                <input
-                  type="number"
-                  min="0"
-                  step="0.01"
-                  className={inputClass}
-                  {...register('defaultConsultationFee')}
-                />
-              </FormField>
+                  <FormField
+                    name="email"
+                    label="Contact email"
+                    hint="Printed on prescriptions and bills. Patients’ replies to notification emails come here."
+                    error={errors.email}
+                  >
+                    <FieldIconControl
+                      icon={Mail}
+                      type="email"
+                      placeholder="clinic@example.com"
+                      {...register('email')}
+                    />
+                  </FormField>
+                </div>
+              </div>
 
-              <FormField name="address" label="Address" error={errors.address} className="sm:col-span-2">
-                <input className={inputClass} {...register('address')} />
-              </FormField>
+              <div className="border-t border-gray-100 pt-5 dark:border-gray-800/80">
+                <p className="mb-3 text-xs font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400">
+                  Billing &amp; scheduling
+                </p>
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                  <FormField
+                    name="defaultConsultationFee"
+                    label="Default consultation fee (₹)"
+                    hint="Pre-filled when creating an invoice for a visit."
+                    error={errors.defaultConsultationFee}
+                  >
+                    <FieldIconControl
+                      prefix="₹"
+                      type="number"
+                      min="0"
+                      step="0.01"
+                      placeholder="500"
+                      {...register('defaultConsultationFee')}
+                    />
+                  </FormField>
 
-              <FormField
-                name="timezone"
-                label="Time zone"
-                error={errors.timezone}
-                className="sm:col-span-2"
-                hint={timezoneHint}
-              >
-                <select className={inputClass} {...register('timezone')}>
-                  {timeZoneOptions(clinic?.timezone).map((tz) => (
-                    <option key={tz} value={tz}>
-                      {tz.replace(/_/g, ' ')}
-                    </option>
-                  ))}
-                </select>
-              </FormField>
+                  <div className="space-y-2">
+                    <FormField
+                      name="timezone"
+                      label="Time zone"
+                      error={errors.timezone}
+                      hint={timezoneHint}
+                    >
+                      <FieldIconControl
+                        as="select"
+                        icon={Globe}
+                        {...register('timezone')}
+                      >
+                        {timeZoneOptions(clinic?.timezone).map((tz) => (
+                          <option key={tz} value={tz}>
+                            {tz.replace(/_/g, ' ')}
+                          </option>
+                        ))}
+                      </FieldIconControl>
+                    </FormField>
+                    {localTimeNow && (
+                      <p className="inline-flex items-center gap-1.5 rounded-lg bg-gray-50 px-2.5 py-1 text-xs text-gray-600 ring-1 ring-inset ring-gray-200/80 dark:bg-gray-800/60 dark:text-gray-300 dark:ring-gray-700/60">
+                        <Clock
+                          size={12}
+                          className="shrink-0 text-blue-600 dark:text-blue-400"
+                          aria-hidden="true"
+                        />
+                        <span>Current local time: {localTimeNow}</span>
+                      </p>
+                    )}
+                  </div>
+                </div>
+              </div>
             </div>
           </SettingsCard>
 
