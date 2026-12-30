@@ -19,6 +19,7 @@ import {
   MessageCircle,
   Phone,
   ShieldAlert,
+  SlidersHorizontal,
   AlertTriangle,
   Users,
 } from 'lucide-react'
@@ -38,6 +39,7 @@ import {
 } from '../../api/platform.js'
 import { formatDate, formatDateTime, timeAgo } from './format.js'
 import PlatformBillingCard from './PlatformBillingCard.jsx'
+import PlatformFeaturesCard from './PlatformFeaturesCard.jsx'
 
 const ROLE_LABELS = {
   owner: 'Owner',
@@ -133,6 +135,12 @@ function supportActionMeta(action = '') {
     return {
       Icon: CreditCard,
       cls: 'bg-blue-50 text-blue-600 ring-1 ring-inset ring-blue-600/15 dark:bg-blue-950/50 dark:text-blue-400 dark:ring-blue-400/20',
+    }
+  }
+  if (action.includes('FEATURES')) {
+    return {
+      Icon: SlidersHorizontal,
+      cls: 'bg-purple-50 text-purple-600 ring-1 ring-inset ring-purple-600/15 dark:bg-purple-950/50 dark:text-purple-400 dark:ring-purple-400/20',
     }
   }
   return {
@@ -300,7 +308,7 @@ export default function PlatformClinicDetail() {
   if (isLoading) return <LoadingState label="Loading clinic…" />
   if (isError) return <ErrorState onRetry={refetch} />
 
-  const { clinic, staff, usage, activity, platformActions, billing } = data
+  const { clinic, staff, usage, activity, platformActions, billing, features } = data
 
   return (
     <div className="space-y-6">
@@ -440,6 +448,8 @@ export default function PlatformClinicDetail() {
 
         {/* Keyed so its fields reload after a save refreshes the data. */}
         {billing && <PlatformBillingCard key={JSON.stringify(billing)} clinicId={clinic._id} billing={billing} />}
+
+        {features && <PlatformFeaturesCard clinicId={clinic._id} features={features} />}
 
         <Card icon={History} title="Recent activity">
           {activity.length === 0 ? (

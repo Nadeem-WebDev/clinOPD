@@ -114,6 +114,12 @@ const clinicSchema = new mongoose.Schema(
       manualPaidUntil: { type: Date },
       manualNote: { type: String, trim: true, maxlength: 300 },
     },
+    // Platform-managed per-clinic feature overrides. Never editable through
+    // clinic settings. null = inherit global platform mode, true = force on
+    // (when global mode is 'beta'), false = force off (even when global is 'on').
+    features: {
+      whatsappCrm: { type: Boolean, default: null },
+    },
     // Server-side record of the clinic owner's acceptance of Terms & Privacy
     // Policy during registration.
     legal: {

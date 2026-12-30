@@ -1,12 +1,24 @@
 import * as clinicService from '../services/clinic.service.js'
 import { assertMessagingAllowed } from '../services/billing.service.js'
+import { isWhatsappCrmEnabledForClinic } from '../services/featureFlags.service.js'
 import { sendSuccess } from '../utils/ApiResponse.js'
 import { writeAuditLog } from '../utils/audit.js'
+
+async function serializeClinic(clinic) {
+  const plain = typeof clinic?.toObject === 'function' ? clinic.toObject() : { ...clinic }
+  const whatsappCrm = await isWhatsappCrmEnabledForClinic(plain)
+  return {
+    ...plain,
+    features: {
+      whatsappCrm,
+    },
+  }
+}
 
 export async function getClinicSettingsHandler(req, res, next) {
   try {
     const clinic = await clinicService.getClinicSettings(req.clinicId)
-    return sendSuccess(res, { data: { clinic } })
+    return sendSuccess(res, { data: { clinic: await serializeClinic(clinic) } })
   } catch (err) {
     return next(err)
   }
@@ -30,7 +42,10 @@ export async function updateClinicSettingsHandler(req, res, next) {
       ipAddress: req.ip,
     })
 
-    return sendSuccess(res, { message: 'Clinic settings updated', data: { clinic } })
+    return sendSuccess(res, {
+      message: 'Clinic settings updated',
+      data: { clinic: await serializeClinic(clinic) },
+    })
   } catch (err) {
     return next(err)
   }
@@ -49,7 +64,10 @@ export async function uploadClinicLogoHandler(req, res, next) {
       ipAddress: req.ip,
     })
 
-    return sendSuccess(res, { message: 'Clinic logo updated', data: { clinic } })
+    return sendSuccess(res, {
+      message: 'Clinic logo updated',
+      data: { clinic: await serializeClinic(clinic) },
+    })
   } catch (err) {
     return next(err)
   }
@@ -68,7 +86,10 @@ export async function removeClinicLogoHandler(req, res, next) {
       ipAddress: req.ip,
     })
 
-    return sendSuccess(res, { message: 'Clinic logo removed', data: { clinic } })
+    return sendSuccess(res, {
+      message: 'Clinic logo removed',
+      data: { clinic: await serializeClinic(clinic) },
+    })
   } catch (err) {
     return next(err)
   }

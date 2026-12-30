@@ -34,7 +34,7 @@ const NAV_ITEMS = [
   { to: '/reports', label: 'Reports', Icon: BarChart3, roles: ['owner', 'admin'] },
   { to: '/documents', label: 'Documents', Icon: FolderClosed, roles: ['owner', 'admin', 'doctor'] },
   { to: '/staff', label: 'Staff', Icon: UserCog, roles: ['owner', 'admin'] },
-  { to: '/whatsapp', label: 'WhatsApp CRM', Icon: MessageSquare, roles: ['owner', 'admin', 'doctor', 'receptionist'] },
+  { to: '/whatsapp', label: 'WhatsApp CRM', Icon: MessageSquare, roles: ['owner', 'admin', 'doctor', 'receptionist'], feature: 'whatsappCrm' },
   // Owner-exclusive: the one surface admin does NOT get.
   { to: '/settings', label: 'Settings', Icon: Settings, roles: ['owner'] },
   { to: '/audit-logs', label: 'Audit Logs', Icon: ScrollText, roles: ['owner', 'admin'] },
@@ -70,7 +70,11 @@ function NavList({ items, onNavigate }) {
 // open, which keeps a single copy of each link in the DOM the rest of the time.
 export default function Sidebar({ clinic, mobileOpen = false, onMobileClose }) {
   const { user } = useAuth()
-  const items = NAV_ITEMS.filter((item) => !user || item.roles.includes(user.role))
+  const items = NAV_ITEMS.filter((item) => {
+    if (user && !item.roles.includes(user.role)) return false
+    if (item.feature && clinic?.features?.[item.feature] !== true) return false
+    return true
+  })
 
   useEffect(() => {
     if (!mobileOpen) return undefined

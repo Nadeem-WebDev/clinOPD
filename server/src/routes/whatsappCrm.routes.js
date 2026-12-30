@@ -2,6 +2,7 @@ import { Router } from 'express'
 import { z } from 'zod'
 import { authenticate } from '../middleware/authenticate.js'
 import { authorize } from '../middleware/authorize.js'
+import { requireWhatsappCrm } from '../middleware/requireWhatsappCrm.js'
 import { validateBody, validateQuery } from '../middleware/validate.js'
 import { createCampaignController, getCampaignController, listCampaignsController, updateCampaignController, deleteCampaignController, sendCampaignController, previewCampaignController, previewSegmentController } from '../controllers/whatsappCampaign.controller.js'
 import { createCampaignSchema, updateCampaignSchema, sendCampaignSchema, previewSegmentSchema } from '../validators/whatsappCampaign.validators.js'
@@ -12,8 +13,9 @@ import { WHATSAPP_MESSAGE_STATUSES } from '../models/WhatsappMessage.js'
 
 const router = Router()
 
-// All routes require authentication and clinic context
+// All routes require authentication, clinic context, and the WhatsApp CRM feature flag
 router.use(authenticate)
+router.use(requireWhatsappCrm)
 
 // WhatsApp Campaigns
 router.post('/campaigns', authorize('owner', 'admin', 'doctor'), validateBody(createCampaignSchema), createCampaignController)

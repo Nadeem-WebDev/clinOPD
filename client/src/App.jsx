@@ -2,6 +2,7 @@ import { lazy, Suspense } from 'react'
 import { Route, Routes } from 'react-router-dom'
 import AppLayout from './layouts/AppLayout.jsx'
 import ProtectedRoute from './components/ProtectedRoute.jsx'
+import FeatureRoute from './components/FeatureRoute.jsx'
 import LoadingState from './components/LoadingState.jsx'
 import Login from './pages/Login.jsx'
 import RegisterClinic from './pages/RegisterClinic.jsx'
@@ -122,9 +123,18 @@ export default function App() {
               <Route path="/settings/subscription" element={<Subscription />} />
             </Route>
 
-            {/* WhatsApp CRM - available to owner, admin, doctor, receptionist */}
+            {/* WhatsApp CRM - gated by role and platform feature flag */}
             <Route element={<ProtectedRoute allowedRoles={['owner', 'admin', 'doctor', 'receptionist']} />}>
-              <Route path="/whatsapp" element={<WhatsAppCrm />} />
+              <Route
+                element={
+                  <FeatureRoute
+                    feature="whatsappCrm"
+                    title="WhatsApp CRM is not enabled"
+                  />
+                }
+              >
+                <Route path="/whatsapp" element={<WhatsAppCrm />} />
+              </Route>
             </Route>
           </Route>
         </Route>
