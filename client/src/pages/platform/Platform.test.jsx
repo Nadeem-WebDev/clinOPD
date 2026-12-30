@@ -75,6 +75,11 @@ const DETAIL = {
   },
   activity: [],
   platformActions: [],
+  features: {
+    whatsappCrm: null,
+    whatsappCrmEffective: false,
+    globalMode: 'beta',
+  },
   billing: {
     enforced: true,
     status: 'trialing',
@@ -101,6 +106,9 @@ describe('platform panel', () => {
       email: 'ops@clinopd.test',
     })
     platformApi.getPlatformOverview.mockResolvedValue(OVERVIEW)
+    platformApi.getPlatformFeatures.mockResolvedValue({
+      whatsappCrmMode: 'beta',
+    })
     platformApi.listPlatformClinics.mockResolvedValue({
       clinics: [CLINIC_ROW],
       pagination: { page: 1, pages: 1, total: 1 },
@@ -148,6 +156,44 @@ describe('platform panel', () => {
       expect(platformApi.listPlatformClinics).toHaveBeenLastCalledWith(
         expect.objectContaining({ status: 'suspended' }),
       ),
+    )
+  })
+
+  it('updates global WhatsApp CRM rollout mode with confirmation when turning Off', async () => {
+    platformApi.updatePlatformFeatures
+      .mockResolvedValueOnce({ whatsappCrmMode: 'on' })
+      .mockResolvedValueOnce({ whatsappCrmMode: 'off' })
+    const user = userEvent.setup()
+    renderPlatform('/platform')
+
+    const group = await screen.findByRole('group', {
+      name: 'Global WhatsApp CRM mode',
+    })
+    expect(within(group).getByRole('button', { name: 'Beta' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    )
+
+    // Switching beta -> on applies immediately
+    await user.click(within(group).getByRole('button', { name: 'On' }))
+    await waitFor(() =>
+      expect(platformApi.updatePlatformFeatures).toHaveBeenCalledWith({
+        whatsappCrmMode: 'on',
+      }),
+    )
+
+    // Switching to Off asks for confirmation first
+    await user.click(within(group).getByRole('button', { name: 'Off' }))
+    const dialog = await screen.findByRole('dialog', {
+      name: /turn whatsapp crm off globally/i,
+    })
+    await user.click(
+      within(dialog).getByRole('button', { name: /turn off globally/i }),
+    )
+    await waitFor(() =>
+      expect(platformApi.updatePlatformFeatures).toHaveBeenLastCalledWith({
+        whatsappCrmMode: 'off',
+      }),
     )
   })
 
@@ -227,6 +273,26 @@ describe('platform panel', () => {
     expect(clinicId).toBe('c1')
     expect(payload).toMatchObject({ manualPlan: 'clinic', manualNote: 'Bank transfer, 3 months' })
     expect(new Date(payload.manualPaidUntil).getDate()).toBe(31)
+    expect(await within(card).findByRole('status')).toHaveTextContent('Saved.')
+  })
+
+  it('toggles a clinic WhatsApp CRM override from the Features card', async () => {
+    platformApi.updateClinicFeatures.mockResolvedValue({
+      whatsappCrm: true,
+      whatsappCrmEffective: true,
+      globalMode: 'beta',
+    })
+    const user = userEvent.setup()
+    renderPlatform('/platform/clinics/c1')
+
+    const card = (await screen.findByRole('heading', { name: 'Features' })).closest('section')
+    const group = within(card).getByRole('group', { name: 'WhatsApp CRM override' })
+    expect(within(group).getByRole('button', { name: 'Default' })).toHaveAttribute('aria-pressed', 'true')
+
+    await user.click(within(group).getByRole('button', { name: 'Enabled' }))
+    await waitFor(() =>
+      expect(platformApi.updateClinicFeatures).toHaveBeenCalledWith('c1', { whatsappCrm: true }),
+    )
     expect(await within(card).findByRole('status')).toHaveTextContent('Saved.')
   })
 })

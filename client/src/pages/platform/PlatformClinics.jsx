@@ -1,11 +1,17 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { keepPreviousData, useQuery } from '@tanstack/react-query'
+import {
+  keepPreviousData,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from '@tanstack/react-query'
 import clsx from 'clsx'
 import {
   Building2,
   ChevronRight,
   Clock,
+  MessageSquare,
   UserRound,
 } from 'lucide-react'
 import StatCard from '../../components/StatCard.jsx'
@@ -13,16 +19,43 @@ import StatusBadge from '../../components/StatusBadge.jsx'
 import PatientAvatar from '../../components/PatientAvatar.jsx'
 import SearchInput from '../../components/SearchInput.jsx'
 import Pagination from '../../components/Pagination.jsx'
+import ConfirmDialog from '../../components/ConfirmDialog.jsx'
 import LoadingState from '../../components/LoadingState.jsx'
 import ErrorState from '../../components/ErrorState.jsx'
 import EmptyState from '../../components/EmptyState.jsx'
-import { getPlatformOverview, listPlatformClinics } from '../../api/platform.js'
+import {
+  getPlatformFeatures,
+  getPlatformOverview,
+  listPlatformClinics,
+  updatePlatformFeatures,
+} from '../../api/platform.js'
 import { timeAgo, formatDate } from './format.js'
 
 const STATUS_FILTERS = [
   { key: 'all', label: 'All' },
   { key: 'active', label: 'Active' },
   { key: 'suspended', label: 'Suspended' },
+]
+
+const CRM_MODES = [
+  {
+    key: 'off',
+    label: 'Off',
+    desc: 'Kill switch — hidden and paused for every clinic, ignoring clinic overrides.',
+    activeCls: 'bg-red-600 text-white shadow-sm',
+  },
+  {
+    key: 'beta',
+    label: 'Beta',
+    desc: 'Hidden by default — enabled only for clinics opted in on their detail page.',
+    activeCls: 'bg-amber-600 text-white shadow-sm',
+  },
+  {
+    key: 'on',
+    label: 'On',
+    desc: 'Enabled for all clinics unless explicitly turned off per clinic.',
+    activeCls: 'bg-emerald-600 text-white shadow-sm',
+  },
 ]
 
 function Overview() {
@@ -40,6 +73,140 @@ function Overview() {
       <StatCard label="Patients" value={data.patients} />
       <StatCard label="Appointments, 30 days" value={data.appointments30d} />
     </div>
+  )
+}
+
+function PlatformFeaturesBar() {
+  const queryClient = useQueryClient()
+  const [pendingMode, setPendingMode] = useState(null)
+  const [saved, setSaved] = useState(false)
+  const [error, setError] = useState(null)
+
+  const { data: features } = useQuery({
+    queryKey: ['platform', 'features'],
+    queryFn: getPlatformFeatures,
+  })
+
+  const mutation = useMutation({
+    mutationFn: (whatsappCrmMode) => updatePlatformFeatures({ whatsappCrmMode }),
+    onSuccess: (updated) => {
+      queryClient.setQueryData(['platform', 'features'], updated)
+      queryClient.invalidateQueries({ queryKey: ['platform'] })
+      setPendingMode(null)
+      setError(null)
+      setSaved(true)
+    },
+    onError: (err) => {
+      setPendingMode(null)
+      setSaved(false)
+      setError(
+        err.response?.data?.message ?? 'Could not update feature mode. Please try again.',
+      )
+    },
+  })
+
+  if (!features) return null
+
+  const currentMode = features.whatsappCrmMode ?? 'beta'
+  const activeMeta = CRM_MODES.find((m) => m.key === currentMode) ?? CRM_MODES[1]
+
+  const requestModeChange = (nextMode) => {
+    if (nextMode === currentMode || mutation.isPending) return
+    setSaved(false)
+    setError(null)
+    // Confirm destructive switches that hide CRM from active clinics
+    if (nextMode === 'off' || (currentMode === 'on' && nextMode === 'beta')) {
+      setPendingMode(nextMode)
+      return
+    }
+    mutation.mutate(nextMode)
+  }
+
+  return (
+    <>
+      <section
+        aria-label="Global feature flags"
+        className="mb-5 rounded-2xl border border-gray-200/90 bg-white p-4 shadow-sm dark:border-gray-800 dark:bg-gray-900/90"
+      >
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex min-w-0 items-start gap-3">
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600 ring-1 ring-inset ring-emerald-600/15 dark:bg-emerald-950/60 dark:text-emerald-400 dark:ring-emerald-400/20">
+              <MessageSquare size={17} aria-hidden="true" />
+            </span>
+            <div className="min-w-0">
+              <div className="flex flex-wrap items-center gap-2">
+                <h2 className="text-sm font-semibold text-gray-900 dark:text-gray-100">
+                  WhatsApp CRM rollout
+                </h2>
+                {saved && !error && (
+                  <span
+                    role="status"
+                    className="text-xs font-medium text-emerald-700 dark:text-emerald-400"
+                  >
+                    Saved.
+                  </span>
+                )}
+              </div>
+              <p className="mt-0.5 text-xs text-gray-500 dark:text-gray-400">
+                {activeMeta.desc}
+              </p>
+            </div>
+          </div>
+
+          <div
+            role="group"
+            aria-label="Global WhatsApp CRM mode"
+            className="grid w-full shrink-0 grid-cols-3 gap-1 rounded-xl border border-gray-200 bg-gray-50 p-1 sm:inline-flex sm:w-auto dark:border-gray-800 dark:bg-gray-950/50"
+          >
+            {CRM_MODES.map((m) => {
+              const active = currentMode === m.key
+              return (
+                <button
+                  key={m.key}
+                  type="button"
+                  aria-pressed={active}
+                  disabled={mutation.isPending}
+                  onClick={() => requestModeChange(m.key)}
+                  className={clsx(
+                    'rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 disabled:cursor-not-allowed disabled:opacity-60',
+                    active
+                      ? m.activeCls
+                      : 'text-gray-600 hover:bg-white hover:text-gray-900 dark:text-gray-400 dark:hover:bg-gray-800 dark:hover:text-gray-100',
+                  )}
+                >
+                  {m.label}
+                </button>
+              )
+            })}
+          </div>
+        </div>
+
+        {error && (
+          <p role="alert" className="mt-2 text-xs text-red-600 dark:text-red-400">
+            {error}
+          </p>
+        )}
+      </section>
+
+      <ConfirmDialog
+        open={Boolean(pendingMode)}
+        title={
+          pendingMode === 'off'
+            ? 'Turn WhatsApp CRM off globally?'
+            : 'Switch WhatsApp CRM to Beta?'
+        }
+        description={
+          pendingMode === 'off'
+            ? 'WhatsApp CRM will be hidden and blocked for every clinic (including clinics with per-clinic overrides), and daily CRM automations will pause.'
+            : 'WhatsApp CRM will only stay enabled for clinics explicitly opted in on their clinic detail page.'
+        }
+        confirmLabel={pendingMode === 'off' ? 'Turn off globally' : 'Switch to Beta'}
+        variant={pendingMode === 'off' ? 'danger' : 'primary'}
+        loading={mutation.isPending}
+        onConfirm={() => mutation.mutate(pendingMode)}
+        onCancel={() => setPendingMode(null)}
+      />
+    </>
   )
 }
 
@@ -94,6 +261,8 @@ export default function PlatformClinics() {
       </div>
 
       <Overview />
+
+      <PlatformFeaturesBar />
 
       <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="w-full sm:w-80">

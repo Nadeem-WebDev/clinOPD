@@ -23,6 +23,16 @@ export async function getPlatformOverview() {
   return data.data
 }
 
+export async function getPlatformFeatures() {
+  const { data } = await apiClient.get('/platform/features')
+  return data.data.features
+}
+
+export async function updatePlatformFeatures(payload) {
+  const { data } = await apiClient.patch('/platform/features', payload)
+  return data.data.features
+}
+
 export async function listPlatformClinics(params) {
   const { data } = await apiClient.get('/platform/clinics', { params })
   return data.data
@@ -55,4 +65,9 @@ export async function resetStaffPassword(clinicId, userId) {
 export async function updateClinicBilling(clinicId, payload) {
   const { data } = await apiClient.patch(`/platform/clinics/${clinicId}/billing`, payload)
   return data.data.billing
+}
+
+export async function updateClinicFeatures(clinicId, payload) {
+  const { data } = await apiClient.patch(`/platform/clinics/${clinicId}/features`, payload)
+  return data.data.features
 }

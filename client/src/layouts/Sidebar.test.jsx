@@ -10,11 +10,11 @@ vi.mock('../context/AuthContext.jsx', () => ({
   useAuth: vi.fn(),
 }))
 
-function renderAs(role) {
+function renderAs(role, clinic) {
   useAuth.mockReturnValue({ user: { role } })
   return render(
     <MemoryRouter>
-      <Sidebar />
+      <Sidebar clinic={clinic} />
     </MemoryRouter>,
   )
 }
@@ -67,6 +67,28 @@ describe('Sidebar role-based navigation', () => {
     expect(screen.queryByText('Consultations')).not.toBeInTheDocument()
     expect(screen.queryByText('Billing')).not.toBeInTheDocument()
     expect(screen.queryByText('Staff')).not.toBeInTheDocument()
+  })
+})
+
+describe('Sidebar feature flags', () => {
+  it('hides WhatsApp CRM when the clinic feature flag is false or missing', () => {
+    renderAs('owner', { name: 'Sunrise Clinic', features: { whatsappCrm: false } })
+    expect(screen.queryByText('WhatsApp CRM')).not.toBeInTheDocument()
+  })
+
+  it('shows WhatsApp CRM for eligible roles when enabled, while keeping it hidden from nurses', () => {
+    const { unmount } = renderAs('owner', {
+      name: 'Sunrise Clinic',
+      features: { whatsappCrm: true },
+    })
+    expect(screen.getByText('WhatsApp CRM')).toBeInTheDocument()
+    unmount()
+
+    renderAs('nurse', {
+      name: 'Sunrise Clinic',
+      features: { whatsappCrm: true },
+    })
+    expect(screen.queryByText('WhatsApp CRM')).not.toBeInTheDocument()
   })
 })
 
