@@ -1,5 +1,6 @@
 import { z } from 'zod'
 import { PLAN_CODES } from '../config/plans.js'
+import { FEATURE_MODES } from '../models/PlatformSettings.js'
 
 export const platformLoginSchema = z.object({
   email: z.string().trim().toLowerCase().email('Invalid email address'),
@@ -25,3 +26,15 @@ export const billingOverrideSchema = z
   .strict()
   .refine((v) => Object.keys(v).length > 0, 'Nothing to change')
   .refine((v) => !v.manualPaidUntil || v.manualPlan !== null, { message: 'Choose the plan they paid for', path: ['manualPlan'] })
+
+export const platformFeaturesSchema = z
+  .object({
+    whatsappCrmMode: z.enum(FEATURE_MODES),
+  })
+  .strict()
+
+export const clinicFeaturesSchema = z
+  .object({
+    whatsappCrm: z.union([z.boolean(), z.null()]),
+  })
+  .strict()

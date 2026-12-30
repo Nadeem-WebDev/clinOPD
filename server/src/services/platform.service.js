@@ -13,6 +13,11 @@ import { AuditLog } from '../models/AuditLog.js'
 import { ApiError } from '../utils/ApiError.js'
 import { writeAuditLog } from '../utils/audit.js'
 import { getPlatformBillingView, updateBillingOverride } from './billing.service.js'
+import {
+  getPlatformFeatures,
+  setPlatformFeatures,
+  resolveWhatsappCrmEnabled,
+} from './featureFlags.service.js'
 
 // The platform admin panel: how the people running clinOPD see and support
 // every clinic. It deliberately exposes counts and account details only -
@@ -48,7 +53,7 @@ export async function login({ email, password }) {
   return admin
 }
 
-// --- Overview ---------------------------------------------------------------
+// --- Overview & Global Features --------------------------------------------
 
 export async function getOverview() {
   const [clinics, suspended, newClinics7d, newClinics30d, activeClinicIds, patients, appointments30d] =
@@ -71,6 +76,25 @@ export async function getOverview() {
     patients,
     appointments30d,
   }
+}
+
+export async function getFeatures() {
+  return getPlatformFeatures()
+}
+
+export async function updateFeatures(admin, { whatsappCrmMode }, ipAddress) {
+  const previous = await getPlatformFeatures()
+  const updated = await setPlatformFeatures({ whatsappCrmMode }, admin._id)
+  await recordPlatformAction({
+    admin,
+    action: 'PLATFORM_FEATURES_UPDATED',
+    metadata: {
+      whatsappCrmMode: updated.whatsappCrmMode,
+      previousMode: previous.whatsappCrmMode,
+    },
+    ipAddress,
+  })
+  return updated
 }
 
 // --- Clinics ----------------------------------------------------------------
@@ -98,13 +122,14 @@ export async function listClinics({ search, status = 'all', page = 1 }) {
     filter.$or = [{ name: pattern }, { slug: pattern }, { email: pattern }, { phone: pattern }, { _id: { $in: staffClinicIds } }]
   }
 
-  const [total, clinics] = await Promise.all([
+  const [total, clinics, platformFeatures] = await Promise.all([
     Clinic.countDocuments(filter),
     Clinic.find(filter)
       .sort({ createdAt: -1 })
       .skip((page - 1) * PAGE_SIZE)
       .limit(PAGE_SIZE)
-      .select('name slug phone email active suspendedAt createdAt logoUrl'),
+      .select('name slug phone email active suspendedAt createdAt logoUrl features'),
+    getPlatformFeatures(),
   ])
 
   const ids = clinics.map((c) => c._id)
@@ -126,8 +151,14 @@ export async function listClinics({ search, status = 'all', page = 1 }) {
     clinics: clinics.map((c) => {
       const id = String(c._id)
       const owner = ownerByClinic.get(id)
+      const whatsappCrmOverride = c.features?.whatsappCrm ?? null
       return {
         ...c.toJSON(),
+        whatsappCrmOverride,
+        whatsappCrmEnabled: resolveWhatsappCrmEnabled(
+          platformFeatures.whatsappCrmMode,
+          whatsappCrmOverride,
+        ),
         owner: owner ? { _id: owner._id, name: owner.name, email: owner.email } : null,
         staffCount: staffCounts.get(id) ?? 0,
         patientCount: patientCounts.get(id) ?? 0,
@@ -146,34 +177,60 @@ async function findClinic(clinicId) {
   return clinic
 }
 
+function buildClinicFeaturesView(clinic, platformFeatures) {
+  const whatsappCrm = clinic.features?.whatsappCrm ?? null
+  return {
+    whatsappCrm,
+    whatsappCrmEffective: resolveWhatsappCrmEnabled(
+      platformFeatures.whatsappCrmMode,
+      whatsappCrm,
+    ),
+    globalMode: platformFeatures.whatsappCrmMode,
+  }
+}
+
 export async function getClinic(clinicId) {
   const clinic = await findClinic(clinicId)
   const id = clinic._id
-  const [staff, patients, appointments, appointments30d, consultations, prescriptions, invoices, activity, platformActions] =
-    await Promise.all([
-      User.find({ clinicId: id }).sort({ createdAt: 1 }).select('name email role isDoctor active createdAt'),
-      Patient.countDocuments({ clinicId: id }),
-      Appointment.countDocuments({ clinicId: id }),
-      Appointment.countDocuments({ clinicId: id, createdAt: { $gte: daysAgo(30) } }),
-      Consultation.countDocuments({ clinicId: id }),
-      Prescription.countDocuments({ clinicId: id }),
-      Invoice.countDocuments({ clinicId: id }),
-      // What happened, by whom and when - but not the audit metadata or IPs.
-      AuditLog.find({ clinicId: id })
-        .sort({ createdAt: -1 })
-        .limit(15)
-        .select('action resourceType userId createdAt')
-        .populate('userId', 'name role'),
-      PlatformAuditLog.find({ clinicId: id })
-        .sort({ createdAt: -1 })
-        .limit(10)
-        .select('action targetUserId metadata createdAt adminId')
-        .populate('adminId', 'name')
-        .populate('targetUserId', 'name email'),
-    ])
+  const [
+    staff,
+    patients,
+    appointments,
+    appointments30d,
+    consultations,
+    prescriptions,
+    invoices,
+    activity,
+    platformActions,
+    billing,
+    platformFeatures,
+  ] = await Promise.all([
+    User.find({ clinicId: id }).sort({ createdAt: 1 }).select('name email role isDoctor active createdAt'),
+    Patient.countDocuments({ clinicId: id }),
+    Appointment.countDocuments({ clinicId: id }),
+    Appointment.countDocuments({ clinicId: id, createdAt: { $gte: daysAgo(30) } }),
+    Consultation.countDocuments({ clinicId: id }),
+    Prescription.countDocuments({ clinicId: id }),
+    Invoice.countDocuments({ clinicId: id }),
+    // What happened, by whom and when - but not the audit metadata or IPs.
+    AuditLog.find({ clinicId: id })
+      .sort({ createdAt: -1 })
+      .limit(15)
+      .select('action resourceType userId createdAt')
+      .populate('userId', 'name role'),
+    PlatformAuditLog.find({ clinicId: id })
+      .sort({ createdAt: -1 })
+      .limit(10)
+      .select('action targetUserId metadata createdAt adminId')
+      .populate('adminId', 'name')
+      .populate('targetUserId', 'name email'),
+    getPlatformBillingView(id),
+    getPlatformFeatures(),
+  ])
 
   return {
-    billing: await getPlatformBillingView(id),
+    billing,
+    features: buildClinicFeaturesView(clinic, platformFeatures),
     clinic: {
       _id: clinic._id,
       name: clinic.name,
@@ -267,4 +324,22 @@ export async function setClinicBilling(admin, clinicId, fields, ipAddress) {
     ipAddress,
   })
   return getPlatformBillingView(clinic._id)
+}
+
+export async function setClinicFeatures(admin, clinicId, { whatsappCrm }, ipAddress) {
+  const clinic = await findClinic(clinicId)
+  const previous = clinic.features?.whatsappCrm ?? null
+  if (!clinic.features) clinic.features = {}
+  clinic.features.whatsappCrm = whatsappCrm
+  await clinic.save()
+
+  await recordPlatformAction({
+    admin,
+    action: 'CLINIC_FEATURES_UPDATED',
+    clinicId: clinic._id,
+    metadata: { whatsappCrm, previous },
+    ipAddress,
+  })
+  const platformFeatures = await getPlatformFeatures()
+  return buildClinicFeaturesView(clinic, platformFeatures)
 }
