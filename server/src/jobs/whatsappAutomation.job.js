@@ -1,13 +1,18 @@
 import cron from 'node-cron'
 import { env } from '../config/env.js'
 import { Clinic } from '../models/Clinic.js'
+import {
+  getPlatformFeatures,
+  resolveWhatsappCrmEnabled,
+} from '../services/featureFlags.service.js'
 import { runClinicAutomations } from '../services/whatsappAutomation.service.js'
 import { localHourOf, DEFAULT_TIMEZONE } from '../utils/dateRange.js'
 
 // WhatsApp CRM Automation Runner
 //
 // Runs once a day at a configurable local hour (default 10:00) for each clinic.
-// Executes all ACTIVE automation rules for clinics with WhatsApp enabled.
+// Executes all ACTIVE automation rules for clinics with WhatsApp enabled and
+// WhatsApp CRM enabled by the platform feature flag.
 //
 // Deliberately NOT a job queue - at small-clinic volume a daily in-process
 // sweep is the right size of machinery. If this grows past a few thousand
@@ -23,14 +28,25 @@ let task = null
  */
 export async function runDailyAutomations({ atLocalHour } = {}) {
   const summary = { clinics: 0, rulesRun: 0, totalSent: 0, totalFailed: 0, errors: [] }
+  const { whatsappCrmMode } = await getPlatformFeatures()
+  if (whatsappCrmMode === 'off') return summary
+
   const now = new Date()
 
   // Only active clinics with WhatsApp enabled
-  const clinics = await Clinic.find({ active: true, whatsappEnabled: true }).select('_id name timezone')
-
-  const filteredClinics = clinics.filter(
-    (clinic) => atLocalHour === undefined || localHourOf(now, clinic.timezone || DEFAULT_TIMEZONE) === atLocalHour,
+  const clinics = await Clinic.find({ active: true, whatsappEnabled: true }).select(
+    '_id name timezone features',
   )
+
+  const filteredClinics = clinics.filter((clinic) => {
+    if (!resolveWhatsappCrmEnabled(whatsappCrmMode, clinic.features?.whatsappCrm ?? null)) {
+      return false
+    }
+    return (
+      atLocalHour === undefined ||
+      localHourOf(now, clinic.timezone || DEFAULT_TIMEZONE) === atLocalHour
+    )
+  })
 
   summary.clinics = filteredClinics.length
   if (filteredClinics.length === 0) return summary

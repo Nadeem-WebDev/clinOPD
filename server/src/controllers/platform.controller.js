@@ -36,6 +36,23 @@ export async function overviewHandler(req, res, next) {
   }
 }
 
+export async function getFeaturesHandler(req, res, next) {
+  try {
+    return sendSuccess(res, { data: { features: await platformService.getPlatformFeaturesView() } })
+  } catch (err) {
+    return next(err)
+  }
+}
+
+export async function updateFeaturesHandler(req, res, next) {
+  try {
+    const features = await platformService.updatePlatformFeatures(req.platformAdmin, req.body, req.ip)
+    return sendSuccess(res, { message: 'Feature settings updated', data: { features } })
+  } catch (err) {
+    return next(err)
+  }
+}
+
 export async function listClinicsHandler(req, res, next) {
   try {
     const page = Math.max(1, Number.parseInt(req.query.page, 10) || 1)
@@ -98,6 +115,15 @@ export async function setClinicBillingHandler(req, res, next) {
   try {
     const billing = await platformService.setClinicBilling(req.platformAdmin, req.params.id, req.body, req.ip)
     return sendSuccess(res, { message: 'Subscription updated', data: { billing } })
+  } catch (err) {
+    return next(err)
+  }
+}
+
+export async function setClinicFeaturesHandler(req, res, next) {
+  try {
+    const features = await platformService.setClinicFeatures(req.platformAdmin, req.params.id, req.body, req.ip)
+    return sendSuccess(res, { message: 'Clinic features updated', data: { features } })
   } catch (err) {
     return next(err)
   }

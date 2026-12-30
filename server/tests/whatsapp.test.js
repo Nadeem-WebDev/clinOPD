@@ -69,7 +69,7 @@ function muteLogs() {
   jest.spyOn(console, 'error').mockImplementation(() => {})
 }
 
-async function setupClinic({ whatsappEnabled = true } = {}) {
+async function setupClinic({ whatsappEnabled = true, whatsappCrm = true } = {}) {
   const { agent: adminAgent, clinic } = await registerClinicAgent(app, {
     clinicName: 'Sharma Clinic',
   })
@@ -82,7 +82,10 @@ async function setupClinic({ whatsappEnabled = true } = {}) {
   const staffRes = await adminAgent.get('/api/v1/users')
   const doctor = staffRes.body.data.staff.find((u) => u.email === doctorEmail)
 
-  await Clinic.updateOne({ _id: clinic._id }, { $set: { whatsappEnabled } })
+  await Clinic.updateOne(
+    { _id: clinic._id },
+    { $set: { whatsappEnabled, 'features.whatsappCrm': whatsappCrm } },
+  )
 
   const patientRes = await adminAgent.post('/api/v1/patients').send({
     fullName: 'Priya Sharma',
