@@ -295,4 +295,36 @@ describe('platform panel', () => {
     )
     expect(await within(card).findByRole('status')).toHaveTextContent('Saved.')
   })
+
+  it('caps recent activity to 6 items until expanded', async () => {
+    const manyLogs = Array.from({ length: 8 }, (_, i) => ({
+      _id: `a${i}`,
+      action: i === 7 ? 'CLINIC_REGISTERED' : 'LOGIN',
+      userId: { name: `User ${i}` },
+      createdAt: new Date(Date.now() - i * 3600 * 1000).toISOString(),
+    }))
+    platformApi.getPlatformClinic.mockResolvedValue({
+      ...DETAIL,
+      activity: manyLogs,
+    })
+
+    const user = userEvent.setup()
+    renderPlatform('/platform/clinics/c1')
+
+    const heading = await screen.findByRole('heading', {
+      name: 'Recent activity',
+    })
+    const card = heading.closest('section')
+    expect(within(card).getAllByRole('listitem')).toHaveLength(6)
+    expect(within(card).queryByText('Clinic registered')).not.toBeInTheDocument()
+
+    await user.click(
+      within(card).getByRole('button', { name: /show all 8 events/i }),
+    )
+    expect(within(card).getAllByRole('listitem')).toHaveLength(8)
+    expect(within(card).getByText('Clinic registered')).toBeInTheDocument()
+
+    await user.click(within(card).getByRole('button', { name: /show less/i }))
+    expect(within(card).getAllByRole('listitem')).toHaveLength(6)
+  })
 })

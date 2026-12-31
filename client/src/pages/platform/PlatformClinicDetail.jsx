@@ -7,6 +7,8 @@ import {
   Bell,
   Building2,
   CheckCircle2,
+  ChevronDown,
+  ChevronUp,
   Copy,
   CreditCard,
   ExternalLink,
@@ -271,6 +273,7 @@ export default function PlatformClinicDetail() {
   const [resetTarget, setResetTarget] = useState(null)
   const [resetResult, setResetResult] = useState(null)
   const [actionError, setActionError] = useState(null)
+  const [showAllActivity, setShowAllActivity] = useState(false)
 
   const { data, isLoading, isError, refetch } = useQuery({
     queryKey: ['platform', 'clinic', id],
@@ -309,6 +312,11 @@ export default function PlatformClinicDetail() {
   if (isError) return <ErrorState onRetry={refetch} />
 
   const { clinic, staff, usage, activity, platformActions, billing, features } = data
+  const ACTIVITY_PREVIEW = 6
+  const hasMoreActivity = activity.length > ACTIVITY_PREVIEW
+  const visibleActivity = showAllActivity
+    ? activity
+    : activity.slice(0, ACTIVITY_PREVIEW)
 
   return (
     <div className="space-y-6">
@@ -397,7 +405,7 @@ export default function PlatformClinicDetail() {
         <StatCard label="Invoices" value={usage.invoices} />
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-2">
+      <div className="grid items-start gap-6 lg:grid-cols-2">
         <Card icon={Building2} title="Clinic details">
           <dl className="divide-y divide-gray-100 dark:divide-gray-800/80">
             <InfoRow icon={Link2} label="Queue page">
@@ -457,34 +465,61 @@ export default function PlatformClinicDetail() {
               Nothing yet.
             </p>
           ) : (
-            <ul className="divide-y divide-gray-100 text-sm dark:divide-gray-800/80">
-              {activity.map((a) => (
-                <li
-                  key={a._id}
-                  className="flex items-start justify-between gap-3 py-2.5 first:pt-0 last:pb-0"
-                >
-                  <div className="flex min-w-0 items-start gap-2.5">
-                    <span
-                      aria-hidden="true"
-                      className={`mt-1.5 h-2 w-2 shrink-0 rounded-full ${activityDotClass(a.action)}`}
-                    />
-                    <div className="min-w-0">
-                      <p className="font-medium leading-snug text-gray-900 dark:text-gray-100">
-                        {humanize(a.action)}
-                      </p>
-                      {a.userId?.name && (
-                        <p className="mt-0.5 truncate text-xs text-gray-500 dark:text-gray-400">
-                          {a.userId.name}
+            <>
+              <ul
+                className={
+                  showAllActivity
+                    ? 'max-h-[26rem] divide-y divide-gray-100 overflow-y-auto pr-1 text-sm dark:divide-gray-800/80'
+                    : 'divide-y divide-gray-100 text-sm dark:divide-gray-800/80'
+                }
+              >
+                {visibleActivity.map((a) => (
+                  <li
+                    key={a._id}
+                    className="flex items-start justify-between gap-3 py-2.5 first:pt-0 last:pb-0"
+                  >
+                    <div className="flex min-w-0 items-start gap-2.5">
+                      <span
+                        aria-hidden="true"
+                        className={`mt-1.5 h-2 w-2 shrink-0 rounded-full ${activityDotClass(a.action)}`}
+                      />
+                      <div className="min-w-0">
+                        <p className="font-medium leading-snug text-gray-900 dark:text-gray-100">
+                          {humanize(a.action)}
                         </p>
-                      )}
+                        {a.userId?.name && (
+                          <p className="mt-0.5 truncate text-xs text-gray-500 dark:text-gray-400">
+                            {a.userId.name}
+                          </p>
+                        )}
+                      </div>
                     </div>
-                  </div>
-                  <span className="shrink-0 whitespace-nowrap text-xs tabular-nums text-gray-400 dark:text-gray-500">
-                    {timeAgo(a.createdAt)}
-                  </span>
-                </li>
-              ))}
-            </ul>
+                    <span className="shrink-0 whitespace-nowrap text-xs tabular-nums text-gray-400 dark:text-gray-500">
+                      {timeAgo(a.createdAt)}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+              {hasMoreActivity && (
+                <button
+                  type="button"
+                  onClick={() => setShowAllActivity((open) => !open)}
+                  className="mt-3 inline-flex w-full items-center justify-center gap-1.5 rounded-lg border border-gray-200 bg-gray-50 px-3 py-2 text-xs font-medium text-gray-700 transition-colors hover:bg-gray-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 dark:border-gray-800 dark:bg-gray-800/60 dark:text-gray-300 dark:hover:bg-gray-800"
+                >
+                  {showAllActivity ? (
+                    <>
+                      <ChevronUp size={14} aria-hidden="true" />
+                      Show less
+                    </>
+                  ) : (
+                    <>
+                      <ChevronDown size={14} aria-hidden="true" />
+                      Show all {activity.length} events
+                    </>
+                  )}
+                </button>
+              )}
+            </>
           )}
         </Card>
       </div>

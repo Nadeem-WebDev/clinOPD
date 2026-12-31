@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { CreditCard } from 'lucide-react'
 import Button from '../../components/Button.jsx'
 import { updateClinicBilling } from '../../api/platform.js'
 import { billingSummaryLine, planName } from '../../utils/billing.js'
@@ -47,8 +48,11 @@ export default function PlatformBillingCard({ clinicId, billing }) {
   }
 
   return (
-    <section className="min-w-0 rounded-xl border border-gray-200 bg-white p-4 dark:border-gray-800 dark:bg-gray-900">
-      <h2 className="mb-1 text-sm font-semibold text-gray-900 dark:text-gray-100">
+    <section className="min-w-0 rounded-2xl border border-gray-200/90 bg-white p-4 shadow-sm sm:p-5 dark:border-gray-800 dark:bg-gray-900/90">
+      <h2 className="mb-4 flex items-center gap-2 border-b border-gray-100 pb-3 text-sm font-semibold text-gray-900 dark:border-gray-800/80 dark:text-gray-100">
+        <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-blue-50 text-blue-600 dark:bg-blue-950/60 dark:text-blue-400">
+          <CreditCard size={15} aria-hidden="true" />
+        </span>
         Subscription
       </h2>
       <p className="text-sm text-gray-700 dark:text-gray-300">
@@ -152,23 +156,18 @@ export default function PlatformBillingCard({ clinicId, billing }) {
               onChange={(e) => setNote(e.target.value)}
             />
           </div>
-          <div className="flex flex-wrap gap-2">
-            <Button
-              disabled={!paidUntil || mutation.isPending}
-              onClick={() =>
-                save({
-                  manualPlan,
-                  manualPaidUntil: endOfDay(paidUntil),
-                  manualNote: note,
-                })
-              }
-            >
-              Save plan
-            </Button>
+          <div
+            className={
+              billing.status === 'manual'
+                ? 'flex flex-col-reverse gap-2 pt-2 sm:flex-row sm:items-center sm:justify-between'
+                : 'flex pt-2 sm:justify-end'
+            }
+          >
             {billing.status === 'manual' && (
               <Button
                 variant="ghost"
                 disabled={mutation.isPending}
+                className="w-full text-red-600 hover:bg-red-50 hover:text-red-700 sm:w-auto dark:text-red-400 dark:hover:bg-red-950/40 dark:hover:text-red-300"
                 onClick={() =>
                   save({
                     manualPlan: null,
@@ -180,6 +179,19 @@ export default function PlatformBillingCard({ clinicId, billing }) {
                 Remove manual plan
               </Button>
             )}
+            <Button
+              disabled={!paidUntil || mutation.isPending}
+              className="w-full sm:w-auto"
+              onClick={() =>
+                save({
+                  manualPlan,
+                  manualPaidUntil: endOfDay(paidUntil),
+                  manualNote: note,
+                })
+              }
+            >
+              Save plan
+            </Button>
           </div>
         </fieldset>
 

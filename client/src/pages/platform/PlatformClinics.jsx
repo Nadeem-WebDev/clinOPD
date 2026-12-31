@@ -264,8 +264,8 @@ export default function PlatformClinics() {
 
       <PlatformFeaturesBar />
 
-      <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div className="w-full sm:w-80">
+      <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center">
+        <div className="w-full min-w-0 sm:flex-1">
           <SearchInput
             value={search}
             onChange={setSearch}
@@ -273,7 +273,7 @@ export default function PlatformClinics() {
           />
         </div>
         <div
-          className="flex rounded-lg border border-gray-200 bg-white p-1 dark:border-gray-800 dark:bg-gray-900"
+          className="flex shrink-0 rounded-lg border border-gray-200 bg-white p-1 dark:border-gray-800 dark:bg-gray-900"
           role="group"
           aria-label="Status"
         >

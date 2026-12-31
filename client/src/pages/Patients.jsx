@@ -37,21 +37,28 @@ export default function Patients() {
 
   return (
     <div>
-      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h1 className="text-xl font-semibold text-gray-900 dark:text-gray-100">Patients</h1>
-          <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
-            Search by patient ID, name, or phone.
-          </p>
+      <div className="mb-4">
+        <div className="flex items-center justify-between gap-3">
+          <h1 className="text-xl font-semibold text-gray-900 dark:text-gray-100">
+            Patients
+          </h1>
+          {CAN_REGISTER.includes(user?.role) && (
+            <Link to="/patients/new" className="shrink-0">
+              <Button
+                aria-label="Register Patient"
+                className="whitespace-nowrap px-3 py-2 sm:px-4"
+              >
+                <Plus size={16} aria-hidden="true" />
+                <span>
+                  Register<span className="hidden sm:inline"> Patient</span>
+                </span>
+              </Button>
+            </Link>
+          )}
         </div>
-        {CAN_REGISTER.includes(user?.role) && (
-          <Link to="/patients/new">
-            <Button>
-              <Plus size={16} aria-hidden="true" />
-              Register Patient
-            </Button>
-          </Link>
-        )}
+        <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
+          Search by patient ID, name, or phone.
+        </p>
       </div>
 
       <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
